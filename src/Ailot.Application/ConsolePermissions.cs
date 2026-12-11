@@ -46,6 +46,9 @@ public static class ConsolePermissions
 
     public const string JobsRetry = "jobs.retry";
 
+    /// <summary>Section permission of the background operations console (matches the console catalog).</summary>
+    public const string Jobs = "jobs";
+
     public const string ReportsView = "reports.view";
 
     public const string SeoEdit = "seo.edit";
@@ -67,6 +70,7 @@ public static class ConsolePermissions
         PromoEdit,
         ReferralsEdit,
         JobsRetry,
+        Jobs,
         ReportsView,
         SeoEdit,
     ];

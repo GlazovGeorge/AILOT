@@ -1,6 +1,7 @@
 using Ailot.Application;
 using Ailot.Infrastructure.Ai;
 using Ailot.Infrastructure.Advice;
+using Ailot.Infrastructure.Analysis;
 using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.ConsoleAdmin;
 using Ailot.Infrastructure.Customers;
@@ -176,6 +177,14 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<ICompanyIdentifier, CompanyIdentifier>();
         services.AddScoped<ICompanyResearcher, CompanyResearcherService>();
+
+        services.AddOptions<AnalysisOptions>()
+            .Bind(configuration.GetSection("Analysis"))
+            .Validate(o => o.RetentionDays > 0, "Analysis:RetentionDays must be positive.")
+            .Validate(o => o.MaxSources > 0, "Analysis:MaxSources must be positive.")
+            .ValidateOnStart();
+        services.AddScoped<ICompanyAnalysisService, CompanyAnalysisService>();
+        services.AddScoped<IJobHandler, CompanyAnalysisJobHandler>();
 
         services.AddOptions<PreviewOptions>()
             .Bind(configuration.GetSection("Preview"))

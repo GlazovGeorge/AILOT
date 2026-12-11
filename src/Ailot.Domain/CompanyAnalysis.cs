@@ -212,6 +212,28 @@ public sealed class CompanyAnalysis
         Touch(updatedAtUtc);
     }
 
+    /// <summary>
+    /// Puts the session into the Running state for a started or restarted research operation and clears
+    /// the previous result, error and progress, so a repeated background run cannot keep a stale answer
+    /// or double the work.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The session is still being identified or confirmed.</exception>
+    public void BeginResearch(DateTime updatedAtUtc)
+    {
+        if (Status is not (CompanyAnalysisStatus.Queued or CompanyAnalysisStatus.Running or
+            CompanyAnalysisStatus.Failed or CompanyAnalysisStatus.Done))
+        {
+            throw new InvalidOperationException(
+                $"A research run requires Queued, Running, Failed or Done; the session is {Status}.");
+        }
+
+        ResultJson = null;
+        Error = null;
+        Progress = 0;
+        Status = CompanyAnalysisStatus.Running;
+        Touch(updatedAtUtc);
+    }
+
     private void RequireStatus(CompanyAnalysisStatus expected, string operation)
     {
         if (Status != expected)

@@ -16,6 +16,14 @@ public sealed class ActiveSellerAuthorizationHandler(AilotDbContext db)
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, ActiveSellerRequirement requirement)
     {
+        // Владелец площадки видит кабинет исполнителя для проверки экранов: он не продавец,
+        // но должен иметь доступ к тем же разделам кабинета.
+        if (context.User.IsInRole(IdentityRoles.Owner))
+        {
+            context.Succeed(requirement);
+            return;
+        }
+
         if (!context.User.IsInRole(IdentityRoles.Seller))
         {
             return;

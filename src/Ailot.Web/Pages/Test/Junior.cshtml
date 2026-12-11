@@ -73,6 +73,20 @@
                 <div class="sys-sub" style="margin-bottom:8px">Навыки · растут из принятых работ</div>
                 <div class="sys-small sys-muted">Принятые микрозадачи увеличивают навык и открывают пилот с наставником.</div>
             </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Подтверждённые кейсы</div>
+                @if (Model.Cases.Count == 0)
+                {
+                    <p class="sys-small sys-muted" style="margin:0"><em>Кейсов пока нет.</em> Первый появится после пилота с наставником и подтверждённого KPI — не после отзыва или теста.</p>
+                }
+                @foreach (var item in Model.Cases)
+                {
+                    <div class="sys-kv">
+                        <span class="k sys-small"><strong>@item.Title</strong><div class="sys-faint">@item.Result · @item.Term</div></span>
+                        <span class="v"><span class="sys-pill sys-st-ok">✓ AILOT</span></span>
+                    </div>
+                }
+            </div>
         </div>
     </div>
 </section>

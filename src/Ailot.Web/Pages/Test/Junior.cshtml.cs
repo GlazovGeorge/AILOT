@@ -12,8 +12,14 @@ public sealed class JuniorModel(AilotDbContext db) : PageModel
     /// <summary>Micro-tasks of the platform, newest first.</summary>
     public IReadOnlyList<MicroTask> Tasks { get; private set; } = [];
 
-    public async Task OnGetAsync(CancellationToken cancellationToken) =>
+    /// <summary>Confirmed cases of the platform, newest first — the starting specialist's profile record.</summary>
+    public IReadOnlyList<ConfirmedCase> Cases { get; private set; } = [];
+
+    public async Task OnGetAsync(CancellationToken cancellationToken)
+    {
         Tasks = await db.MicroTasks.OrderByDescending(t => t.CreatedAtUtc).ToListAsync(cancellationToken);
+        Cases = await db.ConfirmedCases.OrderByDescending(c => c.CreatedAtUtc).Take(5).ToListAsync(cancellationToken);
+    }
 
     /// <summary>The specialist takes a free task into work.</summary>
     public async Task<IActionResult> OnPostTakeAsync(Guid id, CancellationToken cancellationToken)

@@ -50,9 +50,14 @@ public static class CatalogDemoSeeder
             Create(data, analytics, "insightboard", "InsightBoard", "DCR-201", "Дашборд показателей", 6_700_000),
             Create(data, analytics, "forecastai", "ForecastAI", "DCR-202", "Прогноз спроса", 8_400_000),
             Create(data, development, "docparser", "DocParser", "DCR-203", "Разбор документов", 5_300_000),
+            Create(data, analytics, "reportgen", "ReportGen", "DCR-204", "Генерация отчётов", 4_900_000),
+            Create(data, analytics, "metricwatch", "MetricWatch", "DCR-205", "Мониторинг метрик", 5_700_000),
 
             Create(talent, development, "hireassist", "HireAssist", "TLB-301", "Скрининг кандидатов", 6_100_000),
-            Create(talent, automation, "mentorbot", "MentorBot", "TLB-304", "Наставник в чате", 4_700_000));
+            Create(talent, analytics, "skillmap", "SkillMap", "TLB-302", "Карта навыков команды", 5_400_000),
+            Create(talent, automation, "onboardingai", "OnboardingAI", "TLB-303", "Адаптация сотрудников", 5_800_000),
+            Create(talent, automation, "mentorbot", "MentorBot", "TLB-304", "Наставник в чате", 4_700_000),
+            Create(talent, development, "interviewai", "InterviewAI", "TLB-305", "Автоматическое интервью", 6_300_000));
 
         await db.SaveChangesAsync(cancellationToken);
     }

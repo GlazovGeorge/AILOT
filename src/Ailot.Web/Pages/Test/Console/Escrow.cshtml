@@ -1,19 +1,12 @@
 @page
+@model Ailot.Web.Pages.Test.Console.EscrowModel
 @{
     ViewData["Title"] = "Консоль · эскроу — AILOT";
-    var rows = new (string Id, string Client, int Amount, string Status, string StatusCss, string In, string Move, int Commission)[]
-    {
-        ("ЭС-1121", "ООО «Ромашка»", 120000, "На удержании", "sys-st-amber", "12.12.2026", "—", 0),
-        ("ЭС-1108", "ООО «Балтлес»", 180000, "На удержании", "sys-st-amber", "05.12.2026", "—", 0),
-        ("ЭС-1102", "ИП Смирнов А. В.", 64000, "Спор", "sys-st-warn", "26.11.2026", "—", 0),
-        ("ЭС-1096", "ООО «Контур-Трейд»", 150000, "Выплачена", "sys-st-ok", "18.11.2026", "02.12.2026", 4500),
-        ("ЭС-1090", "ООО «Стройбаза Юг»", 98000, "Возвращена", "sys-st-blue", "10.11.2026", "28.11.2026", 0)
-    };
 }
 <section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
     <div class="sys-chips" style="margin-bottom:16px">
         <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
-        <span class="sys-tag sys-tag-ex">пример</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
     </div>
     <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Эскроу-реестр</h1>
     <div class="sys-small sys-muted" style="margin-bottom:16px">Каждый платёж имеет статус и дату. Статусы совпадают с блоком эскроу в карточке пилота — источник один.</div>
@@ -25,36 +18,30 @@
             <a href="/Test/Console/Settings">Настройки платформы</a>
         </nav>
         <div>
-            <div class="sys-actions" style="margin-bottom:16px">
-                <span class="sys-chip">Все статусы</span>
-                <span class="sys-chip">Всё время</span>
-                <span class="sys-btn sys-btn-sec sys-btn-sm" style="margin-left:auto">Скачать отчёт CSV</span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px" class="sys-3col">
-                <div class="sys-stat"><div class="sv sys-money">364 000 ₽</div><div class="sl">на удержании</div></div>
-                <div class="sys-stat"><div class="sv" style="color:var(--sys-ok)">150 000 ₽</div><div class="sl">выплачено исполнителям</div></div>
-                <div class="sys-stat"><div class="sv" style="color:var(--sys-primary)">98 000 ₽</div><div class="sl">возвращено заказчикам</div></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+                <div class="sys-stat"><div class="sv sys-money">@((Model.HeldSum / 100).ToString("N0")) ₽</div><div class="sl">на удержании</div></div>
+                <div class="sys-stat"><div class="sv" style="color:var(--sys-ok)">@((Model.PaidSum / 100).ToString("N0")) ₽</div><div class="sl">выплачено исполнителям</div></div>
+                <div class="sys-stat"><div class="sv" style="color:var(--sys-primary)">@((Model.RefundedSum / 100).ToString("N0")) ₽</div><div class="sl">возвращено заказчикам</div></div>
             </div>
             <div class="sys-tscroll">
                 <table class="sys-tbl" style="min-width:760px">
-                    <thead><tr><th>ID</th><th>Заказчик</th><th class="num">Сумма</th><th>Статус</th><th>Внесена</th><th>Движение</th><th class="num">Комиссия</th></tr></thead>
+                    <thead><tr><th>Заказчик</th><th class="num">Сумма</th><th>Статус</th><th>Внесена</th><th>Движение</th><th class="num">Комиссия</th></tr></thead>
                     <tbody>
-                        @foreach (var r in rows)
+                        @foreach (var item in Model.Escrows)
                         {
                             <tr>
-                                <td class="sys-small">@r.Id</td>
-                                <td class="sys-small sys-b">@r.Client</td>
-                                <td class="num">@r.Amount.ToString("N0") ₽</td>
-                                <td><span class="sys-pill @r.StatusCss"><span class="dot"></span>@r.Status</span></td>
-                                <td class="sys-small">@r.In</td>
-                                <td class="sys-small">@r.Move</td>
-                                <td class="num sys-small">@(r.Commission > 0 ? r.Commission.ToString("N0") + " ₽" : "—")</td>
+                                <td class="sys-small sys-b">@item.ClientName</td>
+                                <td class="num">@((item.AmountKopecks / 100).ToString("N0")) ₽</td>
+                                <td><span class="sys-pill @EscrowModel.StatusCss(item.Status)"><span class="dot"></span>@EscrowModel.StatusLabel(item.Status)</span></td>
+                                <td class="sys-small">@(item.PaidAtUtc?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</td>
+                                <td class="sys-small">@(item.MovedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</td>
+                                <td class="num sys-small">@(item.CommissionKopecks > 0 ? (item.CommissionKopecks / 100).ToString("N0") + " ₽" : "—")</td>
                             </tr>
                         }
                     </tbody>
                 </table>
             </div>
-            <div class="sys-small sys-faint" style="margin-top:12px">Отчёт за период выгружается в CSV с теми же статусами и датами, что видит заказчик и исполнитель.</div>
+            <div class="sys-small sys-faint" style="margin-top:12px">Статус денег одинаков для заказчика, исполнителя и оператора; выгрузка CSV — по тем же статусам и датам.</div>
         </div>
     </div>
 </section>

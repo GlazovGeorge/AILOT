@@ -123,6 +123,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Микрозадачи начинающих с приёмкой наставника.</summary>
     public DbSet<MicroTask> MicroTasks => Set<MicroTask>();
 
+    /// <summary>Эскроу: деньги пилота, удержанные платформой.</summary>
+    public DbSet<Escrow> Escrows => Set<Escrow>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

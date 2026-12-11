@@ -81,14 +81,30 @@ public static class DependencyInjection
 
         services.AddScoped<ICompanyAnalysisExpiry, CompanyAnalysisExpiry>();
 
-        services.Configure<PageCollectorOptions>(configuration.GetSection("PageCollector"));
+        services.AddOptions<PageCollectorOptions>()
+            .Bind(configuration.GetSection("PageCollector"))
+            .Validate(o => o.MaxPageBytes > 0, "PageCollector:MaxPageBytes must be positive.")
+            .Validate(o => o.TimeoutSeconds > 0, "PageCollector:TimeoutSeconds must be positive.")
+            .Validate(o => o.MaxRedirects >= 0, "PageCollector:MaxRedirects cannot be negative.")
+            .Validate(
+                o => System.Net.Http.Headers.ProductInfoHeaderValue.TryParse(o.UserAgent, out _),
+                "PageCollector:UserAgent must be a valid HTTP user agent.")
+            .Validate(o => o.AllowedContentTypes.Length > 0, "PageCollector:AllowedContentTypes must not be empty.")
+            .Validate(o => o.RobotsCacheMinutes > 0, "PageCollector:RobotsCacheMinutes must be positive.")
+            .Validate(o => o.RobotsCacheMaxEntries > 0, "PageCollector:RobotsCacheMaxEntries must be positive.")
+            .ValidateOnStart();
+
+        services.AddSingleton<IHostAddressResolver, DnsHostAddressResolver>();
         services.AddSingleton<RobotsPolicyCache>();
         services.AddHttpClient<IPageCollector, HttpPageCollector>(client =>
-        {
-            // The collector owns a linked cancellation token per fetch; an explicit infinite client
-            // timeout keeps the default 100 s from silently capping the configured time budget.
-            client.Timeout = Timeout.InfiniteTimeSpan;
-        });
+            {
+                // The collector owns a linked cancellation token per fetch; an explicit infinite client
+                // timeout keeps the default 100 s from silently capping the configured time budget.
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            })
+            // Redirects must reach the collector's own loop: the default handler would follow them and
+            // skip the address, robots and redirect-limit checks for the whole chain.
+            .ConfigurePrimaryHttpMessageHandler(PageCollectorHttpHandler.Create);
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

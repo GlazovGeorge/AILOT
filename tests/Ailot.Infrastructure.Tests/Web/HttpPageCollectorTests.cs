@@ -29,13 +29,16 @@ public class HttpPageCollectorTests
 
     private static (HttpPageCollector Collector, StubHttpMessageHandler Handler) Create(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> responder,
-        PageCollectorOptions? options = null)
+        PageCollectorOptions? options = null,
+        IHostAddressResolver? resolver = null)
     {
+        options ??= new PageCollectorOptions();
         var handler = new StubHttpMessageHandler(responder);
         var collector = new HttpPageCollector(
             new HttpClient(handler),
-            Options.Create(options ?? new PageCollectorOptions()),
-            new RobotsPolicyCache(),
+            Options.Create(options),
+            new RobotsPolicyCache(Options.Create(options)),
+            resolver ?? new FixedAddressResolver(),
             NullLogger<HttpPageCollector>.Instance);
 
         return (collector, handler);
@@ -64,9 +67,16 @@ public class HttpPageCollectorTests
     [InlineData("http://169.254.1.1/")]
     [InlineData("http://100.64.0.1/")]
     [InlineData("http://0.0.0.0/")]
+    [InlineData("http://224.0.0.1/")]
+    [InlineData("http://239.1.1.1/")]
     [InlineData("http://[::1]/")]
     [InlineData("http://[fe80::1]/")]
     [InlineData("http://[fd00::1]/")]
+    [InlineData("http://[ff02::1]/")]
+    [InlineData("http://[ff05::1]/")]
+    [InlineData("http://[::ffff:127.0.0.1]/")]
+    [InlineData("http://[::ffff:10.0.0.1]/")]
+    [InlineData("http://[::ffff:192.168.1.1]/")]
     public async Task FetchAsync_NonPublicAddress_IsRefusedWithoutRequest(string url)
     {
         var (collector, handler) = Create((_, _) =>
@@ -94,11 +104,52 @@ public class HttpPageCollectorTests
     }
 
     [Fact]
-    public async Task FetchAsync_HtmlPage_ReturnsTitleAndTextWithoutScripts()
+    public async Task FetchAsync_HostNameWithPrivateAddress_IsRefusedWithoutRequest()
+    {
+        var (collector, handler) = Create(
+            (_, _) => throw new InvalidOperationException("A non-public address must never be requested."),
+            resolver: new FixedAddressResolver(IPAddress.Parse("10.0.0.1")));
+
+        var page = await collector.FetchAsync(new Uri("http://example.com/"), CancellationToken.None);
+
+        Assert.Null(page);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task FetchAsync_HostNameWithMixedAddresses_IsRefusedWithoutRequest()
+    {
+        var (collector, handler) = Create(
+            (_, _) => throw new InvalidOperationException("A non-public address must never be requested."),
+            resolver: new FixedAddressResolver(IPAddress.Parse("93.184.216.34"), IPAddress.Parse("10.0.0.1")));
+
+        var page = await collector.FetchAsync(new Uri("http://example.com/"), CancellationToken.None);
+
+        Assert.Null(page);
+        Assert.Empty(handler.Requests);
+    }
+
+    [Fact]
+    public async Task FetchAsync_HostNameWithPublicAddress_IsRead()
+    {
+        var (collector, _) = Create(
+            Site("<html><head><title>Ромашка</title></head><body>Текст</body></html>", string.Empty),
+            resolver: new FixedAddressResolver(IPAddress.Parse("93.184.216.34")));
+
+        var page = await collector.FetchAsync(new Uri("http://example.com/"), CancellationToken.None);
+
+        Assert.NotNull(page);
+        Assert.Equal("Ромашка", page!.Title);
+    }
+
+    [Fact]
+    public async Task FetchAsync_HtmlPage_ReturnsTitleAndTextWithoutScriptsAndFrames()
     {
         const string html = """
-            <html><head><title> Ромашка </title><style>.x{color:red}</style></head>
-            <body><h1>Текст</h1><script>SECRET-CONTENT</script> страницы</body></html>
+            <html><head><title>Ромашка &amp; К</title><style>.x{color:red}</style></head>
+            <body><h1>Текст</h1><script>SECRET-CONTENT</script>
+            <iframe>FRAME-CONTENT</iframe><svg><text>SVG-CONTENT</text></svg>
+            &laquo;Ромашка&raquo; — страницы</body></html>
             """;
 
         var (collector, _) = Create(Site(html));
@@ -106,10 +157,12 @@ public class HttpPageCollectorTests
         var page = await collector.FetchAsync(PublicPage(), CancellationToken.None);
 
         Assert.NotNull(page);
-        Assert.Equal("Ромашка", page!.Title);
+        Assert.Equal("Ромашка & К", page!.Title);
         Assert.Contains("Текст", page.Text);
-        Assert.Contains("страницы", page.Text);
+        Assert.Contains("«Ромашка»", page.Text);
         Assert.DoesNotContain("SECRET-CONTENT", page.Text);
+        Assert.DoesNotContain("FRAME-CONTENT", page.Text);
+        Assert.DoesNotContain("SVG-CONTENT", page.Text);
         Assert.DoesNotContain("color", page.Text);
     }
 
@@ -123,6 +176,36 @@ public class HttpPageCollectorTests
 
         var refused = await collector.FetchAsync(PublicPage("/private/about"), CancellationToken.None);
         var allowed = await collector.FetchAsync(PublicPage("/public"), CancellationToken.None);
+
+        Assert.Null(refused);
+        Assert.NotNull(allowed);
+    }
+
+    [Fact]
+    public async Task FetchAsync_RobotsAllowRule_WinsOverDisallow()
+    {
+        const string html = "<html><head><title>Страница</title></head><body>Текст</body></html>";
+        const string robots = "User-agent: *\nDisallow: /private\nAllow: /private/public";
+
+        var (collector, _) = Create(Site(html, robots));
+
+        var allowed = await collector.FetchAsync(PublicPage("/private/public"), CancellationToken.None);
+        var refused = await collector.FetchAsync(PublicPage("/private/secret"), CancellationToken.None);
+
+        Assert.NotNull(allowed);
+        Assert.Null(refused);
+    }
+
+    [Fact]
+    public async Task FetchAsync_RobotsWildcardPattern_IsApplied()
+    {
+        const string html = "<html><head><title>Страница</title></head><body>Текст</body></html>";
+        const string robots = "User-agent: *\nDisallow: /*.pdf$";
+
+        var (collector, _) = Create(Site(html, robots));
+
+        var refused = await collector.FetchAsync(PublicPage("/document.pdf"), CancellationToken.None);
+        var allowed = await collector.FetchAsync(PublicPage("/document.html"), CancellationToken.None);
 
         Assert.Null(refused);
         Assert.NotNull(allowed);
@@ -188,10 +271,10 @@ public class HttpPageCollectorTests
     }
 
     [Fact]
-    public async Task FetchAsync_TooManyRedirects_IsRefused()
+    public async Task FetchAsync_RedirectLimit_CountsEveryHop()
     {
         var options = new PageCollectorOptions { MaxRedirects = 2 };
-        var (collector, _) = Create((request, _) => Task.FromResult(
+        var (collector, handler) = Create((request, _) => Task.FromResult(
             request.RequestUri!.AbsolutePath == "/robots.txt"
                 ? NotFound()
                 : Redirect("/next")), options);
@@ -199,13 +282,35 @@ public class HttpPageCollectorTests
         var page = await collector.FetchAsync(PublicPage(), CancellationToken.None);
 
         Assert.Null(page);
+        Assert.Equal(3, handler.Requests.Count(request => request.AbsolutePath != "/robots.txt"));
     }
 
     [Fact]
-    public async Task FetchAsync_OversizedPage_IsRefused()
+    public async Task FetchAsync_OversizedPageWithContentLength_IsRefused()
     {
         var options = new PageCollectorOptions { MaxPageBytes = 50 };
         var (collector, _) = Create(Site(new string('a', 500)), options);
+
+        var page = await collector.FetchAsync(PublicPage(), CancellationToken.None);
+
+        Assert.Null(page);
+    }
+
+    [Fact]
+    public async Task FetchAsync_OversizedPageWithoutContentLength_IsRefused()
+    {
+        var options = new PageCollectorOptions { MaxPageBytes = 50 };
+        var (collector, _) = Create((request, _) =>
+        {
+            if (request.RequestUri!.AbsolutePath == "/robots.txt")
+            {
+                return Task.FromResult(NotFound());
+            }
+
+            var content = new StreamContent(new MemoryStream(new byte[500]));
+            content.Headers.ContentLength = null;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        }, options);
 
         var page = await collector.FetchAsync(PublicPage(), CancellationToken.None);
 
@@ -256,6 +361,12 @@ public class HttpPageCollectorTests
         var page = await collector.FetchAsync(PublicPage(), CancellationToken.None);
 
         Assert.Null(page);
+    }
+
+    private sealed class FixedAddressResolver(params IPAddress[] addresses) : IHostAddressResolver
+    {
+        public Task<IPAddress[]> ResolveAsync(string host, CancellationToken cancellationToken) =>
+            Task.FromResult(addresses);
     }
 
     private sealed class StubHttpMessageHandler(

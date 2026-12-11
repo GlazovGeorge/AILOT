@@ -108,6 +108,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Публичные анализы компаний: кандидаты, подтверждение и результат разбора.</summary>
     public DbSet<CompanyAnalysis> CompanyAnalyses => Set<CompanyAnalysis>();
 
+    /// <summary>Микропилоты исполнителей.</summary>
+    public DbSet<Pilot> Pilots => Set<Pilot>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -1,0 +1,103 @@
+namespace Ailot.Domain;
+
+/// <summary>State of a micro-pilot.</summary>
+public enum PilotStatus
+{
+    Draft,
+    Running,
+    Confirmed,
+}
+
+/// <summary>
+/// A micro-pilot of an executor: what is being tested, the agreed KPI, the executor and the state.
+/// The identifier is a random GUID generated in the constructor and also works as the public address.
+/// </summary>
+public sealed class Pilot
+{
+    /// <summary>Width of the <c>Title</c> column.</summary>
+    public const int TitleMaxLength = 200;
+
+    /// <summary>Width of the <c>Kpi</c> column.</summary>
+    public const int KpiMaxLength = 300;
+
+    private Pilot()
+    {
+    }
+
+    /// <summary>Creates a pilot in the <see cref="PilotStatus.Draft"/> state.</summary>
+    public Pilot(string title, string kpi, string executorUserId, DateTime createdAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(title))
+        {
+            throw new ArgumentException("Pilot title cannot be empty.", nameof(title));
+        }
+
+        if (title.Length > TitleMaxLength)
+        {
+            throw new ArgumentException($"Pilot title cannot be longer than {TitleMaxLength} characters.", nameof(title));
+        }
+
+        if (string.IsNullOrWhiteSpace(kpi))
+        {
+            throw new ArgumentException("Pilot KPI cannot be empty.", nameof(kpi));
+        }
+
+        if (kpi.Length > KpiMaxLength)
+        {
+            throw new ArgumentException($"Pilot KPI cannot be longer than {KpiMaxLength} characters.", nameof(kpi));
+        }
+
+        Id = Guid.NewGuid();
+        Title = title;
+        Kpi = kpi;
+        ExecutorUserId = executorUserId;
+        Status = PilotStatus.Draft;
+        CreatedAtUtc = createdAtUtc;
+        UpdatedAtUtc = createdAtUtc;
+    }
+
+    /// <summary>Random public identifier of the pilot.</summary>
+    public Guid Id { get; private set; }
+
+    /// <summary>What is being tested.</summary>
+    public string Title { get; private set; } = string.Empty;
+
+    /// <summary>Agreed KPI shown in the card.</summary>
+    public string Kpi { get; private set; } = string.Empty;
+
+    /// <summary>Account of the executor who runs the pilot.</summary>
+    public string ExecutorUserId { get; private set; } = string.Empty;
+
+    /// <summary>Current state.</summary>
+    public PilotStatus Status { get; private set; }
+
+    /// <summary>Creation moment, UTC.</summary>
+    public DateTime CreatedAtUtc { get; private set; }
+
+    /// <summary>Last state change, UTC.</summary>
+    public DateTime UpdatedAtUtc { get; private set; }
+
+    /// <summary>Moves the draft pilot to the running state.</summary>
+    public void Start(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Draft)
+        {
+            throw new InvalidOperationException($"Only a draft pilot can start; the pilot is {Status}.");
+        }
+
+        Status = PilotStatus.Running;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>Confirms the result of the running pilot.</summary>
+    public void Confirm(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot can be confirmed; the pilot is {Status}.");
+        }
+
+        Status = PilotStatus.Confirmed;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+}

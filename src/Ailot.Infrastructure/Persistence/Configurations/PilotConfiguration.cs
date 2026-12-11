@@ -1,0 +1,36 @@
+using Ailot.Domain;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+
+namespace Ailot.Infrastructure.Persistence.Configurations;
+
+internal sealed class PilotConfiguration : IEntityTypeConfiguration<Pilot>
+{
+    public void Configure(EntityTypeBuilder<Pilot> builder)
+    {
+        builder.ToTable("Pilots");
+        builder.HasKey(x => x.Id);
+
+        builder.Property(x => x.Title)
+            .HasMaxLength(Pilot.TitleMaxLength)
+            .IsRequired();
+        builder.Property(x => x.Kpi)
+            .HasMaxLength(Pilot.KpiMaxLength)
+            .IsRequired();
+        builder.Property(x => x.ExecutorUserId)
+            .HasMaxLength(450)
+            .IsRequired();
+        builder.Property(x => x.Status)
+            .HasConversion<string>()
+            .HasMaxLength(16)
+            .IsRequired();
+
+        builder.Property(x => x.CreatedAtUtc).IsRequired();
+        builder.Property(x => x.UpdatedAtUtc).IsRequired();
+
+        // The cabinet lists pilots by executor and state; the card address is the identifier.
+        builder.HasIndex(x => new { x.ExecutorUserId, x.Status });
+
+        builder.UseXminConcurrencyToken();
+    }
+}

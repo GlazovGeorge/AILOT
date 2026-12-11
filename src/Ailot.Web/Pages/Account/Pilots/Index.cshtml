@@ -1,7 +1,20 @@
 @page
 @{
     ViewData["Title"] = "Мои пилоты — личный кабинет";
+    var pilots = new[]
+    {
+        new { Name = "ИИ-ассистент входящих обращений", Status = "Пилот идёт" },
+        new { Name = "Чат-бот первичного отбора", Status = "Черновик" }
+    };
 }
 <h1>Мои пилоты</h1>
-<p class="field-hint">Раздел в разработке: здесь будут ваши пилоты — статус, показатели, подтверждение результата и история.</p>
+<p class="field-hint">Демо-данные: ваши пилоты — статус, показатели и подтверждение результата.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @foreach (var p in pilots)
+        {
+            <p><strong>@p.Name</strong> — <span class="state-badge">@p.Status</span></p>
+        }
+    </div>
+</div>
 <p><a href="/account">← В кабинет</a></p>

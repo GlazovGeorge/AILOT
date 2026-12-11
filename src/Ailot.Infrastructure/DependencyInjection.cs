@@ -77,6 +77,8 @@ public static class DependencyInjection
         services.AddScoped<IJobHandler, CompletedOrdersReportJobHandler>();
         services.AddHostedService<BackgroundJobWorker>();
 
+        services.AddScoped<ICompanyAnalysisExpiry, CompanyAnalysisExpiry>();
+
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();
         services.AddScoped<ICustomerCompanyAdminService, CustomerCompanyAdminService>();

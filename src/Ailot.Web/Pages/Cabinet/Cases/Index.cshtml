@@ -1,7 +1,20 @@
 @page
 @{
     ViewData["Title"] = "Подтверждённые кейсы — кабинет исполнителя";
+    var cases = new[]
+    {
+        new { Name = "Авторазбор заявок в CRM", Result = "Точность маршрутизации 92 %", Term = "3 недели" },
+        new { Name = "ИИ-ассистент поддержки", Result = "Время ответа −40 %", Term = "2 недели" }
+    };
 }
 <h1>Подтверждённые кейсы</h1>
-<p class="field-hint">Раздел в разработке: здесь будут кейсы с подтверждённым результатом. Репутация исполнителя строится по ним, а не по отзывам.</p>
+<p class="field-hint">Демо-данные: кейсы с подтверждённым результатом. Репутация строится по ним, а не по отзывам.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @foreach (var c in cases)
+        {
+            <p><strong>@c.Name</strong> — @c.Result <span class="field-hint">(@c.Term)</span></p>
+        }
+    </div>
+</div>
 <p><a href="/cabinet">← В кабинет</a></p>

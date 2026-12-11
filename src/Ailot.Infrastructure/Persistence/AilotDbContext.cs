@@ -105,6 +105,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Промокоды продавцов.</summary>
     public DbSet<PromoCode> PromoCodes => Set<PromoCode>();
 
+    /// <summary>Публичные анализы компаний: кандидаты, подтверждение и результат разбора.</summary>
+    public DbSet<CompanyAnalysis> CompanyAnalyses => Set<CompanyAnalysis>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -233,6 +233,26 @@ app.UseWhen(
 
 app.UseHttpsRedirection();
 
+// Captures the traffic source of the first touch: utm_source and utm_campaign are kept in cookies
+// for the funnel screens and are never used as an identity.
+app.Use(async (context, next) =>
+{
+    foreach (var key in new[] { "utm_source", "utm_campaign" })
+    {
+        if (context.Request.Query.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+        {
+            context.Response.Cookies.Append($"ailot_{key}", value.ToString(), new CookieOptions
+            {
+                MaxAge = TimeSpan.FromDays(90),
+                SameSite = SameSiteMode.Lax,
+                HttpOnly = false,
+            });
+        }
+    }
+
+    await next();
+});
+
 app.UseRouting();
 
 app.UseAuthentication();

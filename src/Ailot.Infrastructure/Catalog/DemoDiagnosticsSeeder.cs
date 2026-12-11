@@ -16,7 +16,9 @@ public static class DemoDiagnosticsSeeder
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
         var db = services.GetRequiredService<AilotDbContext>();
-        if (await db.CompanyAnalyses.AnyAsync(cancellationToken))
+        // Idempotent by the demo company itself, not by "any analysis": live runs of other companies
+        // must not block the demo data.
+        if (await db.CompanyAnalyses.AnyAsync(a => a.InputText == "ООО «Ромашка»", cancellationToken))
         {
             return;
         }

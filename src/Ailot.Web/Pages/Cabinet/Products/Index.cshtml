@@ -7,7 +7,7 @@
 
 <p><a href="/cabinet">← Кабинет</a></p>
 
-<list-shell title="Решения" action-text="Новый решение" action-url="/cabinet/products/new">
+<list-shell title="Решения" action-text="Новое решение" action-url="/cabinet/products/new">
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
         <partial name="_ErrorState" model="@Model.ErrorMessage" />

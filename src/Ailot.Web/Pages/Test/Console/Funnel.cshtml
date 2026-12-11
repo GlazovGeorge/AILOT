@@ -1,42 +1,15 @@
 @page
+@model Ailot.Web.Pages.Test.Console.FunnelModel
 @{
     ViewData["Title"] = "Консоль · воронка — AILOT";
-    var stages = new (string Name, int Value, string Conv, string Time)[]
-    {
-        ("Касание", 1240, "—", "—"),
-        ("Диагностика начата", 486, "39 %", "1,2 мин"),
-        ("Компания подтверждена", 402, "83 %", "40 сек"),
-        ("Результат показан", 318, "79 %", "2,4 мин"),
-        ("Задача собрана", 172, "54 %", "6,1 мин"),
-        ("Подбор открыт", 148, "86 %", "3,8 мин"),
-        ("Пилот согласован", 64, "43 %", "1,6 дня"),
-        ("Оплата внесена", 41, "64 %", "4,2 часа"),
-        ("Пилот идёт", 38, "93 %", "2,1 дня"),
-        ("KPI подтверждён", 29, "76 %", "12 дней"),
-        ("Повторный заказ", 11, "38 %", "9 дней")
-    };
-    var breaks = new (string Where, string Hypothesis)[]
-    {
-        ("Задача собрана → Подбор открыт · уход 14 %", "H2"),
-        ("KPI подтверждён → Повторный заказ · уход 62 %", "H3"),
-        ("Пилот согласован → Оплата внесена · уход 36 %", "H2")
-    };
-    var hypo = new (string Id, string Text, string Threshold, string Current, string Status, string StatusCss)[]
-    {
-        ("H1", "Разбор без регистрации доводит до результата ≥ ×2 чаще анкеты из 10 полей", "×2", "×2,4", "Подтверждена", "sys-st-ok"),
-        ("H2", "Объяснение подбора поднимает переход в пилот ≥ на 30 %", "+30 %", "+18 %", "В проверке", "sys-st-blue"),
-        ("H3", "Пилот с эскроу и KPI даёт ≥ 40 % повторных заказов", "40 %", "38 %", "В проверке", "sys-st-blue"),
-        ("H4", "Микроурок на результате поднимает конверсию в задачу ≥ на 15 %", "+15 %", "+21 %", "Подтверждена", "sys-st-ok"),
-        ("H5", "Команда «начинающий + наставник»: цена ниже ≥ на 20 % при той же доле KPI", "−20 %", "−23 %", "В проверке", "sys-st-blue")
-    };
 }
 <section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
     <div class="sys-chips" style="margin-bottom:16px">
         <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
-        <span class="sys-tag sys-tag-ex">пример</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
     </div>
     <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Аналитика воронки</h1>
-    <div class="sys-small sys-muted" style="margin-bottom:16px">11 этапов · конверсии между соседними · время этапа · гипотезы с порогами.</div>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Счётчики этапов берутся из базы площадки: разбор, задача, пилот, подтверждённый результат.</div>
     <div class="sys-console">
         <nav class="sys-cnav" aria-label="Разделы консоли">
             <a href="/Test/Console">Пилоты и подтверждения</a>
@@ -45,61 +18,37 @@
             <a href="/Test/Console/Settings">Настройки платформы</a>
         </nav>
         <div>
-            <div class="sys-actions" style="margin-bottom:16px">
-                <span class="sys-chip">7 дней</span>
-                <span class="sys-chip" style="border-color:var(--sys-primary);color:var(--sys-primary)">30 дней</span>
-                <span class="sys-chip">90 дней</span>
-                <span class="sys-small sys-faint" style="margin-left:auto">значения периода · пример</span>
-            </div>
-            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px" class="sys-4col">
-                <div class="sys-stat"><div class="sv">26 %</div><div class="sl">касание → результат</div></div>
-                <div class="sys-stat"><div class="sv">64 %</div><div class="sl">эскроу от согласованных</div></div>
-                <div class="sys-stat"><div class="sv">76 %</div><div class="sl">KPI подтверждены</div></div>
-                <div class="sys-stat"><div class="sv">38 %</div><div class="sl">повторные заказы</div></div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+                <div class="sys-stat"><div class="sv">@Model.Analyses</div><div class="sl">разборов компаний</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Drafts</div><div class="sl">черновиков задач</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Pilots</div><div class="sl">пилотов</div></div>
+                <div class="sys-stat"><div class="sv">@Model.ConfirmedCases</div><div class="sl">подтверждённых кейсов</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Sellers</div><div class="sl">исполнителей в каталоге</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Products</div><div class="sl">решений в каталоге</div></div>
             </div>
             <div class="sys-card" style="margin-bottom:16px">
-                <div class="sys-spread" style="margin-bottom:12px">
-                    <div class="sys-sub">Этапы воронки</div>
-                    <span class="sys-small sys-muted">красная конверсия — разлом</span>
-                </div>
-                @foreach (var s in stages)
+                <div class="sys-sub" style="margin-bottom:12px">Этапы воронки</div>
+                @{
+                    var total = Math.Max(1, Model.Analyses);
+                    var rows = new (string Name, int Value)[]
+                    {
+                        ("Разбор компании", Model.Analyses),
+                        ("Черновик задачи", Model.Drafts),
+                        ("Пилот", Model.Pilots),
+                        ("Подтверждённый результат", Model.ConfirmedCases)
+                    };
+                }
+                @foreach (var row in rows)
                 {
                     <div class="sys-hbar-row">
-                        <span class="sys-small" style="color:var(--sys-muted);text-align:right">@s.Name</span>
-                        <div class="sys-hbar-track"><div class="sys-hbar-fill" style="width:@(Math.Max(4, s.Value * 100 / 1240))%"></div></div>
-                        <span class="sys-small" style="color:var(--sys-muted)">@s.Conv</span>
+                        <span class="sys-small" style="color:var(--sys-muted);text-align:right">@row.Name</span>
+                        <div class="sys-hbar-track"><div class="sys-hbar-fill" style="width:@(Math.Max(3, row.Value * 100 / total))%"></div></div>
+                        <span class="sys-small" style="color:var(--sys-muted)">@row.Value</span>
                     </div>
                 }
             </div>
-            <div class="sys-card" style="margin-bottom:16px">
-                <div class="sys-sub" style="margin-bottom:8px">Разломы — где уходят</div>
-                @foreach (var b in breaks)
-                {
-                    <div class="sys-kv"><span class="k sys-small">@b.Where</span><span class="v sys-small">чинит гипотеза <strong>@b.Hypothesis</strong></span></div>
-                }
-            </div>
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:8px">
-                    <div class="sys-sub">Гипотезы</div>
-                    <span class="sys-small sys-muted">пороги — предложение, принимает владелец</span>
-                </div>
-                <div class="sys-tscroll" style="border:none">
-                    <table class="sys-tbl" style="min-width:700px">
-                        <thead><tr><th>ID</th><th>Формулировка</th><th>Порог</th><th>Текущее</th><th>Статус</th></tr></thead>
-                        <tbody>
-                            @foreach (var h in hypo)
-                            {
-                                <tr>
-                                    <td class="sys-small sys-b">@h.Id</td>
-                                    <td class="sys-small">@h.Text</td>
-                                    <td class="sys-small">@h.Threshold</td>
-                                    <td class="sys-small sys-b">@h.Current</td>
-                                    <td><span class="sys-pill @h.StatusCss"><span class="dot"></span>@h.Status</span></td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
-                </div>
+            <div class="sys-note sys-note-info">
+                <div>Пока счётчики малы: каталог и демо-разборы заполнены, пилоты и кейсы — демонстрационные. По мере прохождения сценария значения растут сами.</div>
             </div>
         </div>
     </div>

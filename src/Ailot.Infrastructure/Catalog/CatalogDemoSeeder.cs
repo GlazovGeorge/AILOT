@@ -26,9 +26,13 @@ public static class CatalogDemoSeeder
         db.Categories.AddRange(automation, analytics, development);
 
         var glazov = Seller("glazov-ai", "Glazov AI", "ИИ-решения для бизнеса: от задачи до подтверждённого результата.");
+        glazov.SetProfile("Оптовая торговля, Производство", "Обработка текстов, Интеграции с CRM");
         var neuro = Seller("neuroflow", "NeuroFlow", "Автоматизация продаж и маркетинга на ИИ.");
+        neuro.SetProfile("Торговля, Услуги, Маркетинг", "Обработка текстов, Чат-боты, Интеграции");
         var data = Seller("datacraft", "DataCraft", "Аналитика данных и прогнозирование.");
+        data.SetProfile("Финансы, Торговля, Производство", "Аналитика данных, Прогнозирование");
         var talent = Seller("talentlab", "TalentLab", "ИИ-инструменты для подбора и развития людей.");
+        talent.SetProfile("HR, Образование, Услуги", "Обработка текстов, Оценка кандидатов");
         db.Sellers.AddRange(glazov, neuro, data, talent);
 
         db.Products.AddRange(

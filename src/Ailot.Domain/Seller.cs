@@ -64,6 +64,19 @@ public sealed class Seller
     /// <summary>Описание продавца.</summary>
     public string Description { get; private set; } = string.Empty;
 
+    /// <summary>Отрасли, в которых работает исполнитель: основа подбора по отрасли.</summary>
+    public string? Industries { get; private set; }
+
+    /// <summary>Стек технологий исполнителя: основа подбора по стеку.</summary>
+    public string? Stack { get; private set; }
+
+    /// <summary>Заполняет отрасли и стек профиля — без них подбор по отрасли и стеку невозможен.</summary>
+    public void SetProfile(string? industries, string? stack)
+    {
+        Industries = string.IsNullOrWhiteSpace(industries) ? null : industries.Trim();
+        Stack = string.IsNullOrWhiteSpace(stack) ? null : stack.Trim();
+    }
+
     /// <summary>Условия оплаты — свободный текст, задаёт сам продавец.</summary>
     public string PaymentTerms { get; private set; } = string.Empty;
 

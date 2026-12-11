@@ -1415,6 +1415,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<string>("Industries")
+                        .HasColumnType("text");
+
                     b.Property<string>("LogoPath")
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
@@ -1436,6 +1439,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Stack")
+                        .HasColumnType("text");
 
                     b.Property<string>("State")
                         .IsRequired()

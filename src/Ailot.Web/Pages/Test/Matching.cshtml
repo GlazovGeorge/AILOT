@@ -42,6 +42,8 @@
                         <span class="sys-chip">@match.ConfirmedPilots из @match.TotalPilots</span>
                     </div>
                     <div class="sys-kv"><span class="k">Решений в каталоге</span><span class="v">@match.ProductCount</span></div>
+                    <div class="sys-kv"><span class="k">Отрасли</span><span class="v">@(match.Industries ?? "не указаны")</span></div>
+                    <div class="sys-kv"><span class="k">Стек</span><span class="v">@(match.Stack ?? "не указан")</span></div>
                     <div class="sys-kv"><span class="k">Направления</span><span class="v">@(match.Categories.Count == 0 ? "не указаны" : string.Join(", ", match.Categories))</span></div>
                     <div class="sys-kv"><span class="k">Подтверждённые пилоты</span><span class="v"><strong>@match.ConfirmedPilots из @match.TotalPilots</strong></span></div>
                     <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>

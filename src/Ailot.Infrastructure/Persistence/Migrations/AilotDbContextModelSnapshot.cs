@@ -507,6 +507,32 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("InfoPages");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.Lead", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(320)
+                        .HasColumnType("character varying(320)");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email");
+
+                    b.ToTable("Leads", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Order", b =>
                 {
                     b.Property<int>("Id")

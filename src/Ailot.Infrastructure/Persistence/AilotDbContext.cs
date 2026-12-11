@@ -117,6 +117,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Черновики задач из отмеченных проблем разбора.</summary>
     public DbSet<TaskDraft> TaskDrafts => Set<TaskDraft>();
 
+    /// <summary>Контакты, оставленные за результат лид-магнита.</summary>
+    public DbSet<Lead> Leads => Set<Lead>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

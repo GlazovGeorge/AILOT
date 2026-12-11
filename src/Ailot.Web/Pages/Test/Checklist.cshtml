@@ -1,4 +1,5 @@
 @page
+@model Ailot.Web.Pages.Test.ChecklistModel
 @{
     ViewData["Title"] = "Чек-лист «Где ИИ окупится» — AILOT";
 }
@@ -11,6 +12,21 @@
     <p class="sys-muted" style="margin:0 0 24px">6 вопросов о процессах — 2 минуты. Компанию вводить не нужно.</p>
     <div class="sys-prog" style="margin-bottom:24px"><div class="fill" id="cl-prog" style="width:0"></div></div>
     <div class="sys-card" id="cl-card"></div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Получить результат на почту</div>
+        @if (Model.Saved)
+        {
+            <div class="sys-note sys-note-ok"><div>Контакт сохранён — результат и разбор компании придут на почту.</div></div>
+        }
+        else
+        {
+            <form method="post" class="sys-actions">
+                <input class="sys-input" asp-for="Email" type="email" placeholder="you@company.ru" style="max-width:320px" />
+                <button class="sys-btn sys-btn-pri" type="submit">Получить на почту</button>
+            </form>
+            <span asp-validation-for="Email" class="sys-small" style="color:var(--sys-bad)"></span>
+        }
+    </div>
 </section>
 <script>
     (function () {

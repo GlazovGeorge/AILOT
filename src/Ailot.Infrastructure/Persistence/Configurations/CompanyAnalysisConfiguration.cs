@@ -40,5 +40,9 @@ internal sealed class CompanyAnalysisConfiguration : IEntityTypeConfiguration<Co
         // the expiry moment. Both are indexed, or either turns into a full table scan as rows grow.
         builder.HasIndex(x => new { x.Status, x.CreatedAtUtc });
         builder.HasIndex(x => x.ExpiresAtUtc);
+
+        // A retry and the worker can touch one session at the same time; the token turns the silent
+        // last-writer-wins into a concurrency exception the caller can report.
+        builder.UseXminConcurrencyToken();
     }
 }

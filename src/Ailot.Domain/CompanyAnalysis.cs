@@ -103,4 +103,126 @@ public sealed class CompanyAnalysis
 
     /// <summary>Moment after which the session is deleted and not served, UTC.</summary>
     public DateTime ExpiresAtUtc { get; private set; }
+
+    /// <summary>Records the company the visitor confirmed and moves the session to <see cref="CompanyAnalysisStatus.Confirmed"/>.</summary>
+    /// <param name="confirmedCompanyJson">JSON object of the confirmed company.</param>
+    /// <param name="updatedAtUtc">Moment of the change, UTC.</param>
+    /// <exception cref="ArgumentException">The company JSON is empty.</exception>
+    /// <exception cref="InvalidOperationException">The session is not in the Identified state.</exception>
+    public void Confirm(string confirmedCompanyJson, DateTime updatedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(confirmedCompanyJson))
+        {
+            throw new ArgumentException("Confirmed company JSON cannot be empty.", nameof(confirmedCompanyJson));
+        }
+
+        RequireStatus(CompanyAnalysisStatus.Identified, nameof(Confirm));
+        ConfirmedCompanyJson = confirmedCompanyJson;
+        Status = CompanyAnalysisStatus.Confirmed;
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Moves the confirmed session to the background queue.</summary>
+    /// <exception cref="InvalidOperationException">The session is not in the Confirmed state.</exception>
+    public void Queue(DateTime updatedAtUtc)
+    {
+        RequireStatus(CompanyAnalysisStatus.Confirmed, nameof(Queue));
+        Status = CompanyAnalysisStatus.Queued;
+        Progress = 0;
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Marks the queued session as being researched.</summary>
+    /// <exception cref="InvalidOperationException">The session is not in the Queued state.</exception>
+    public void Start(DateTime updatedAtUtc)
+    {
+        RequireStatus(CompanyAnalysisStatus.Queued, nameof(Start));
+        Status = CompanyAnalysisStatus.Running;
+        Progress = 0;
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Reports research progress, 0–100.</summary>
+    /// <param name="progress">Percentage; values outside 0–100 are clamped.</param>
+    /// <param name="updatedAtUtc">Moment of the change, UTC.</param>
+    /// <exception cref="InvalidOperationException">The session is not in the Running state.</exception>
+    public void ReportProgress(int progress, DateTime updatedAtUtc)
+    {
+        RequireStatus(CompanyAnalysisStatus.Running, nameof(ReportProgress));
+        Progress = Math.Clamp(progress, 0, 100);
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Stores the research result and finishes the session.</summary>
+    /// <param name="resultJson">JSON object with the research result.</param>
+    /// <param name="updatedAtUtc">Moment of the change, UTC.</param>
+    /// <exception cref="ArgumentException">The result JSON is empty.</exception>
+    /// <exception cref="InvalidOperationException">The session is not in the Running state.</exception>
+    public void Complete(string resultJson, DateTime updatedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(resultJson))
+        {
+            throw new ArgumentException("Result JSON cannot be empty.", nameof(resultJson));
+        }
+
+        RequireStatus(CompanyAnalysisStatus.Running, nameof(Complete));
+        ResultJson = resultJson;
+        Status = CompanyAnalysisStatus.Done;
+        Progress = 100;
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Fails the session with a sentence the visitor can read.</summary>
+    /// <param name="error">Reason for the visitor; not a stack trace.</param>
+    /// <param name="updatedAtUtc">Moment of the change, UTC.</param>
+    /// <exception cref="ArgumentException">The error is empty or longer than <see cref="ErrorMaxLength"/>.</exception>
+    /// <exception cref="InvalidOperationException">The session is already finished.</exception>
+    public void Fail(string error, DateTime updatedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(error))
+        {
+            throw new ArgumentException("Error text cannot be empty.", nameof(error));
+        }
+
+        if (error.Length > ErrorMaxLength)
+        {
+            throw new ArgumentException($"Error text cannot be longer than {ErrorMaxLength} characters.", nameof(error));
+        }
+
+        if (Status is not (CompanyAnalysisStatus.Queued or CompanyAnalysisStatus.Running))
+        {
+            throw new InvalidOperationException(
+                $"Only a queued or running analysis can fail; the session is {Status}.");
+        }
+
+        Error = error;
+        Status = CompanyAnalysisStatus.Failed;
+        Touch(updatedAtUtc);
+    }
+
+    /// <summary>Puts a failed session back into the queue and clears the previous result.</summary>
+    /// <exception cref="InvalidOperationException">The session is not in the Failed state.</exception>
+    public void Retry(DateTime updatedAtUtc)
+    {
+        RequireStatus(CompanyAnalysisStatus.Failed, nameof(Retry));
+        Status = CompanyAnalysisStatus.Queued;
+        Progress = 0;
+        Error = null;
+        ResultJson = null;
+        Touch(updatedAtUtc);
+    }
+
+    private void RequireStatus(CompanyAnalysisStatus expected, string operation)
+    {
+        if (Status != expected)
+        {
+            throw new InvalidOperationException(
+                $"{operation} requires the {expected} state; the session is {Status}.");
+        }
+    }
+
+    private void Touch(DateTime updatedAtUtc)
+    {
+        UpdatedAtUtc = updatedAtUtc;
+    }
 }

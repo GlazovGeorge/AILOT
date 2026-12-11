@@ -14,7 +14,12 @@ public sealed class PilotModel(AilotDbContext db) : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Pilot = await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+        // The actionable pilot first: the running one is what the stage controls are for.
+        Pilot = await db.Pilots
+            .Where(p => p.Status == PilotStatus.Running)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>Draft → running: the customer has paid and the pilot starts.</summary>

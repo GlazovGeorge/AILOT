@@ -1,19 +1,19 @@
 @page
+@model Ailot.Web.Pages.Cabinet.Cases.IndexModel
 @{
     ViewData["Title"] = "Подтверждённые кейсы — кабинет исполнителя";
-    var cases = new[]
-    {
-        new { Name = "Авторазбор заявок в CRM", Result = "Точность маршрутизации 92 %", Term = "3 недели" },
-        new { Name = "ИИ-ассистент поддержки", Result = "Время ответа −40 %", Term = "2 недели" }
-    };
 }
 <h1>Подтверждённые кейсы</h1>
-<p class="field-hint">Демо-данные: кейсы с подтверждённым результатом. Репутация строится по ним, а не по отзывам.</p>
+<p class="field-hint">Кейсы с подтверждённым результатом. Репутация строится по ним, а не по отзывам.</p>
 <div class="card-shell">
     <div class="card-body">
-        @foreach (var c in cases)
+        @if (Model.Cases.Count == 0)
         {
-            <p><strong>@c.Name</strong> — @c.Result <span class="field-hint">(@c.Term)</span></p>
+            <p class="field-hint">Кейсов пока нет.</p>
+        }
+        @foreach (var c in Model.Cases)
+        {
+            <p><strong>@c.Title</strong> — @c.Result <span class="field-hint">(@c.Term)</span></p>
         }
     </div>
 </div>

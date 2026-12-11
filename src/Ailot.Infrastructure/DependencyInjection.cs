@@ -53,6 +53,7 @@ public static class DependencyInjection
         services.AddScoped<IProductConsoleService, ProductConsoleService>();
         services.AddScoped<IInfoPageAdminService, InfoPageAdminService>();
         services.AddScoped<IInfoPageQueries, InfoPageQueries>();
+        services.AddScoped<IPilotQueries, PilotQueries>();
         services.AddScoped<IConsoleDashboardService, ConsoleDashboardService>();
         services.AddScoped<IProductImageAdminService, ProductImageAdminService>();
         services.AddScoped<IProductDocumentAdminService, ProductDocumentAdminService>();

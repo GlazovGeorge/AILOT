@@ -239,6 +239,42 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("CompanyAnalyses", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.ConfirmedCase", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExecutorUserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Term")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExecutorUserId");
+
+                    b.ToTable("ConfirmedCases", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Customer", b =>
                 {
                     b.Property<int>("Id")

@@ -1,0 +1,24 @@
+@page "{id:int}"
+@{
+    ViewData["Title"] = "Карточка пилота — кабинет исполнителя";
+    var id = (int)RouteData.Values["id"]!;
+    var name = id == 2 ? "Авторазбор заявок в CRM" : "ИИ-ассистент входящих обращений";
+    var status = id == 2 ? "Результат подтверждён" : "Пилот идёт";
+    var kpi = id == 2 ? "Точность маршрутизации 92 %" : "Снижение времени ответа на 40 %";
+}
+<h1>Пилот @id — @name</h1>
+<p class="field-hint">Демо-карточка: состав пилота, показатели, песочница и подтверждение результата.</p>
+<div class="card-shell">
+    <div class="card-body">
+        <p><strong>Статус:</strong> <span class="state-badge">@status</span></p>
+        <p><strong>Показатель (KPI):</strong> @kpi</p>
+        <p><strong>Песочница:</strong> демодоступ предоставлен, замер идёт по согласованным метрикам.</p>
+        <p><strong>Исполнитель:</strong> вы (кабинет исполнителя).</p>
+        <p><strong>Заказчик:</strong> демо-заказчик.</p>
+    </div>
+    <div class="card-body">
+        <h2>История пилота</h2>
+        <p class="field-hint">Демо: здесь будут вехи — старт, замер, подтверждение результата, оплата.</p>
+    </div>
+</div>
+<p><a href="/cabinet/pilots">← К пилотам</a></p>

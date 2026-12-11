@@ -1,7 +1,25 @@
 @page
 @{
     ViewData["Title"] = "Пилоты — кабинет исполнителя";
+    var pilots = new[]
+    {
+        new { Id = 1, Name = "ИИ-ассистент входящих обращений", Status = "Пилот идёт", Kpi = "Снижение времени ответа на 40 %" },
+        new { Id = 2, Name = "Авторазбор заявок в CRM", Status = "Результат подтверждён", Kpi = "Точность маршрутизации 92 %" },
+        new { Id = 3, Name = "Чат-бот первичного отбора", Status = "Черновик", Kpi = "—" }
+    };
 }
 <h1>Пилоты</h1>
-<p class="field-hint">Раздел в разработке: здесь будут микропилоты по заявкам — показатели, статусы, песочница и подтверждение результата.</p>
+<p class="field-hint">Демо-данные: микропилоты по заявкам — показатели, статусы, песочница и подтверждение результата.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @foreach (var p in pilots)
+        {
+            <p>
+                <a href="/cabinet/pilots/@p.Id">@p.Name</a>
+                <span class="state-badge">@p.Status</span>
+                <span class="field-hint">@p.Kpi</span>
+            </p>
+        }
+    </div>
+</div>
 <p><a href="/cabinet">← В кабинет</a></p>

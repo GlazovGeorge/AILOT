@@ -10,6 +10,7 @@ using Ailot.Infrastructure.Jobs;
 using Ailot.Infrastructure.Orders;
 using Ailot.Infrastructure.Persistence;
 using Ailot.Infrastructure.Queries;
+using Ailot.Infrastructure.Search;
 using Ailot.Infrastructure.Telegram;
 using Ailot.Infrastructure.Voice;
 using Ailot.Infrastructure.Web;
@@ -130,6 +131,30 @@ public static class DependencyInjection
             {
                 // The client owns a linked cancellation token per call; an explicit infinite timeout
                 // keeps the default 100 s from silently capping Ai:TimeoutSeconds.
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            });
+        }
+
+        services.AddOptions<SearchOptions>()
+            .Bind(configuration.GetSection("Search"))
+            .Validate(o => o.MaxResults > 0, "Search:MaxResults must be positive.")
+            .Validate(o => o.TimeoutSeconds > 0, "Search:TimeoutSeconds must be positive.")
+            .Validate(
+                o => Uri.TryCreate(o.Endpoint, UriKind.Absolute, out var endpoint) &&
+                     (endpoint.Scheme == Uri.UriSchemeHttp || endpoint.Scheme == Uri.UriSchemeHttps),
+                "Search:Endpoint must be an absolute http or https URL.")
+            .ValidateOnStart();
+
+        if (string.IsNullOrWhiteSpace(configuration["Search:ApiKey"]))
+        {
+            services.AddScoped<IWebSearch, NotConfiguredWebSearch>();
+        }
+        else
+        {
+            services.AddHttpClient<IWebSearch, BraveWebSearch>(client =>
+            {
+                // The client owns a linked cancellation token per call; an explicit infinite timeout
+                // keeps the default 100 s from silently capping Search:TimeoutSeconds.
                 client.Timeout = Timeout.InfiniteTimeSpan;
             });
         }

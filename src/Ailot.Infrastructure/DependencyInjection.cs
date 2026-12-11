@@ -6,6 +6,7 @@ using Ailot.Infrastructure.ConsoleAdmin;
 using Ailot.Infrastructure.Customers;
 using Ailot.Infrastructure.Email;
 using Ailot.Infrastructure.Identity;
+using Ailot.Infrastructure.Identification;
 using Ailot.Infrastructure.Jobs;
 using Ailot.Infrastructure.Orders;
 using Ailot.Infrastructure.Persistence;
@@ -158,6 +159,20 @@ public static class DependencyInjection
                 client.Timeout = Timeout.InfiniteTimeSpan;
             });
         }
+
+        services.AddOptions<IdentificationOptions>()
+            .Bind(configuration.GetSection("Analysis"))
+            .Validate(
+                o => o.IdentificationTimeoutSeconds > 0,
+                "Analysis:IdentificationTimeoutSeconds must be positive.")
+            .Validate(
+                o => o.IdentificationMaxPages > 0,
+                "Analysis:IdentificationMaxPages must be positive.")
+            .Validate(
+                o => o.IdentificationMaxSearchResults > 0,
+                "Analysis:IdentificationMaxSearchResults must be positive.")
+            .ValidateOnStart();
+        services.AddScoped<ICompanyIdentifier, CompanyIdentifier>();
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

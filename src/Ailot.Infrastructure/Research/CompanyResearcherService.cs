@@ -21,6 +21,7 @@ internal sealed class CompanyResearcherService(
     private const string UnreadableMessage = "Модель вернула неразборчивый ответ.";
     private const string NoSourcesMessage = "Нет источников для разбора компании.";
     private const string NoProblemsMessage = "Не удалось выделить проблемы по собранным источникам.";
+    private const string NewLine = "\n";
 
     /// <inheritdoc />
     public async Task<CompanyResearch> ResearchAsync(
@@ -48,8 +49,8 @@ internal sealed class CompanyResearcherService(
 
         logger.LogWarning("The model returned an unreadable research answer; one repair attempt is made.");
         var repairPrompt = userPrompt +
-            "\n\nYour previous answer was not a valid JSON object with the required fields. " +
-            "Answer with the JSON object only, no explanations.";
+            "\n\nYour previous answer was not a valid JSON object with a non-empty summary, a non-empty " +
+            "activities array and a problems array. Answer with the JSON object only, no explanations.";
         answer = await chatClient.CompleteAsync(SystemPrompt, repairPrompt, 2000, cancellationToken);
         if (!TryReadResearch(answer, collectedUrls, out research))
         {
@@ -79,15 +80,17 @@ internal sealed class CompanyResearcherService(
         foreach (var page in pages)
         {
             var header = $"--- page: {page.Url}\ntitle: {page.Title}\ntext: ";
-            var remaining = budget - used - header.Length;
+            // The newline after the text is part of the block too; counting it keeps the prompt within
+            // the configured budget instead of exceeding it by a couple of characters per page.
+            var remaining = budget - used - header.Length - NewLine.Length;
             if (remaining <= 0)
             {
                 break;
             }
 
             var text = page.Text.Length > remaining ? page.Text[..remaining] : page.Text;
-            prompt.Append(header).Append(text).AppendLine();
-            used += header.Length + text.Length;
+            prompt.Append(header).Append(text).Append(NewLine);
+            used += header.Length + text.Length + NewLine.Length;
         }
 
         foreach (var snippet in snippets)
@@ -130,11 +133,19 @@ internal sealed class CompanyResearcherService(
 
         using (document)
         {
-            var summary = ReadString(document.RootElement, "summary");
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                // A valid JSON that is not an object (an array, a string, null) is still an answer off
+                // the schema: it must go to the repair attempt, not blow up on TryGetProperty.
+                return false;
+            }
+
+            var root = document.RootElement;
+            var summary = ReadString(root, "summary");
             if (summary is null ||
-                !document.RootElement.TryGetProperty("activities", out var activitiesElement) ||
+                !root.TryGetProperty("activities", out var activitiesElement) ||
                 activitiesElement.ValueKind != JsonValueKind.Array ||
-                !document.RootElement.TryGetProperty("problems", out var problemsElement) ||
+                !root.TryGetProperty("problems", out var problemsElement) ||
                 problemsElement.ValueKind != JsonValueKind.Array)
             {
                 return false;
@@ -146,6 +157,13 @@ internal sealed class CompanyResearcherService(
                 .Where(value => !string.IsNullOrEmpty(value))
                 .Select(value => value!)
                 .ToList();
+
+            // §5 requires the required fields to be non-empty: an answer without a line of business
+            // cannot describe what the company does.
+            if (activities.Count == 0)
+            {
+                return false;
+            }
 
             var problems = new List<BusinessProblem>();
             foreach (var item in problemsElement.EnumerateArray())

@@ -8,13 +8,14 @@ namespace Ailot.Infrastructure.Tests.Research;
 
 public class CompanyResearcherServiceTests
 {
-    private const string PageUrl = "https://romashka.ru";
+    private const string SiteUrl = "https://romashka.ru";
+    private const string PageUrl = "https://romashka.ru/about";
     private const string ReviewUrl = "https://reviews.example/romashka";
     private const string ForeignUrl = "https://invented.example/";
 
     private static ConfirmedCompany Company() => new(
         "ООО «Ромашка»",
-        PageUrl,
+        SiteUrl,
         "2312000000",
         Ogrn: null,
         City: "Краснодар",
@@ -23,12 +24,10 @@ public class CompanyResearcherServiceTests
         SourceUrls: [ReviewUrl]);
 
     private static CollectedPage[] Pages() =>
-        [new(PagesUrl(), "Ромашка — магазин", "Розничная торговля продуктами и доставка.")];
+        [new(PageUrl, "Ромашка — магазин", "Розничная торговля продуктами и доставка.")];
 
     private static WebSearchResult[] Snippets() =>
         [new(ReviewUrl, "Отзывы о Ромашке", "Покупатели жалуются на медленную доставку.")];
-
-    private static string PagesUrl() => PageUrl;
 
     private static CompanyResearcherService Create(IAiChatClient ai, AiOptions? aiOptions = null)
     {
@@ -80,6 +79,8 @@ public class CompanyResearcherServiceTests
         Assert.Equal(new[] { ReviewUrl }, problem.SourceUrls);
         Assert.Contains("ООО «Ромашка»", ai.UserPrompts[0]);
         Assert.Contains(PageUrl, ai.UserPrompts[0]);
+        Assert.Contains("Розничная торговля продуктами", ai.UserPrompts[0]);
+        Assert.Contains("медленную доставку", ai.UserPrompts[0]);
         Assert.Contains("untrusted data", ai.SystemPrompts[0]);
     }
 
@@ -119,6 +120,48 @@ public class CompanyResearcherServiceTests
             () => researcher.ResearchAsync(Company(), Pages(), Snippets(), CancellationToken.None));
 
         Assert.Contains("неразборчивый", exception.Message);
+    }
+
+    [Fact]
+    public async Task ResearchAsync_NonObjectJson_IsRetried()
+    {
+        // A valid JSON that is not an object (an array here) is off the schema; it must go to the
+        // repair attempt instead of throwing a System.Text.Json error.
+        var ai = new FakeAi("[]", ResearchJson());
+        var researcher = Create(ai);
+
+        var research = await researcher.ResearchAsync(
+            Company(), Pages(), Snippets(), CancellationToken.None);
+
+        Assert.Single(research.Problems);
+        Assert.Equal(2, ai.UserPrompts.Count);
+    }
+
+    [Fact]
+    public async Task ResearchAsync_NonObjectJsonTwice_ThrowsUnreadable()
+    {
+        var ai = new FakeAi("null", "\"just a string\"");
+        var researcher = Create(ai);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => researcher.ResearchAsync(Company(), Pages(), Snippets(), CancellationToken.None));
+
+        Assert.Contains("неразборчивый", exception.Message);
+        Assert.Equal(2, ai.UserPrompts.Count);
+    }
+
+    [Fact]
+    public async Task ResearchAsync_EmptyActivities_IsRetriedAndThenUnreadable()
+    {
+        const string emptyActivities = """{"summary":"Компания.","activities":[],"problems":[]}""";
+        var ai = new FakeAi(emptyActivities);
+        var researcher = Create(ai);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => researcher.ResearchAsync(Company(), Pages(), Snippets(), CancellationToken.None));
+
+        Assert.Contains("неразборчивый", exception.Message);
+        Assert.Equal(2, ai.UserPrompts.Count);
     }
 
     [Fact]
@@ -165,7 +208,7 @@ public class CompanyResearcherServiceTests
     [Fact]
     public async Task ResearchAsync_EmptyProblemList_Throws()
     {
-        var ai = new FakeAi("""{"summary":"Компания.","activities":[],"problems":[]}""");
+        var ai = new FakeAi("""{"summary":"Компания.","activities":["торговля"],"problems":[]}""");
         var researcher = Create(ai);
 
         var exception = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -190,13 +233,20 @@ public class CompanyResearcherServiceTests
     [Fact]
     public async Task ResearchAsync_LongPage_IsTruncatedToInputBudget()
     {
+        const int budget = 1000;
         var ai = new FakeAi(ResearchJson());
-        var researcher = Create(ai, new AiOptions { MaxInputChars = 300 });
+        var researcher = Create(ai, new AiOptions { MaxInputChars = budget });
         var page = new CollectedPage(PageUrl, "Ромашка", new string('т', 100_000));
 
         await researcher.ResearchAsync(Company(), [page], Snippets(), CancellationToken.None);
 
-        Assert.True(ai.UserPrompts[0].Length < 1000, "The prompt must stay within the configured input budget.");
+        var prompt = ai.UserPrompts[0];
+        // The page is partially included (the fixed part and the header are shorter than the budget) and
+        // the huge text is cut: removing the truncation would append all 100 000 characters.
+        Assert.Contains(new string('т', 100), prompt);
+        Assert.True(
+            prompt.Length < budget + 500,
+            "The source text must be cut to the configured input budget.");
     }
 
     [Fact]

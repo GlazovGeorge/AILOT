@@ -13,17 +13,17 @@
     static string TypeLabel(CustomerJourneyEventType type) => type switch
     {
         CustomerJourneyEventType.CustomerCreated => "Клиент создан",
-        CustomerJourneyEventType.OrderPlaced => "Заказ оформлен",
-        CustomerJourneyEventType.OrderStatusChanged => "Смена статуса заказа",
+        CustomerJourneyEventType.OrderPlaced => "Заявка оформлен",
+        CustomerJourneyEventType.OrderStatusChanged => "Смена статуса заявки",
         CustomerJourneyEventType.ConsoleAction => "Действие консоли",
         _ => type.ToString(),
     };
     static string EventText(CustomerJourneyEvent e) => e.Type switch
     {
         CustomerJourneyEventType.CustomerCreated => "Клиент создан",
-        CustomerJourneyEventType.OrderPlaced => $"Заказ №{e.OrderNumber} оформлен",
+        CustomerJourneyEventType.OrderPlaced => $"Заявка №{e.OrderNumber} оформлен",
         CustomerJourneyEventType.OrderStatusChanged =>
-            $"Заказ №{e.OrderNumber}: {OrderStatusDisplay.Name(e.FromStatus!.Value)} → {OrderStatusDisplay.Name(e.ToStatus!.Value)}",
+            $"Заявка №{e.OrderNumber}: {OrderStatusDisplay.Name(e.FromStatus!.Value)} → {OrderStatusDisplay.Name(e.ToStatus!.Value)}",
         CustomerJourneyEventType.ConsoleAction => e.AuditDescription ?? string.Empty,
         _ => string.Empty,
     };

@@ -157,7 +157,7 @@
                 @if (PageLink(StarterPages.HowToBuy) is not null || PageLink(StarterPages.DeliveryAndPayment) is not null || PageLink(StarterPages.Faq) is not null)
                 {
                     <div>
-                        <p class="footer-col-title">Заказчику</p>
+                        <p class="footer-col-title">Заявкачику</p>
                         @foreach (var slug in new[] { StarterPages.HowToBuy, StarterPages.DeliveryAndPayment, StarterPages.Faq })
                         {
                             if (PageLink(slug) is string title)

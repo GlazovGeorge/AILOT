@@ -12,7 +12,7 @@
     };
     var tabs = new List<CardTab>
     {
-        new("general", "Основные"), new("orders", "Заказы"), new("companies", "Юрлица"), new("journey", "Путь"),
+        new("general", "Основные"), new("orders", "Заявки"), new("companies", "Юрлица"), new("journey", "Путь"),
     };
     var consentOrders = Model.Orders.Where(o => o.ConsentAcceptedAtUtc is not null).ToList();
 }
@@ -93,7 +93,7 @@ else if (Model.Errors.Count > 0)
                     <ul>
                         @foreach (var order in consentOrders)
                         {
-                            <li>Оформление заказа №@order.Number, @order.ConsentAcceptedAtUtc!.Value.ToString("dd.MM.yyyy")</li>
+                            <li>Оформление заявки №@order.Number, @order.ConsentAcceptedAtUtc!.Value.ToString("dd.MM.yyyy")</li>
                         }
                         @if (Model.ManualConsentAtUtc is not null)
                         {
@@ -106,7 +106,7 @@ else if (Model.Errors.Count > 0)
         else
         {
             @* Поля «Основные» не показаны на этой вкладке, но остаются в форме скрытыми —
-               иначе «Сохранить» с вкладки «Заказы»/«Юрлица» ушло бы пустым именем (не
+               иначе «Сохранить» с вкладки «Заявки»/«Юрлица» ушло бы пустым именем (не
                участвовавшим в этом POST) и упало бы на валидации домена, стерев к тому же
                остальные поля профиля в форме после ошибки. *@
             <input type="hidden" asp-for="Input.Name" />
@@ -118,7 +118,7 @@ else if (Model.Errors.Count > 0)
             {
                 @if (Model.Orders.Count == 0)
                 {
-                    <p>Заказов нет.</p>
+                    <p>Заявок нет.</p>
                 }
                 else
                 {
@@ -182,10 +182,10 @@ else if (Model.Errors.Count > 0)
                                                 @:Клиент создан
                                                 break;
                                             case CustomerJourneyEventType.OrderPlaced:
-                                                <a href="/console/orders/@e.OrderId">Заказ №@e.OrderNumber оформлен</a>
+                                                <a href="/console/orders/@e.OrderId">Заявка №@e.OrderNumber оформлен</a>
                                                 break;
                                             case CustomerJourneyEventType.OrderStatusChanged:
-                                                <a href="/console/orders/@e.OrderId">Заказ №@e.OrderNumber: @OrderStatusDisplay.Name(e.FromStatus!.Value) → @OrderStatusDisplay.Name(e.ToStatus!.Value)</a>
+                                                <a href="/console/orders/@e.OrderId">Заявка №@e.OrderNumber: @OrderStatusDisplay.Name(e.FromStatus!.Value) → @OrderStatusDisplay.Name(e.ToStatus!.Value)</a>
                                                 break;
                                             case CustomerJourneyEventType.ConsoleAction:
                                                 @e.AuditDescription

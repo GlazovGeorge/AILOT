@@ -7,7 +7,7 @@
     static string ReportTypeName(string type) => type switch
     {
         "seller-summary-report" => "Сводный за период",
-        "completed-orders-report" => "Выполненные заказы за период",
+        "completed-orders-report" => "Выполненные заявки за период",
         _ => type,
     };
 }
@@ -24,7 +24,7 @@
             Тип отчёта
             <select name="reportType">
                 <option value="seller-summary-report">Сводный за период</option>
-                <option value="completed-orders-report">Выполненные заказы за период</option>
+                <option value="completed-orders-report">Выполненные заявки за период</option>
             </select>
         </label>
         <label>

@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Account.Orders.IndexModel
 @{
-    ViewData["Title"] = "Мои заказы";
+    ViewData["Title"] = "Мои заявки";
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",
@@ -16,10 +16,10 @@
 
 <p><a href="/account">← Аккаунт</a></p>
 
-<list-shell title="Мои заказы">
+<list-shell title="Мои заявки">
     @if (Model.Orders.Items.Count == 0)
     {
-        <partial name="_EmptyState" model="@("Заказов пока нет.")" />
+        <partial name="_EmptyState" model="@("Заявок пока нет.")" />
     }
     else
     {

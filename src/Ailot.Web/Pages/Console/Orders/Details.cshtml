@@ -2,21 +2,21 @@
 @model Ailot.Web.Pages.Console.Orders.DetailsModel
 @using Ailot.Web.Pages.Cabinet.Orders
 @{
-    ViewData["Title"] = "Заказ " + (Model.Order?.Number ?? Model.Id.ToString());
+    ViewData["Title"] = "Заявка " + (Model.Order?.Number ?? Model.Id.ToString());
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Заказы", "/console/orders"), (Model.Order?.Number ?? "Заказ", null),
+        ("Консоль", "/console"), ("Заявки", "/console/orders"), (Model.Order?.Number ?? "Заявка", null),
     };
 }
 
 @if (!Model.HasAccess)
 {
-    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заказа.")" />
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заявки.")" />
 }
 else if (Model.Order is { } order)
 {
-    <h1>Заказ @order.Number</h1>
-    <p><a href="/console/orders">← Заказы</a></p>
+    <h1>Заявка @order.Number</h1>
+    <p><a href="/console/orders">← Заявки</a></p>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
@@ -26,7 +26,7 @@ else if (Model.Order is { } order)
     @if (order.CheckoutSiblings.Count > 0)
     {
         <p>
-            Оформление из @(order.CheckoutSiblings.Count + 1) заказов:
+            Оформление из @(order.CheckoutSiblings.Count + 1) заявок:
             @foreach (var sibling in order.CheckoutSiblings)
             {
                 <a href="/console/orders/@sibling.Id">@sibling.Number (@sibling.SellerName)</a>
@@ -127,7 +127,7 @@ else if (Model.Order is { } order)
             <dd>@order.ConsentAcceptedAtUtc.ToString("dd.MM.yyyy HH:mm")</dd>
         </dl>
 
-        <h2>Контакты заказчика</h2>
+        <h2>Контакты заявкачика</h2>
         <p>
             Имя: @order.CustomerName<br />
             Телефон: @order.CustomerPhone<br />

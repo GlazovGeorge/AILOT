@@ -5,17 +5,17 @@
 @using Ailot.Web.Formatting
 @using Ailot.Web.Pages.Cabinet.Orders
 @{
-    ViewData["Title"] = "Календарь заказов";
+    ViewData["Title"] = "Календарь заявок";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Заказы", "/console/orders"), ("Календарь", null),
+        ("Консоль", "/console"), ("Заявки", "/console/orders"), ("Календарь", null),
     };
 }
 
-<list-shell title="Календарь заказов">
+<list-shell title="Календарь заявок">
     @if (!Model.HasAccess)
     {
-        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заказов.")" />
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заявок.")" />
     }
     else
     {
@@ -100,13 +100,13 @@
         }
         else if (Model.Items.Count == 0)
         {
-            <partial name="_EmptyState" model="@("Заказов за этот период нет.")" />
+            <partial name="_EmptyState" model="@("Заявок за этот период нет.")" />
         }
         else
         {
             var listColumns = new List<TableColumn>
             {
-                new("Номер"), new("Дата"), new("Заказчик"), new("Исполнитель"), new("Состав"), new("Сумма"), new("Статус"),
+                new("Номер"), new("Дата"), new("Заявкачик"), new("Исполнитель"), new("Состав"), new("Сумма"), new("Статус"),
             };
             <data-table columns="listColumns" build-sort-url="Ailot.Web.Pages.Console.Orders.CalendarModel.NoSort">
                 @foreach (var order in Model.Items)

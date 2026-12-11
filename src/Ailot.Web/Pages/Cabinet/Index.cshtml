@@ -9,11 +9,11 @@
 <div class="dashboard-stats">
     <a class="stat-card" href="/cabinet/orders?status=New">
         <span class="stat-card-value">@Model.Dashboard.NewOrders</span>
-        <span class="stat-card-label">Новых заказов</span>
+        <span class="stat-card-label">Новых заявок</span>
     </a>
     <a class="stat-card" href="/cabinet/orders?status=Accepted">
         <span class="stat-card-value">@Model.Dashboard.AcceptedOrders</span>
-        <span class="stat-card-label">Заказов в работе</span>
+        <span class="stat-card-label">Заявок в работе</span>
     </a>
     <a class="stat-card" href="/cabinet/products">
         <span class="stat-card-value">@Model.Dashboard.ActiveProducts</span>
@@ -35,14 +35,14 @@
 
 @if (Model.Dashboard.NewOrders == 0 && Model.Dashboard.AcceptedOrders == 0)
 {
-    <p class="field-hint">Заказов пока нет.</p>
+    <p class="field-hint">Заявок пока нет.</p>
 }
 
 <div class="card-shell">
     <div class="card-body">
         <p>
             <a href="/cabinet/products">Решения</a> ·
-            <a href="/cabinet/orders">Заказы</a>
+            <a href="/cabinet/orders">Заявки</a>
             @if (Model.NewOrderCount > 0)
             {
                 <span class="state-badge is-pending">новых: @Model.NewOrderCount</span>

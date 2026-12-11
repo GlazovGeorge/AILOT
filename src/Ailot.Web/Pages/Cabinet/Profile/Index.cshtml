@@ -69,7 +69,7 @@
 
         @if (Model.TelegramLinked)
         {
-            <p><span class="state-badge is-active">привязан</span> — заказы приходят в чат.</p>
+            <p><span class="state-badge is-active">привязан</span> — заявки приходят в чат.</p>
             <form method="post" asp-page-handler="UnlinkTelegram">
                 <button class="btn btn-secondary" type="submit">Отвязать</button>
             </form>
@@ -91,7 +91,7 @@
             }
             else
             {
-                <p><span class="state-badge is-muted">не подключён</span> — заказы приходят только почтой.</p>
+                <p><span class="state-badge is-muted">не подключён</span> — заявки приходят только почтой.</p>
             }
             <form method="post" asp-page-handler="GenerateTelegramCode">
                 <button class="btn btn-secondary" type="submit">Подключить Telegram</button>

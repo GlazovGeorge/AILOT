@@ -40,9 +40,9 @@ else if (Model.Metrics is { } metrics)
     @if (Model.CanViewOrders)
     {
         <section>
-            <h2>Заказы</h2>
+            <h2>Заявки</h2>
             <p>
-                <a href="@Model.OrdersListUrl">Заказов создано: @metrics.OrdersCreated.Current</a>
+                <a href="@Model.OrdersListUrl">Заявок создано: @metrics.OrdersCreated.Current</a>
                 <small>(за прошлый такой же период — @metrics.OrdersCreated.Previous)</small>
             </p>
             <ul>
@@ -55,7 +55,7 @@ else if (Model.Metrics is { } metrics)
                 }
             </ul>
             <p>
-                <a href="@Model.OrdersListUrl">Сумма заказов: @((metrics.OrderSum.CurrentKopecks / 100m).ToString("0.00")) ₽</a>
+                <a href="@Model.OrdersListUrl">Сумма заявок: @((metrics.OrderSum.CurrentKopecks / 100m).ToString("0.00")) ₽</a>
                 <small>(было @((metrics.OrderSum.PreviousKopecks / 100m).ToString("0.00")) ₽)</small>
             </p>
         </section>

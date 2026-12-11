@@ -2,25 +2,25 @@
 @model CheckoutModel
 @using Microsoft.AspNetCore.Mvc.ModelBinding
 @{
-    ViewData["Title"] = "Оформление заказа";
+    ViewData["Title"] = "Оформление заявки";
     bool HasError(string key) => ViewData.ModelState.GetFieldValidationState(key) == ModelValidationState.Invalid;
 }
 
-<h1>Оформление заказа</h1>
+<h1>Оформление заявки</h1>
 
 @if (Model.IsBlockedBuyer)
 {
     <div class="notice" role="alert">
         <span class="notice-title">Оформление недоступно</span>
-        Ваша учётная запись заблокирована площадкой — оформить заказ под ней нельзя.
+        Ваша учётная запись заблокирована площадкой — оформить заявка под ней нельзя.
         Заявка сохранена. Если вы считаете это ошибкой, напишите площадке.
     </div>
-    @* Формы и заявки для заблокированного заказчика нет вовсе — дальше страница не выводится. *@
+    @* Формы и заявки для заблокированного заявкачика нет вовсе — дальше страница не выводится. *@
     return;
 }
 
 <noscript>
-    <p>Оформление заказа работает только с включённым JavaScript.</p>
+    <p>Оформление заявки работает только с включённым JavaScript.</p>
 </noscript>
 
 @* Обёртка держит `hidden`, а не сам `.empty-state`: у класса свой `display: flex`,
@@ -41,7 +41,7 @@
             {
                 <div class="notice">
                     <div>
-                        <div class="notice-title">Состав заказа изменился</div>
+                        <div class="notice-title">Состав заявки изменился</div>
                         <ul>
                             @foreach (var notice in Model.ChangeNotices)
                             {
@@ -133,7 +133,7 @@
                     <p class="field-hint">Стоимость доставки рассчитает исполнитель при подтверждении.</p>
 
                     <button class="btn btn-secondary" type="button" id="checkout-back">← Назад, изменить контакты</button>
-                    <button class="btn btn-primary" type="submit">Оформить заказ</button>
+                    <button class="btn btn-primary" type="submit">Оформить заявка</button>
                 </div>
             </form>
         </div>

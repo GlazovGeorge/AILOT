@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Cabinet.Orders.IndexModel
 @{
-    ViewData["Title"] = "Заказы — кабинет исполнителя";
+    ViewData["Title"] = "Заявки — кабинет исполнителя";
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",
@@ -16,7 +16,7 @@
 
 <p><a href="/cabinet">← Кабинет</a></p>
 
-<list-shell title="Заказы">
+<list-shell title="Заявки">
     <form method="get" class="list-search" role="search">
         <label>
             Статус
@@ -37,7 +37,7 @@
 
     @if (Model.Orders.Items.Count == 0)
     {
-        <partial name="_EmptyState" model="@("Заказов не найдено.")" />
+        <partial name="_EmptyState" model="@("Заявок не найдено.")" />
     }
     else
     {
@@ -47,7 +47,7 @@
                     <tr>
                         <th>Номер</th>
                         <th>Дата</th>
-                        <th>Заказчик</th>
+                        <th>Заявкачик</th>
                         <th>Позиций</th>
                         <th>Сумма</th>
                         <th>Статус</th>

@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Account.Orders.DetailsModel
 @{
-    ViewData["Title"] = "Заказ " + Model.Order?.Number;
+    ViewData["Title"] = "Заявка " + Model.Order?.Number;
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",
@@ -14,11 +14,11 @@
     };
 }
 
-<p><a href="/account/orders">← Мои заказы</a></p>
+<p><a href="/account/orders">← Мои заявки</a></p>
 
 @if (Model.Order is { } order)
 {
-    <h1>Заказ @order.Number</h1>
+    <h1>Заявка @order.Number</h1>
 
     <div class="card-shell">
         <div class="card-body">
@@ -64,17 +64,17 @@
             <p>Итог: @((order.TotalKopecks / 100m).ToString("0.00")) ₽</p>
 
             <noscript>
-                <p>Повтор заказа работает только с включённым JavaScript.</p>
+                <p>Повтор заявки работает только с включённым JavaScript.</p>
             </noscript>
             @if (Model.ReorderLinesJson != "[]")
             {
                 <p>
-                    <button type="button" class="btn btn-secondary" data-reorder-lines="@Model.ReorderLinesJson">Повторить заказ</button>
+                    <button type="button" class="btn btn-secondary" data-reorder-lines="@Model.ReorderLinesJson">Повторить заявка</button>
                 </p>
             }
             @if (Model.UnavailableLineCount > 0)
             {
-                <p class="field-hint">@Model.UnavailableLineCount позиций из этого заказа больше недоступны.</p>
+                <p class="field-hint">@Model.UnavailableLineCount позиций из этого заявки больше недоступны.</p>
             }
 
             <h2>Исполнитель</h2>
@@ -104,7 +104,7 @@
 {
                 <li>
                     @entry.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") —
-                    @(entry.FromStatus is null ? "заказ оформлен" : $"{OrderStatusDisplay.Name(entry.FromStatus.Value)} → {OrderStatusDisplay.Name(entry.ToStatus)}")
+                    @(entry.FromStatus is null ? "заявка оформлен" : $"{OrderStatusDisplay.Name(entry.FromStatus.Value)} → {OrderStatusDisplay.Name(entry.ToStatus)}")
                 </li>
 }
             </ul>

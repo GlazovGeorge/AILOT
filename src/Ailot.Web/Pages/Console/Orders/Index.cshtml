@@ -4,13 +4,13 @@
 @using Ailot.Web.ConsoleShell
 @using Ailot.Web.Pages.Cabinet.Orders
 @{
-    ViewData["Title"] = "Заказы";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Заказы", null) };
+    ViewData["Title"] = "Заявки";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Заявки", null) };
     var columns = new List<TableColumn>
     {
         new("Номер"),
         new("Дата", "date"),
-        new("Заказчик"),
+        new("Заявкачик"),
         new("Исполнитель", "seller"),
         new("Состав"),
         new("Сумма", "total"),
@@ -18,10 +18,10 @@
     };
 }
 
-<list-shell title="Заказы">
+<list-shell title="Заявки">
     @if (!Model.HasAccess)
     {
-        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заказов.")" />
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заявок.")" />
     }
     else
     {
@@ -77,7 +77,7 @@
 
         @if (Model.Rows.Count == 0)
         {
-            <partial name="_EmptyState" model="@("Заказов не найдено.")" />
+            <partial name="_EmptyState" model="@("Заявок не найдено.")" />
         }
         else
         {

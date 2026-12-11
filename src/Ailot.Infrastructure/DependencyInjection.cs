@@ -10,6 +10,7 @@ using Ailot.Infrastructure.Identification;
 using Ailot.Infrastructure.Jobs;
 using Ailot.Infrastructure.Orders;
 using Ailot.Infrastructure.Persistence;
+using Ailot.Infrastructure.Preview;
 using Ailot.Infrastructure.Queries;
 using Ailot.Infrastructure.Research;
 using Ailot.Infrastructure.Search;
@@ -175,6 +176,20 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<ICompanyIdentifier, CompanyIdentifier>();
         services.AddScoped<ICompanyResearcher, CompanyResearcherService>();
+
+        services.AddOptions<PreviewOptions>()
+            .Bind(configuration.GetSection("Preview"))
+            .Validate(
+                o => string.IsNullOrWhiteSpace(o.Template) ||
+                     (o.Template.Contains("{url}", StringComparison.Ordinal) &&
+                      Uri.TryCreate(
+                          o.Template.Replace("{url}", "https://example.com", StringComparison.Ordinal),
+                          UriKind.Absolute,
+                          out var templateUri) &&
+                      (templateUri.Scheme == Uri.UriSchemeHttp || templateUri.Scheme == Uri.UriSchemeHttps)),
+                "Preview:Template must be an absolute http or https URL containing {url}.")
+            .ValidateOnStart();
+        services.AddScoped<ISitePreview, TemplatePreview>();
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

@@ -307,7 +307,10 @@ public class HttpPageCollectorTests
                 return Task.FromResult(NotFound());
             }
 
+            // The content type is a real page and the length is unknown on purpose: the collector must
+            // reach the streaming size limit, not refuse earlier by content type or by Content-Length.
             var content = new StreamContent(new MemoryStream(new byte[500]));
+            content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("text/html");
             content.Headers.ContentLength = null;
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
         }, options);

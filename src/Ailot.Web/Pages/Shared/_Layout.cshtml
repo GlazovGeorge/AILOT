@@ -103,10 +103,9 @@
                 <svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="/img/icons.svg#close"></use></svg>
                 <span class="header-label">Меню</span>
             </button>
-            <a class="header-cart" asp-page="/Cart" aria-current="@NavCurrent("/cart")">
+            <a class="header-cart" asp-page="/Account/Index">
                 <svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg>
-                <span class="header-label">Заявка</span>
-                <span class="header-cart-count" id="cart-count-value"></span>
+                <span class="header-label">Кабинет</span>
             </a>
             <div class="header-panel" id="site-nav" data-nav-panel>
                 <nav class="main-nav" aria-label="Разделы">
@@ -114,11 +113,6 @@
                     <a asp-page="/Catalog" aria-current="@NavCurrent("/catalog")">Каталог</a>
                     <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Исполнители</a>
                     <a asp-page="/Manufacturers" aria-current="@NavCurrent("/manufacturers")">Разработчики</a>
-                    @if (pagesBySlug.ContainsKey(StarterPages.Faq))
-                    {
-                        <a href="/page/@StarterPages.Faq" aria-current="@NavCurrent("/page/" + StarterPages.Faq)">Помощь</a>
-                    }
-                    <a asp-page="/Account/Index">Кабинет</a>
                 </nav>
                 <partial name="_ThemeSwitcher" />
             </div>
@@ -157,7 +151,7 @@
                 @if (PageLink(StarterPages.HowToBuy) is not null || PageLink(StarterPages.DeliveryAndPayment) is not null || PageLink(StarterPages.Faq) is not null)
                 {
                     <div>
-                        <p class="footer-col-title">Заявкачику</p>
+                        <p class="footer-col-title">Заказчику</p>
                         @foreach (var slug in new[] { StarterPages.HowToBuy, StarterPages.DeliveryAndPayment, StarterPages.Faq })
                         {
                             if (PageLink(slug) is string title)
@@ -165,6 +159,7 @@
                                 <p><a href="/page/@slug">@title</a></p>
                             }
                         }
+                        <p><a href="/page/@StarterPages.Faq">Помощь</a></p>
                     </div>
                 }
                 @if (ownerPages.Count > 0)

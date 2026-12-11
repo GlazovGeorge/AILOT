@@ -1,8 +1,13 @@
-@* Разметка и вид следуют контракту дизайн-системы (.theme-slot). aria-pressed по умолчанию — «День»
-   (светлая тема основная); сервер тему не знает, theme.js поправит состояние сразу после загрузки
-   по localStorage. *@
-<div class="theme-slot theme-switch" role="group" aria-label="Тема оформления">
-    <button type="button" class="theme-option" data-theme-choice="auto" aria-pressed="false">Авто</button>
-    <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="true">День</button>
-    <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false">Ночь</button>
+@* Маленькие иконки выбора темы, вынесены в угол экрана и не занимают шапку. *@
+<style>
+    .theme-switch { position: fixed; top: .5rem; right: .5rem; z-index: 60; display: flex; gap: .15rem; opacity: .55; }
+    .theme-switch:hover, .theme-switch:focus-within { opacity: 1; }
+    .theme-switch .theme-option { background: none; border: none; cursor: pointer; font-size: .95rem; line-height: 1; padding: .15rem .2rem; color: inherit; }
+    .theme-switch .theme-option[aria-pressed="true"] { opacity: 1; font-weight: 700; }
+    .theme-switch .theme-option[aria-pressed="false"] { opacity: .5; }
+</style>
+<div class="theme-switch" role="group" aria-label="Тема оформления">
+    <button type="button" class="theme-option" data-theme-choice="auto" aria-pressed="false" title="Авто">◐</button>
+    <button type="button" class="theme-option" data-theme-choice="light" aria-pressed="true" title="День">☀</button>
+    <button type="button" class="theme-option" data-theme-choice="dark" aria-pressed="false" title="Ночь">☾</button>
 </div>

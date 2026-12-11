@@ -12,6 +12,7 @@
     var sectionNumber = 0;
     string NextNumber() => (++sectionNumber).ToString("00");
 }
+<style>.section-tight { padding-top: 1rem; }</style>
 <section class="home-hero">
     <div class="home-status">
         @if (catalogFilled)
@@ -22,10 +23,8 @@
         {
             <p class="hero-sub"><span class="live-dot" aria-hidden="true"></span>Каталог решений наполняется</p>
         }
-        <span class="home-status-host">@Request.Host.Value</span>
     </div>
     <div class="home-hero-grid">
-        <p class="home-label">Маркетплейс ИИ-решений</p>
         <div class="home-hero-main">
             <h1 class="hero-title">@Model.H1</h1>
             <p class="hero-lead">
@@ -257,7 +256,7 @@
     </section>
 }
 
-<section class="section">
+<section class="section section-tight" id="why">
     <div class="section-head">
         <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
         <h2 class="section-title">Почему здесь</h2>

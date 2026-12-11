@@ -643,7 +643,7 @@ html.js .header-panel:not(.is-open) { display: none; }
   .home-label { grid-column: 1 / -1; }
 }
 @media (min-width: 1200px) {
-  .home-hero-grid { grid-template-columns: var(--label-col) minmax(0, 1fr) 380px; }
+  .home-hero-grid { grid-template-columns: minmax(0, 1fr) 380px; }
   .home-label { grid-column: auto; padding-top: 18px; }
 }
 .home-hero .hero-title { font-weight: 500; font-size: 34px; line-height: 1.06; max-width: 18ch; }

@@ -26,7 +26,7 @@
     const int KeyParameterCount = 5;
     var seller = Model.Product.Seller;
     var hasSellerTerms = !string.IsNullOrWhiteSpace(seller.PaymentTerms) || !string.IsNullOrWhiteSpace(seller.DeliveryTerms);
-    // Номера разделов считаются по фактически показанным блокам: у товара без характеристик,
+    // Номера разделов считаются по фактически показанным блокам: у решения без характеристик,
     // документов или описания этих разделов нет, и нумерация не должна прыгать.
     var sectionNumber = 0;
     string NextNumber() => (++sectionNumber).ToString("00");
@@ -116,16 +116,16 @@
                     </div>
                     <button type="button" class="btn btn-primary buy-board-cta" data-add-to-cart
                             data-product-id="@Model.Product.Id" data-variant-id="@firstAvailableVariant?.Id"
-                            disabled="@(firstAvailableVariant is null)">В корзину</button>
+                            disabled="@(firstAvailableVariant is null)">В заявку</button>
                 }
                 else
                 {
                     <button type="button" class="btn btn-primary buy-board-cta" data-add-to-cart
-                            data-product-id="@Model.Product.Id" disabled="@(!Model.Product.IsOrderable)">В корзину</button>
+                            data-product-id="@Model.Product.Id" disabled="@(!Model.Product.IsOrderable)">В заявку</button>
                 }
             </div>
             <div class="seller-block">
-                <span class="buy-board-label">Продавец</span>
+                <span class="buy-board-label">Исполнитель</span>
                 <div class="seller-block-name">
                     <a asp-page="/Seller" asp-route-slug="@seller.Slug.Value">@seller.Name</a>
                 </div>
@@ -146,7 +146,7 @@
                 }
                 else
                 {
-                    <p class="seller-terms-empty">Условия оплаты и доставки продавец не указал — уточните их у продавца.</p>
+                    <p class="seller-terms-empty">Условия оплаты и доставки исполнитель не указал — уточните их у исполнителя.</p>
                 }
             </div>
         </div>
@@ -282,7 +282,7 @@
 
         <div id="review-form-slot" data-product-id="@Model.Product.Id">
             <p class="qa-login" id="review-login-link"><a class="section-more" href="/Account/Login?returnUrl=%2Fproduct%2F@Model.Product.Slug.Value%23reviews">Войдите, чтобы оставить отзыв →</a></p>
-            <p class="qa-login" id="review-already-message" hidden>Вы уже оставили отзыв на этот товар.</p>
+            <p class="qa-login" id="review-already-message" hidden>Вы уже оставили отзыв на этот решение.</p>
             <form class="qa-form" id="review-form" method="post" hidden>
                 <label class="vh" for="review-website">Оставьте это поле пустым</label>
                 <input type="text" id="review-website" name="website" class="hp-field" tabindex="-1" autocomplete="off" />
@@ -302,7 +302,7 @@
 <section class="section" id="questions">
     <div class="section-head">
         <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
-        <h2 class="section-title">Вопросы о товаре</h2>
+        <h2 class="section-title">Вопросы о решении</h2>
     </div>
     <div class="section-body">
         @if (Model.Questions.Count == 0)
@@ -322,7 +322,7 @@
                         <p class="review-text">@question.Text</p>
                         @if (question.AnsweredAtUtc is not null)
                         {
-                            <div class="review-answer"><span class="review-answer-label">Ответ продавца</span>@question.Answer</div>
+                            <div class="review-answer"><span class="review-answer-label">Ответ исполнителя</span>@question.Answer</div>
                         }
                     </li>
                 }
@@ -336,7 +336,7 @@
                 <div class="field">
                     <label for="question-name">Ваше имя</label>
                     <input type="text" id="question-name" name="name" maxlength="200" aria-describedby="question-name-hint" />
-                    <span class="field-hint" id="question-name-hint">Не нужно, если вы вошли в аккаунт покупателя.</span>
+                    <span class="field-hint" id="question-name-hint">Не нужно, если вы вошли в аккаунт заказчика.</span>
                 </div>
                 <div class="field">
                     <label for="question-email">Почта</label>

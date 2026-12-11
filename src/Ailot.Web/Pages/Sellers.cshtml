@@ -7,8 +7,8 @@
 @if (Model.Sellers.Count == 0)
 {
     <div class="empty-state">
-        <h2>Продавцов пока нет</h2>
-        <p>Как только на площадке появится первый продавец — он окажется здесь.</p>
+        <h2>Исполнителей пока нет</h2>
+        <p>Как только на площадке появится первый исполнитель — он окажется здесь.</p>
     </div>
 }
 else
@@ -30,8 +30,8 @@ else
                 {
                     <span class="seller-tile-desc">@item.Seller.Description</span>
                 }
-                <span>Товаров: @item.ProductCount</span>
-                <span class="btn btn-secondary seller-tile-cta">Смотреть товары</span>
+                <span>Решений: @item.ProductCount</span>
+                <span class="btn btn-secondary seller-tile-cta">Смотреть решения</span>
             </a>
         }
     </div>

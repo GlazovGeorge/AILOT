@@ -2,7 +2,7 @@
 @using Ailot.Domain
 @model Ailot.Web.Pages.Cabinet.Reviews.IndexModel
 @{
-    ViewData["Title"] = "Отзывы на мои товары — кабинет продавца";
+    ViewData["Title"] = "Отзывы на мои решения — кабинет исполнителя";
     static string StatusName(ReviewStatus status) => status switch
     {
         ReviewStatus.Pending => "на модерации",
@@ -14,7 +14,7 @@
 
 <p><a href="/cabinet">← Кабинет</a></p>
 
-<list-shell title="Отзывы на мои товары">
+<list-shell title="Отзывы на мои решения">
     @if (Model.Rows.Items.Count == 0)
     {
         <partial name="_EmptyState" model="@("Отзывов пока нет.")" />
@@ -25,7 +25,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Товар</th>
+                        <th>Решение</th>
                         <th>Автор</th>
                         <th>Текст</th>
                         <th>Отправлен</th>

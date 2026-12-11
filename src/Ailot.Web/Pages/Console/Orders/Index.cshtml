@@ -10,8 +10,8 @@
     {
         new("Номер"),
         new("Дата", "date"),
-        new("Покупатель"),
-        new("Продавец", "seller"),
+        new("Заказчик"),
+        new("Исполнитель", "seller"),
         new("Состав"),
         new("Сумма", "total"),
         new("Статус", "status"),
@@ -49,7 +49,7 @@
                 </select>
             </label>
             <label>
-                Продавец
+                Исполнитель
                 <select name="sellerId">
                     <option value="">Все</option>
                     @foreach (var seller in Model.Sellers)

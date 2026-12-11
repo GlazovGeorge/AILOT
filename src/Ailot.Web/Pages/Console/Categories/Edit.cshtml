@@ -29,13 +29,13 @@ else if (Model.Errors.Count > 0)
         <card-shell tabs="tabs" active-tab="@("seo")" build-tab-url="tabUrl">
             <input type="hidden" asp-for="Seo.Id" />
             <input type="hidden" asp-for="Seo.RowVersion" />
-            <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — «Категория — купить у N продавцов»)
+            <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — «Категория — купить у N исполнителей»)
                 <input asp-for="Seo.Title" maxlength="@SeoFields.MaxTitleLength" />
             </label>
             <label>H1 (до @SeoFields.MaxH1Length знаков; пусто — название категории)
                 <input asp-for="Seo.H1" maxlength="@SeoFields.MaxH1Length" />
             </label>
-            <label>Description (до @SeoFields.MaxDescriptionLength знаков; пусто — формула по числу продавцов)
+            <label>Description (до @SeoFields.MaxDescriptionLength знаков; пусто — формула по числу исполнителей)
                 <textarea asp-for="Seo.Description" maxlength="@SeoFields.MaxDescriptionLength" rows="3"></textarea>
             </label>
         </card-shell>

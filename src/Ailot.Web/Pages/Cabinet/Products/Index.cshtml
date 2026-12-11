@@ -2,12 +2,12 @@
 @using Ailot.Web.Formatting
 @model Ailot.Web.Pages.Cabinet.Products.IndexModel
 @{
-    ViewData["Title"] = "Товары — кабинет продавца";
+    ViewData["Title"] = "Решения — кабинет исполнителя";
 }
 
 <p><a href="/cabinet">← Кабинет</a></p>
 
-<list-shell title="Товары" action-text="Новый товар" action-url="/cabinet/products/new">
+<list-shell title="Решения" action-text="Новый решение" action-url="/cabinet/products/new">
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
         <partial name="_ErrorState" model="@Model.ErrorMessage" />
@@ -27,7 +27,7 @@
 
     @if (Model.Products.Items.Count == 0)
     {
-        <partial name="_EmptyState" model="@("Товаров не найдено.")" />
+        <partial name="_EmptyState" model="@("Решений не найдено.")" />
     }
     else
     {

@@ -16,9 +16,9 @@
         @if (Model.ShowSeller && Model.Facets.Sellers.Count > 0)
         {
             <div class="field">
-                <label for="flt-seller">Продавец</label>
+                <label for="flt-seller">Исполнитель</label>
                 <select id="flt-seller" name="seller">
-                    <option value="">Все продавцы</option>
+                    <option value="">Все исполнители</option>
                     @foreach (var seller in Model.Facets.Sellers)
                     {
                         <option value="@seller.Slug" selected="@(seller.Slug == Model.Input.Seller)">@seller.Name (@seller.Count)</option>

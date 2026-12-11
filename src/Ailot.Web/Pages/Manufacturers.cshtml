@@ -7,7 +7,7 @@
 {
     <div class="empty-state">
         <h2>Производителей пока нет</h2>
-        <p>Продавцы ещё не указали производителя ни у одного товара.</p>
+        <p>Исполнители ещё не указали производителя ни у одного решения.</p>
     </div>
 }
 else
@@ -17,7 +17,7 @@ else
         {
             <a class="seller-tile" href="/catalog?manufacturer=@Uri.EscapeDataString(manufacturer.Name)">
                 <span class="seller-tile-name">@manufacturer.Name</span>
-                <span>Товаров: @manufacturer.Count</span>
+                <span>Решений: @manufacturer.Count</span>
             </a>
         }
     </div>

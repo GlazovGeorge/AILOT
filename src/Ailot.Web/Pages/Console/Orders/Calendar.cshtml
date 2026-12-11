@@ -33,7 +33,7 @@
                 </select>
             </label>
             <label>
-                Продавец
+                Исполнитель
                 <select name="sellerId">
                     <option value="">Все</option>
                     @foreach (var seller in Model.Sellers)
@@ -106,7 +106,7 @@
         {
             var listColumns = new List<TableColumn>
             {
-                new("Номер"), new("Дата"), new("Покупатель"), new("Продавец"), new("Состав"), new("Сумма"), new("Статус"),
+                new("Номер"), new("Дата"), new("Заказчик"), new("Исполнитель"), new("Состав"), new("Сумма"), new("Статус"),
             };
             <data-table columns="listColumns" build-sort-url="Ailot.Web.Pages.Console.Orders.CalendarModel.NoSort">
                 @foreach (var order in Model.Items)

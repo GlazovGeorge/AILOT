@@ -29,18 +29,18 @@
 </form>
 <p>Состояние: @(Model.Collection.IsVisible ? "включена" : "выключена")</p>
 
-<h2>Товары подборки</h2>
+<h2>Решения подборки</h2>
 @if (Model.Collection.Products.Count == 0)
 {
-    <partial name="_EmptyState" model="@("Товаров пока нет.")" />
+    <partial name="_EmptyState" model="@("Решений пока нет.")" />
 }
 else
 {
     <table class="data-table">
         <thead>
             <tr>
-                <th>Товар</th>
-                <th>Продавец</th>
+                <th>Решение</th>
+                <th>Исполнитель</th>
                 <th>Действия</th>
             </tr>
         </thead>
@@ -72,7 +72,7 @@ else
     </table>
 }
 
-<h2>Добавить товар</h2>
+<h2>Добавить решение</h2>
 <form method="get" class="list-search" role="search">
     <input type="hidden" name="id" value="@Model.Id" />
     <label>
@@ -87,8 +87,8 @@ else
     <table class="data-table">
         <thead>
             <tr>
-                <th>Товар</th>
-                <th>Продавец</th>
+                <th>Решение</th>
+                <th>Исполнитель</th>
                 <th>Действия</th>
             </tr>
         </thead>

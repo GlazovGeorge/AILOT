@@ -37,7 +37,7 @@ else if (Model.Order is { } order)
 
     <nav class="card-tabs">
         <a href="?id=@Model.Id&amp;tab=main" class="@(Model.Tab == "main" ? "active" : "")" aria-current="@(Model.Tab == "main" ? "page" : null)">Основные</a>
-        <a href="?id=@Model.Id&amp;tab=lines" class="@(Model.Tab == "lines" ? "active" : "")" aria-current="@(Model.Tab == "lines" ? "page" : null)">Товары</a>
+        <a href="?id=@Model.Id&amp;tab=lines" class="@(Model.Tab == "lines" ? "active" : "")" aria-current="@(Model.Tab == "lines" ? "page" : null)">Решения</a>
         <a href="?id=@Model.Id&amp;tab=history" class="@(Model.Tab == "history" ? "active" : "")" aria-current="@(Model.Tab == "history" ? "page" : null)">История статусов</a>
     </nav>
 
@@ -46,7 +46,7 @@ else if (Model.Order is { } order)
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>Товар</th>
+                    <th>Решение</th>
                     <th>Вариант</th>
                     <th>Артикул</th>
                     <th>Цена</th>
@@ -67,7 +67,7 @@ else if (Model.Order is { } order)
                         else
                         {
                             @line.ProductName
-                            <text> (товар удалён)</text>
+                            <text> (решение удалён)</text>
                         }
                     </td>
                     <td>@line.VariantName</td>
@@ -117,7 +117,7 @@ else if (Model.Order is { } order)
         <dl>
             <dt>Дата</dt>
             <dd>@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</dd>
-            <dt>Продавец</dt>
+            <dt>Исполнитель</dt>
             <dd><a href="/console/sellers/all/@order.SellerId">@order.SellerName</a></dd>
             <dt>Статус</dt>
             <dd>@OrderStatusDisplay.Name(order.Status)</dd>
@@ -127,7 +127,7 @@ else if (Model.Order is { } order)
             <dd>@order.ConsentAcceptedAtUtc.ToString("dd.MM.yyyy HH:mm")</dd>
         </dl>
 
-        <h2>Контакты покупателя</h2>
+        <h2>Контакты заказчика</h2>
         <p>
             Имя: @order.CustomerName<br />
             Телефон: @order.CustomerPhone<br />
@@ -142,7 +142,7 @@ else if (Model.Order is { } order)
         @if (Model.CanEdit && order.AllowedNextStatuses.Count > 0)
         {
             <h2>Сменить статус</h2>
-            <p>Статусы по-прежнему ведёт продавец в своём кабинете — здесь смена по исключению, история покажет, что менял сотрудник консоли.</p>
+            <p>Статусы по-прежнему ведёт исполнитель в своём кабинете — здесь смена по исключению, история покажет, что менял сотрудник консоли.</p>
             <form method="post" asp-page-handler="ChangeStatus">
                 @foreach (var next in order.AllowedNextStatuses)
                 {

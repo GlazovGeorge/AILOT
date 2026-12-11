@@ -13,9 +13,9 @@
     <div class="notice" role="alert">
         <span class="notice-title">Оформление недоступно</span>
         Ваша учётная запись заблокирована площадкой — оформить заказ под ней нельзя.
-        Корзина сохранена. Если вы считаете это ошибкой, напишите площадке.
+        Заявка сохранена. Если вы считаете это ошибкой, напишите площадке.
     </div>
-    @* Формы и корзины для заблокированного покупателя нет вовсе — дальше страница не выводится. *@
+    @* Формы и заявки для заблокированного заказчика нет вовсе — дальше страница не выводится. *@
     return;
 }
 
@@ -28,8 +28,8 @@
    одной специфичности, но правило стилей позже в каскаде. *@
 <div id="checkout-empty" hidden>
     <div class="empty-state">
-        <h2>В корзине нет доступных товаров</h2>
-        <p>Выберите товар в каталоге — он появится здесь.</p>
+        <h2>В заявке нет доступных решений</h2>
+        <p>Выберите решение в каталоге — он появится здесь.</p>
         <p><a class="btn btn-primary" asp-page="/Catalog">В каталог</a></p>
     </div>
 </div>
@@ -103,7 +103,7 @@
                         <label asp-for="Input.PromoCode">Промокод (необязательно)</label>
                         <input asp-for="Input.PromoCode" autocomplete="off" maxlength="50" />
                         <span class="field-error" asp-validation-for="Input.PromoCode"></span>
-                        <span class="field-hint">Скидка по промокоду считается при оформлении и действует на товары того продавца, который его выдал.</span>
+                        <span class="field-hint">Скидка по промокоду считается при оформлении и действует на решения того исполнителя, который его выдал.</span>
                     </div>
                     @if (Model.IsBuyer)
                     {
@@ -130,7 +130,7 @@
                     <div id="checkout-composition"></div>
                     <div id="checkout-items"></div>
 
-                    <p class="field-hint">Стоимость доставки рассчитает продавец при подтверждении.</p>
+                    <p class="field-hint">Стоимость доставки рассчитает исполнитель при подтверждении.</p>
 
                     <button class="btn btn-secondary" type="button" id="checkout-back">← Назад, изменить контакты</button>
                     <button class="btn btn-primary" type="submit">Оформить заказ</button>

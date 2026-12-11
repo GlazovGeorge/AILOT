@@ -3,16 +3,16 @@
 @using Ailot.Domain
 @using Ailot.Web.ConsoleShell
 @{
-    ViewData["Title"] = Model.Seller?.Name ?? "Продавец";
+    ViewData["Title"] = Model.Seller?.Name ?? "Исполнитель";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Продавцы", "/console/sellers/all"), (Model.Seller?.Name ?? "", null),
+        ("Консоль", "/console"), ("Исполнители", "/console/sellers/all"), (Model.Seller?.Name ?? "", null),
     };
 }
 
 @if (!Model.HasAccess)
 {
-    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра продавцов.")" />
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра исполнителей.")" />
 }
 else if (Model.Seller is not null)
 {
@@ -31,7 +31,7 @@ else if (Model.Seller is not null)
         <dd>@seller.PaymentTerms</dd>
         <dt>Условия доставки</dt>
         <dd>@seller.DeliveryTerms</dd>
-        <dt>Товаров</dt>
+        <dt>Решений</dt>
         <dd>@seller.ProductCount</dd>
         <dt>Заказов</dt>
         <dd>@seller.OrderCount</dd>
@@ -51,5 +51,5 @@ else if (Model.Seller is not null)
         <p>Решение по заявке принимается на странице <a href="/console/sellers">«Заявки»</a>.</p>
     }
 
-    <p><a href="/console/sellers/all">← К списку продавцов</a></p>
+    <p><a href="/console/sellers/all">← К списку исполнителей</a></p>
 }

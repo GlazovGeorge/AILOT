@@ -31,7 +31,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Товар</th>
+                            <th>Решение</th>
                             <th>Вариант</th>
                             <th>Артикул</th>
                             <th>Цена</th>
@@ -77,7 +77,7 @@
                 <p class="field-hint">@Model.UnavailableLineCount позиций из этого заказа больше недоступны.</p>
             }
 
-            <h2>Продавец</h2>
+            <h2>Исполнитель</h2>
             <p>
                 <a href="/seller/@order.SellerSlug">@order.SellerName</a>
                 @if (!string.IsNullOrWhiteSpace(order.PaymentTerms) || !string.IsNullOrWhiteSpace(order.DeliveryTerms))
@@ -108,7 +108,7 @@
                 </li>
 }
             </ul>
-            <p class="field-hint">Статус ведёт продавец — здесь только для чтения.</p>
+            <p class="field-hint">Статус ведёт исполнитель — здесь только для чтения.</p>
         </div>
     </div>
 }

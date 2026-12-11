@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Cabinet.Orders.DetailsModel
 @{
-    ViewData["Title"] = "Заказ " + Model.Order?.Number + " — кабинет продавца";
+    ViewData["Title"] = "Заказ " + Model.Order?.Number + " — кабинет исполнителя";
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",
@@ -36,7 +36,7 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Товар</th>
+                            <th>Решение</th>
                             <th>Вариант</th>
                             <th>Артикул</th>
                             <th>Цена</th>
@@ -68,9 +68,9 @@
             }
             <p>Итог: @((order.TotalKopecks / 100m).ToString("0.00")) ₽</p>
 
-            <p class="field-hint">Остаток товара заказ не списывает — правьте его сами на странице товара.</p>
+            <p class="field-hint">Остаток решения заказ не списывает — правьте его сами на странице решения.</p>
 
-            <h2>Контакты покупателя</h2>
+            <h2>Контакты заказчика</h2>
             <p>
                 Имя: @order.CustomerName<br />
                 Телефон: @order.CustomerPhone<br />

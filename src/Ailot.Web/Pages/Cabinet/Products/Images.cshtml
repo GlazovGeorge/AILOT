@@ -1,16 +1,16 @@
 @page "/cabinet/products/{id:int}/images"
 @model Ailot.Web.Pages.Cabinet.Products.ImagesModel
 @{
-    ViewData["Title"] = "Фотографии товара — кабинет продавца";
+    ViewData["Title"] = "Фотографии решения — кабинет исполнителя";
 }
 
-<p><a href="/cabinet/products/@Model.Id">← Товар</a> · <a href="/cabinet/products">Товары</a></p>
+<p><a href="/cabinet/products/@Model.Id">← Решение</a> · <a href="/cabinet/products">Решения</a></p>
 
 <h1>Фотографии — @Model.View.ProductName</h1>
 
 @if (Model.View.Images.Count == 0)
 {
-    <partial name="_EmptyState" model="@("Фотографий пока нет. Первая загруженная станет обложкой товара.")" />
+    <partial name="_EmptyState" model="@("Фотографий пока нет. Первая загруженная станет обложкой решения.")" />
 }
 else
 {

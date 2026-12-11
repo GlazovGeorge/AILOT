@@ -2,7 +2,7 @@
 @using Ailot.Web.Formatting
 @model Ailot.Web.Pages.Cabinet.Promotions.EditModel
 @{
-    ViewData["Title"] = "Акция — кабинет продавца";
+    ViewData["Title"] = "Акция — кабинет исполнителя";
 }
 
 <p><a href="/cabinet/promotions">← Акции</a></p>
@@ -47,17 +47,17 @@
 </form>
 <p>Состояние: @(Model.Promotion.IsActive ? "включена" : "выключена")</p>
 
-<h2>Товары акции</h2>
+<h2>Решения акции</h2>
 @if (Model.Promotion.Products.Count == 0)
 {
-    <partial name="_EmptyState" model="@("Товаров пока нет.")" />
+    <partial name="_EmptyState" model="@("Решений пока нет.")" />
 }
 else
 {
     <table class="data-table">
         <thead>
             <tr>
-                <th>Товар</th>
+                <th>Решение</th>
                 <th>Действия</th>
             </tr>
         </thead>
@@ -69,7 +69,7 @@ else
                     <a href="/cabinet/products/@product.ProductId">@product.ProductName</a>
                     @if (product.HasVariants)
                     {
-                        <div class="muted">У товара есть варианты — акция действует только на цену товара без вариантов, покупатель скидку не увидит.</div>
+                        <div class="muted">У решения есть варианты — акция действует только на цену решения без вариантов, заказчик скидку не увидит.</div>
                     }
                 </td>
                 <td>
@@ -84,7 +84,7 @@ else
     </table>
 }
 
-<h2>Добавить товар</h2>
+<h2>Добавить решение</h2>
 <form method="get" class="list-search" role="search">
     <input type="hidden" name="id" value="@Model.Id" />
     <label>
@@ -99,7 +99,7 @@ else
     <table class="data-table">
         <thead>
             <tr>
-                <th>Товар</th>
+                <th>Решение</th>
                 <th>Артикул</th>
                 <th>Действия</th>
             </tr>

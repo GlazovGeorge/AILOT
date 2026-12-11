@@ -1,10 +1,10 @@
 @page "/cabinet"
 @model Ailot.Web.Pages.Cabinet.IndexModel
 @{
-    ViewData["Title"] = "Кабинет продавца";
+    ViewData["Title"] = "Кабинет исполнителя";
 }
 
-<h1>Кабинет продавца</h1>
+<h1>Кабинет исполнителя</h1>
 
 <div class="dashboard-stats">
     <a class="stat-card" href="/cabinet/orders?status=New">
@@ -17,7 +17,7 @@
     </a>
     <a class="stat-card" href="/cabinet/products">
         <span class="stat-card-value">@Model.Dashboard.ActiveProducts</span>
-        <span class="stat-card-label">Товаров на витрине</span>
+        <span class="stat-card-label">Решений на витрине</span>
     </a>
     <a class="stat-card@(Model.Dashboard.HiddenByOwnerProducts > 0 ? " is-warning" : null)" href="/cabinet/products">
         <span class="stat-card-value">@Model.Dashboard.HiddenByOwnerProducts</span>
@@ -29,7 +29,7 @@
     </a>
     <a class="stat-card" href="/cabinet/products">
         <span class="stat-card-value">@Model.Dashboard.ProductsWithoutPhoto</span>
-        <span class="stat-card-label">Товаров без фото</span>
+        <span class="stat-card-label">Решений без фото</span>
     </a>
 </div>
 
@@ -41,7 +41,7 @@
 <div class="card-shell">
     <div class="card-body">
         <p>
-            <a href="/cabinet/products">Товары</a> ·
+            <a href="/cabinet/products">Решения</a> ·
             <a href="/cabinet/orders">Заказы</a>
             @if (Model.NewOrderCount > 0)
             {

@@ -1,17 +1,17 @@
 @page "/console/sellers/all/{id:int}/block"
 @model Ailot.Web.Pages.Console.Sellers.BlockModel
 @{
-    ViewData["Title"] = "Блокировка продавца";
+    ViewData["Title"] = "Блокировка исполнителя";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Продавцы", "/console/sellers/all"),
+        ("Консоль", "/console"), ("Исполнители", "/console/sellers/all"),
         (Model.SellerName, $"/console/sellers/all/{Model.Id}"), ("Блокировка", null),
     };
 }
 
-<h1>Заблокировать продавца «@Model.SellerName»?</h1>
+<h1>Заблокировать исполнителя «@Model.SellerName»?</h1>
 
-<p>Его товары немедленно исчезнут с витрины, а он сам при следующем запросе попадёт на экран
+<p>Его решения немедленно исчезнут с витрины, а он сам при следующем запросе попадёт на экран
     состояния. Действие обратимо — разблокировка вернёт всё как было.</p>
 
 @if (!string.IsNullOrEmpty(Model.Error))
@@ -21,11 +21,11 @@
 
 <form method="post">
     <label>
-        Причина блокировки (обязательно, попадёт в письмо продавцу)
+        Причина блокировки (обязательно, попадёт в письмо исполнителю)
         <textarea asp-for="Reason" required></textarea>
     </label>
     <label>
-        Чтобы подтвердить, наберите название продавца точно как оно есть: <strong>@Model.SellerName</strong>
+        Чтобы подтвердить, наберите название исполнителя точно как оно есть: <strong>@Model.SellerName</strong>
         <input asp-for="Confirmation" required autocomplete="off" />
     </label>
     <button type="submit">Заблокировать</button>

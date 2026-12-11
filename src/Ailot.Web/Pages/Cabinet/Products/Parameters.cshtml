@@ -1,10 +1,10 @@
 @page "/cabinet/products/{id:int}/parameters"
 @model Ailot.Web.Pages.Cabinet.Products.ParametersModel
 @{
-    ViewData["Title"] = "Параметры товара — кабинет продавца";
+    ViewData["Title"] = "Параметры решения — кабинет исполнителя";
 }
 
-<p><a href="/cabinet/products/@Model.Id">← Товар</a> · <a href="/cabinet/products">Товары</a></p>
+<p><a href="/cabinet/products/@Model.Id">← Решение</a> · <a href="/cabinet/products">Решения</a></p>
 
 <h1>Параметры — @Model.View.ProductName</h1>
 
@@ -82,7 +82,7 @@ else
 
 @if (Model.View.AvailableCharacteristics.Count == 0)
 {
-    <p>Все заведённые владельцем характеристики уже добавлены этому товару.</p>
+    <p>Все заведённые владельцем характеристики уже добавлены этому решениеу.</p>
 }
 else
 {

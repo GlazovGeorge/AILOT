@@ -69,17 +69,17 @@ else if (Model.Metrics is { } metrics)
     @if (Model.CanViewSellers)
     {
         <section>
-            <h2>Продавцы</h2>
+            <h2>Исполнители</h2>
             <p><a href="/console/sellers">Заявок на рассмотрении: @metrics.SellerApplicationsPending</a></p>
-            <p><a href="@Model.ActiveSellersUrl">Продавцов активных: @metrics.ActiveSellersCount</a></p>
+            <p><a href="@Model.ActiveSellersUrl">Исполнителей активных: @metrics.ActiveSellersCount</a></p>
         </section>
     }
 
     @if (Model.CanViewProducts)
     {
         <section>
-            <h2>Товары</h2>
-            <p><a href="@Model.PublishedProductsUrl">Товаров опубликовано: @metrics.PublishedProductsCount</a></p>
+            <h2>Решения</h2>
+            <p><a href="@Model.PublishedProductsUrl">Решений опубликовано: @metrics.PublishedProductsCount</a></p>
         </section>
     }
 }

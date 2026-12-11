@@ -1,21 +1,21 @@
 @page "/console/products/{id:int}"
 @model Ailot.Web.Pages.Console.Products.DetailsModel
 @{
-    ViewData["Title"] = "Товар " + (Model.Product?.Name ?? Model.Id.ToString());
+    ViewData["Title"] = "Решение " + (Model.Product?.Name ?? Model.Id.ToString());
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Товары", "/console/products"), (Model.Product?.Name ?? "Товар", null),
+        ("Консоль", "/console"), ("Решения", "/console/products"), (Model.Product?.Name ?? "Решение", null),
     };
 }
 
 @if (!Model.HasAccess)
 {
-    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра товара.")" />
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра решения.")" />
 }
 else if (Model.Product is { } product)
 {
     <h1>@product.Name</h1>
-    <p><a href="/console/products">← Товары</a> · <a href="/product/@product.Slug">Витрина →</a></p>
+    <p><a href="/console/products">← Решения</a> · <a href="/product/@product.Slug">Витрина →</a></p>
 
     @if (!string.IsNullOrEmpty(Model.ErrorMessage))
     {
@@ -28,7 +28,7 @@ else if (Model.Product is { } product)
     }
 
     <dl>
-        <dt>Продавец</dt>
+        <dt>Исполнитель</dt>
         <dd><a href="/console/sellers/all/@product.SellerId">@product.SellerName</a></dd>
         <dt>Категория</dt>
         <dd>@product.CategoryName</dd>
@@ -42,8 +42,8 @@ else if (Model.Product is { } product)
         <dd>@((product.PriceKopecks / 100m).ToString("0.00")) ₽</dd>
         <dt>Остаток</dt>
         <dd>@product.StockQuantity</dd>
-        <dt>Публикация продавца</dt>
-        <dd>@(product.IsActive ? "видим" : "скрыт продавцом")</dd>
+        <dt>Публикация исполнителя</dt>
+        <dd>@(product.IsActive ? "видим" : "скрыт исполнителем")</dd>
         <dt>Краткое описание</dt>
         <dd>@product.ShortDescription</dd>
         <dt>Фотографий</dt>

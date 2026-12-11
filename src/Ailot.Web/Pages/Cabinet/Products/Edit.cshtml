@@ -2,7 +2,7 @@
 @model Ailot.Web.Pages.Cabinet.Products.EditModel
 @using Ailot.Web.TagHelpers
 @{
-    ViewData["Title"] = "Товар — кабинет продавца";
+    ViewData["Title"] = "Решение — кабинет исполнителя";
     var tabs = new List<CardTab>
     {
         new("general", "Общее"),
@@ -23,7 +23,7 @@
     };
 }
 
-<p><a href="/cabinet/products">← Товары</a></p>
+<p><a href="/cabinet/products">← Решения</a></p>
 
 <h1>@Model.Input.Name</h1>
 
@@ -47,7 +47,7 @@
 @if (Model.HiddenByOwner)
 {
     <div class="notice" role="alert">
-        <p class="notice-title">Товар скрыт с витрины владельцем площадки</p>
+        <p class="notice-title">Решение скрыт с витрины владельцем площадки</p>
         <p>Причина: @Model.HiddenReason</p>
     </div>
 }
@@ -55,7 +55,7 @@
 <form method="post">
     <input type="hidden" asp-for="Input.RowVersion" />
     <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="BuildTabUrl"
-                delete-url="@($"/cabinet/products?confirmDeleteId={Model.Id}")" delete-label="Удалить товар">
+                delete-url="@($"/cabinet/products?confirmDeleteId={Model.Id}")" delete-label="Удалить решение">
         <label class="required-label">Название
             <input asp-for="Input.Name" />
         </label>
@@ -68,7 +68,7 @@
         <label>Адрес
             <input asp-for="Input.Slug" />
             <span class="field-hint">
-                Смена адреса сломает ссылку <code>/product/@Model.CurrentSlug</code> — по ней товар
+                Смена адреса сломает ссылку <code>/product/@Model.CurrentSlug</code> — по ней решение
                 сейчас находят на витрине и, возможно, в чужих закладках.
             </span>
         </label>

@@ -1,13 +1,13 @@
 @page "/cart"
 @model CartModel
 @{
-    ViewData["Title"] = "Корзина";
+    ViewData["Title"] = "Заявка";
 }
 
-<h1>Корзина</h1>
+<h1>Заявка</h1>
 
 <noscript>
-    <p>Корзина работает только с включённым JavaScript.</p>
+    <p>Заявка работает только с включённым JavaScript.</p>
 </noscript>
 
 <div id="cart-root" hidden>
@@ -16,12 +16,12 @@
        одной специфичности, но правило стилей позже в каскаде. *@
     <div id="cart-empty" hidden>
         <div class="empty-state">
-            <h2>Корзина пуста</h2>
-            <p>Выберите товар в каталоге — он появится здесь.</p>
+            <h2>Заявка пуста</h2>
+            <p>Выберите решение в каталоге — он появится здесь.</p>
             <p><a class="btn btn-primary" asp-page="/Catalog">В каталог</a></p>
         </div>
     </div>
-    <p id="cart-error" hidden>Не удалось загрузить корзину. Обновите страницу.</p>
+    <p id="cart-error" hidden>Не удалось загрузить заявку. Обновите страницу.</p>
     <div id="cart-undo" class="cart-line-removed" role="status" aria-live="polite" hidden></div>
 
     <div id="cart-page" class="cart-page" hidden>
@@ -30,19 +30,19 @@
             <div id="cart-multi-seller-notice" class="notice" hidden>
                 <div>
                     <div class="notice-title" id="cart-multi-seller-title"></div>
-                    <p>Каждый продавец сам согласует с вами доставку и оплату.</p>
+                    <p>Каждый исполнитель сам согласует с вами доставку и оплату.</p>
                 </div>
             </div>
-            <div class="cart-summary-row"><span>Товаров, шт.</span><span id="cart-count"></span></div>
+            <div class="cart-summary-row"><span>Решений, шт.</span><span id="cart-count"></span></div>
             <div id="cart-unavailable-row" class="cart-summary-row" hidden><span>Недоступно</span><span id="cart-unavailable-count"></span></div>
             <div class="cart-summary-total"><span>Итого</span><span id="cart-total"></span></div>
             <a id="cart-checkout" class="btn btn-primary" href="/checkout" hidden>К оформлению</a>
             <div id="cart-all-unavailable" class="notice" hidden>
                 <div>
                     <div class="notice-title">Оформить нечем</div>
-                    <p>Все товары в корзине сейчас недоступны — уберите их или дождитесь возврата в продажу.
+                    <p>Все решения в заявке сейчас недоступны — уберите их или дождитесь возврата в продажу.
                         Ваш выбор сохранён: кнопка «К оформлению» вернётся, как только появится хотя бы один
-                        доступный товар.</p>
+                        доступный решение.</p>
                 </div>
             </div>
         </aside>

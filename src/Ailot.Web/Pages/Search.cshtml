@@ -20,7 +20,7 @@
 
 @if (Model.Products is null)
 {
-    <p>Введите слово или часть названия товара.</p>
+    <p>Введите слово или часть названия решения.</p>
     <section>
         <h2>Категории</h2>
         <div class="tile-grid">
@@ -40,7 +40,7 @@ else if (Model.Products.Items.Count == 0)
         <p>По запросу «@Model.Query» ничего не найдено.</p>
         <p>
             <a class="btn btn-secondary" asp-page="/Catalog">Смотреть каталог</a>
-            <a class="btn btn-secondary" asp-page="/Sellers">Смотреть продавцов</a>
+            <a class="btn btn-secondary" asp-page="/Sellers">Смотреть исполнителей</a>
         </p>
     </div>
 }

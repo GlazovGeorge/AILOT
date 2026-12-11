@@ -1,11 +1,11 @@
 @page "/console/questions"
 @model Ailot.Web.Pages.Console.Questions.IndexModel
 @{
-    ViewData["Title"] = "Вопросы о товарах";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Вопросы о товарах", null) };
+    ViewData["Title"] = "Вопросы о решениях";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Вопросы о решениях", null) };
 }
 
-<list-shell title="Вопросы о товарах">
+<list-shell title="Вопросы о решениях">
     @if (!Model.HasAccess)
     {
         <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра вопросов.")" />
@@ -27,8 +27,8 @@
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>Товар</th>
-                            <th>Продавец</th>
+                            <th>Решение</th>
+                            <th>Исполнитель</th>
                             <th>Автор</th>
                             <th>Вопрос</th>
                             <th>Задан</th>

@@ -2,12 +2,12 @@
 @model Ailot.Web.Pages.Cabinet.Profile.IndexModel
 @using Ailot.Web.Media
 @{
-    ViewData["Title"] = "Профиль продавца — кабинет";
+    ViewData["Title"] = "Профиль исполнителя — кабинет";
 }
 
 <p><a href="/cabinet">← Кабинет</a> · Страница на витрине: <a href="/seller/@Model.Slug">/seller/@Model.Slug</a></p>
 
-<h1>Профиль продавца</h1>
+<h1>Профиль исполнителя</h1>
 
 @if (!string.IsNullOrEmpty(Model.ErrorMessage))
 {

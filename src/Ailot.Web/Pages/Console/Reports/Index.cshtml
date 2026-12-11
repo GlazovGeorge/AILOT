@@ -36,9 +36,9 @@
             <input type="date" name="dateTo" value="@DateOnly.FromDateTime(DateTime.UtcNow).ToString("yyyy-MM-dd")" required />
         </label>
         <label>
-            Продавец
+            Исполнитель
             <select name="sellerId">
-                <option value="">Все продавцы</option>
+                <option value="">Все исполнители</option>
                 @foreach (var seller in Model.Sellers)
                 {
                     <option value="@seller.Seller.Id">@seller.Seller.Name</option>

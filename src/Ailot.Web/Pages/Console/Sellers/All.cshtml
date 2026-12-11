@@ -3,23 +3,23 @@
 @using Ailot.Domain
 @using Ailot.Web.ConsoleShell
 @{
-    ViewData["Title"] = "Продавцы";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Продавцы", null) };
+    ViewData["Title"] = "Исполнители";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Исполнители", null) };
     var columns = new List<TableColumn>
     {
         new("Название", "name"),
         new("Почта"),
         new("Состояние", "state"),
-        new("Товаров", "productCount"),
+        new("Решений", "productCount"),
         new("Заказов", "orderCount"),
         new("Зарегистрирован", "createdAt"),
     };
 }
 
-<list-shell title="Продавцы">
+<list-shell title="Исполнители">
     @if (!Model.HasAccess)
     {
-        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра продавцов.")" />
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра исполнителей.")" />
     }
     else
     {
@@ -50,7 +50,7 @@
 
         @if (Model.Rows.Count == 0)
         {
-            <partial name="_EmptyState" model="@("Продавцов не найдено.")" />
+            <partial name="_EmptyState" model="@("Исполнителей не найдено.")" />
         }
         else
         {

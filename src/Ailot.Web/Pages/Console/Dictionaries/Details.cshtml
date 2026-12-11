@@ -60,7 +60,7 @@
                         <tr>
                             <td class="cell-wide">@value.Value</td>
                             <td>@(value.IsActive ? "включено" : "выключено")</td>
-                            <td>@(value.UsageCount > 0 ? $"{value.UsageCount} товар(ов)" : "—")</td>
+                            <td>@(value.UsageCount > 0 ? $"{value.UsageCount} решение(ов)" : "—")</td>
                             <td>
                                 <div class="row-actions">
                                     <a class="btn btn-secondary" href="/console/dictionaries/@Model.Id?editId=@value.Id">Переименовать</a>

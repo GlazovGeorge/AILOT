@@ -1,12 +1,12 @@
 @page "/account/register"
 @model Ailot.Web.Pages.Account.RegisterModel
 @{
-    ViewData["Title"] = "Стать продавцом";
+    ViewData["Title"] = "Стать исполнителем";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
-        <h1>Стать продавцом</h1>
+        <h1>Стать исполнителем</h1>
 
         @if (Model.Submitted)
         {
@@ -27,7 +27,7 @@
                     <label asp-for="Input.Website">Сайт</label>
                     <input asp-for="Input.Website" tabindex="-1" autocomplete="off" />
                 </div>
-                <label class="required-label">Название продавца
+                <label class="required-label">Название исполнителя
                     <input asp-for="Input.SellerName" autocomplete="organization" />
                 </label>
                 <span class="field-error" asp-validation-for="Input.SellerName"></span>

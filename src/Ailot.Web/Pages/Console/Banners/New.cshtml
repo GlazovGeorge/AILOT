@@ -40,7 +40,7 @@
                 <option value="none">Без ссылки</option>
                 <option value="external">Внешний адрес</option>
                 <option value="category">Категория</option>
-                <option value="seller">Продавец</option>
+                <option value="seller">Исполнитель</option>
                 <option value="page">Страница</option>
             </select>
         </label>
@@ -56,7 +56,7 @@
                 }
             </select>
         </label>
-        <label>Продавец (если тип «Продавец»)
+        <label>Исполнитель (если тип «Исполнитель»)
             <select asp-for="Input.SellerSlug">
                 <option value="">—</option>
                 @foreach (var option in Model.SellerOptions)

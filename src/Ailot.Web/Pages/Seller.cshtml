@@ -42,13 +42,13 @@
 <section class="catalog-layout">
     @await Html.PartialAsync("_CatalogFilters", new CatalogFiltersViewModel(Model.Facets, Model.Filter, basePath, ShowSeller: false))
     <div class="catalog-results">
-        <h2>Товары продавца</h2>
+        <h2>Решения исполнителя</h2>
         @await Html.PartialAsync("_ProductGrid",
             new ProductGridViewModel(Model.Products, Model.Prices, p => Model.Filter.BuildUrl(basePath, p)))
     </div>
 </section>
 
 @{
-    var breadcrumbJson = BreadcrumbJsonLd.Build(HttpContext, ("Главная", "/"), ("Продавцы", "/sellers"), (Model.Seller.Name, null));
+    var breadcrumbJson = BreadcrumbJsonLd.Build(HttpContext, ("Главная", "/"), ("Исполнители", "/sellers"), (Model.Seller.Name, null));
 }
 <script type="application/ld+json">@Html.Raw(breadcrumbJson)</script>

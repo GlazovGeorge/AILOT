@@ -2,24 +2,24 @@
 @model Ailot.Web.Pages.Console.Products.IndexModel
 @using Ailot.Web.ConsoleShell
 @{
-    ViewData["Title"] = "Товары";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Товары", null) };
+    ViewData["Title"] = "Решения";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Решения", null) };
     var columns = new List<TableColumn>
     {
         new("Название", "name"),
-        new("Продавец", "seller"),
+        new("Исполнитель", "seller"),
         new("Категория", "category"),
         new("Вариантов"),
         new("Цена от", "price"),
-        new("Публикация продавца"),
+        new("Публикация исполнителя"),
         new("Скрыт владельцем"),
     };
 }
 
-<list-shell title="Товары">
+<list-shell title="Решения">
     @if (!Model.HasAccess)
     {
-        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра товаров.")" />
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра решений.")" />
     }
     else
     {
@@ -29,7 +29,7 @@
                 <input type="text" name="search" value="@Model.Search" placeholder="Название или артикул" />
             </label>
             <label>
-                Продавец
+                Исполнитель
                 <select name="sellerId">
                     <option value="">Все</option>
                     @foreach (var seller in Model.Sellers)
@@ -53,7 +53,7 @@
                 <select name="published">
                     <option value="">Все</option>
                     <option value="true" selected="@(Model.Published == "true")">Видим</option>
-                    <option value="false" selected="@(Model.Published == "false")">Скрыт продавцом</option>
+                    <option value="false" selected="@(Model.Published == "false")">Скрыт исполнителем</option>
                 </select>
             </label>
             <label>
@@ -75,7 +75,7 @@
 
         @if (Model.Rows.Count == 0)
         {
-            <partial name="_EmptyState" model="@("Товаров не найдено.")" />
+            <partial name="_EmptyState" model="@("Решений не найдено.")" />
         }
         else
         {
@@ -88,7 +88,7 @@
                         <td>@product.CategoryName</td>
                         <td>@product.VariantCount</td>
                         <td>@((product.PriceFromKopecks / 100m).ToString("0.00")) ₽</td>
-                        <td>@(product.IsActive ? "видим" : "скрыт продавцом")</td>
+                        <td>@(product.IsActive ? "видим" : "скрыт исполнителем")</td>
                         <td>@(product.HiddenByOwner ? "да" : "нет")</td>
                     </tr>
                 }

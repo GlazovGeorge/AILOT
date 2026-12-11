@@ -26,10 +26,13 @@ public static class PilotSeeder
         }
 
         var now = DateTime.UtcNow;
-        db.Pilots.AddRange(
-            new Pilot("ИИ-ассистент входящих обращений", "Снижение времени ответа на 40 %", userId, now),
-            new Pilot("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", userId, now),
-            new Pilot("Чат-бот первичного отбора", "Проверка сценария", userId, now));
+        var running = new Pilot("ИИ-ассистент входящих обращений", "Снижение времени ответа на 40 %", userId, now);
+        running.Start(now);
+        var confirmed = new Pilot("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", userId, now);
+        confirmed.Start(now);
+        confirmed.Confirm(now);
+        var draft = new Pilot("Чат-бот первичного отбора", "Проверка сценария", userId, now);
+        db.Pilots.AddRange(running, confirmed, draft);
         db.ConfirmedCases.AddRange(
             new ConfirmedCase("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", "3 недели", userId, now),
             new ConfirmedCase("ИИ-ассистент поддержки", "Время ответа −40 %", "2 недели", userId, now));

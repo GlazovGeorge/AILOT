@@ -12,7 +12,7 @@ public static class RouteSeo
 {
     private static readonly Dictionary<string, (string Title, string H1)> Defaults = new()
     {
-        ["/"] = ("Главная", "Маркетплейс изящных программных решений"),
+        ["/"] = ("Главная", "Маркетплейс ИИзящных программных решений"),
         ["/catalog"] = ("Каталог", "Каталог"),
         ["/search"] = ("Поиск", "Поиск"),
         ["/sellers"] = ("Продавцы", "Продавцы"),

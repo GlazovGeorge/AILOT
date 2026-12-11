@@ -14,7 +14,12 @@ public sealed class KpiModel(AilotDbContext db) : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        Pilot = await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+        // The actionable pilot first: the one waiting for signatures is what the screen is for.
+        Pilot = await db.Pilots
+            .Where(p => p.Status == PilotStatus.Running)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken)
+            ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
     }
 
     /// <summary>The customer signs the KPI result.</summary>
@@ -24,7 +29,7 @@ public sealed class KpiModel(AilotDbContext db) : PageModel
         if (pilot is not null && pilot.Status == PilotStatus.Running)
         {
             pilot.ConfirmByCustomer(DateTime.UtcNow);
-            await db.SaveChangesAsync(cancellationToken);
+            await CompleteAsync(pilot, cancellationToken);
         }
 
         return RedirectToPage("/Test/Kpi");
@@ -37,9 +42,30 @@ public sealed class KpiModel(AilotDbContext db) : PageModel
         if (pilot is not null && pilot.Status == PilotStatus.Running)
         {
             pilot.ConfirmByExecutor(DateTime.UtcNow);
-            await db.SaveChangesAsync(cancellationToken);
+            await CompleteAsync(pilot, cancellationToken);
         }
 
         return RedirectToPage("/Test/Kpi");
+    }
+
+    /// <summary>
+    /// Once both sides signed, the confirmed case is written into the executor's profile exactly once:
+    /// the reputation of the platform is built from confirmed results, never from reviews.
+    /// </summary>
+    private async Task CompleteAsync(Pilot pilot, CancellationToken cancellationToken)
+    {
+        if (pilot.Status == PilotStatus.Confirmed)
+        {
+            var exists = await db.ConfirmedCases.AnyAsync(
+                c => c.ExecutorUserId == pilot.ExecutorUserId && c.Title == pilot.Title,
+                cancellationToken);
+            if (!exists)
+            {
+                db.ConfirmedCases.Add(new ConfirmedCase(
+                    pilot.Title, pilot.Kpi, "по пилоту", pilot.ExecutorUserId, DateTime.UtcNow));
+            }
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
     }
 }

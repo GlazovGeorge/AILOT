@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Ailot.Application/Ailot.Application.csproj" />
+    <Project Path="src/Ailot.Domain/Ailot.Domain.csproj" />
+    <Project Path="src/Ailot.Import/Ailot.Import.csproj" />
+    <Project Path="src/Ailot.Infrastructure/Ailot.Infrastructure.csproj" />
+    <Project Path="src/Ailot.Web/Ailot.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Ailot.Domain.Tests/Ailot.Domain.Tests.csproj" />
+    <Project Path="tests/Ailot.Infrastructure.Tests/Ailot.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Ailot.Web.Tests/Ailot.Web.Tests.csproj" />
+  </Folder>
+</Solution>

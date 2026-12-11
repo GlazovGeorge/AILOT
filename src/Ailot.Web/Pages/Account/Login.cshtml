@@ -1,0 +1,38 @@
+@page "/account/login"
+@model Ailot.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<div class="card-shell auth-shell">
+    <div class="card-body">
+        <h1>Вход</h1>
+
+        @if (Model.ErrorMessage is not null)
+        {
+            @if (Model.IsAccessDenied)
+            {
+                <div class="no-access-state" role="status">@Model.ErrorMessage</div>
+            }
+            else
+            {
+                <div class="error-state" role="alert">@Model.ErrorMessage</div>
+            }
+        }
+
+        <form method="post">
+            <label>Почта
+                <input asp-for="Input.Email" autocomplete="username" />
+            </label>
+            <span asp-validation-for="Input.Email"></span>
+            <label>Пароль
+                <input asp-for="Input.Password" autocomplete="current-password" />
+            </label>
+            <span asp-validation-for="Input.Password"></span>
+            <div class="card-actions">
+                <button class="btn btn-primary" type="submit">Войти</button>
+                <a asp-page="/Account/Signup">Зарегистрироваться</a>
+            </div>
+        </form>
+    </div>
+</div>

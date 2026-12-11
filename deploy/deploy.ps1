@@ -1,8 +1,8 @@
-# deploy/deploy.ps1 -- publish Market.Web and deploy it atomically to GLAZOV.VPS.
+# deploy/deploy.ps1 -- publish Ailot.Web and deploy it atomically to GLAZOV.VPS.
 #
 # The node can run more than one instance of the same code, so the instance is
 # a parameter, not a constant: -App names the node application (its unit,
-# database, /srv directory and log names). Defaults to "market".
+# database, /srv directory and log names). Defaults to "ailot".
 #
 # -App must name an instance that is set up and enabled on the node. Names are
 # lowercase, exactly as the node's units are; anything else is refused before
@@ -13,7 +13,7 @@
 # built -- no .NET runtime on the node), uploads it over SFTP as a new release
 # under /srv/<app>/releases/<stamp>, then calls the node's deploy/deploy.sh
 # (repo GLAZOV.VPS -- generic atomic-swap mechanism shared by every app on the
-# node, not market-specific): symlink app -> new release, restart the service,
+# node, not ailot-specific): symlink app -> new release, restart the service,
 # check /health, automatic rollback on failure.
 #
 # ASCII only in this file on purpose: Windows PowerShell 5.1 reads a UTF-8
@@ -26,14 +26,14 @@ param(
     # (?-i) and \z on purpose: ValidatePattern ignores case by default, and $
     # also matches before a trailing newline.
     [ValidatePattern('^(?-i)[a-z][a-z0-9_]*\z')]
-    [string]$App = "market"
+    [string]$App = "ailot"
 )
 $ErrorActionPreference = "Stop"
 
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$Project = Join-Path $RepoRoot "src\Market.Web\Market.Web.csproj"
+$Project = Join-Path $RepoRoot "src\Ailot.Web\Ailot.Web.csproj"
 $Release = Get-Date -Format "yyyyMMddHHmmss"
-$PublishDir = Join-Path $env:TEMP "market-publish-$Release"
+$PublishDir = Join-Path $env:TEMP "ailot-publish-$Release"
 
 $VpsHost = "159.194.208.187"
 $VpsUser = "root"

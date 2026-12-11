@@ -1,0 +1,78 @@
+@page "/console/questions"
+@model Ailot.Web.Pages.Console.Questions.IndexModel
+@{
+    ViewData["Title"] = "Вопросы о товарах";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Вопросы о товарах", null) };
+}
+
+<list-shell title="Вопросы о товарах">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра вопросов.")" />
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <partial name="_ErrorState" model="Model.ErrorMessage" />
+        }
+
+        @if (Model.Rows.Items.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Вопросов не найдено.")" />
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Товар</th>
+                            <th>Продавец</th>
+                            <th>Автор</th>
+                            <th>Вопрос</th>
+                            <th>Задан</th>
+                            <th>Ответ</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var question in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td><a href="/console/products/@question.ProductId">@question.ProductName</a></td>
+                            <td>@question.SellerName</td>
+                            <td>@question.AuthorName</td>
+                            <td class="cell-wide">@question.Text</td>
+                            <td class="cell-id">@question.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td class="cell-wide">@(question.AnsweredAtUtc is null ? "— не отвечено —" : question.Answer)</td>
+                            <td>
+                                <form method="post" asp-page-handler="Delete" style="display:inline">
+                                    <input type="hidden" name="id" value="@question.Id" />
+                                    <input type="hidden" name="page" value="@Model.PageNumber" />
+                                    <button class="btn-danger" type="submit">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Rows.TotalPages > 1)
+            {
+                <nav class="pager" aria-label="Страницы">
+                    <span>Страница @Model.Rows.Page из @Model.Rows.TotalPages</span>
+                    @if (Model.Rows.Page > 1)
+                    {
+                        <a href="/console/questions?page=@(Model.Rows.Page - 1)">← Назад</a>
+                    }
+                    @if (Model.Rows.Page < Model.Rows.TotalPages)
+                    {
+                        <a href="/console/questions?page=@(Model.Rows.Page + 1)">Вперёд →</a>
+                    }
+                </nav>
+            }
+        }
+    }
+</list-shell>

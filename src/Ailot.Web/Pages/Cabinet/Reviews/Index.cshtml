@@ -1,0 +1,65 @@
+@page "/cabinet/reviews"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Cabinet.Reviews.IndexModel
+@{
+    ViewData["Title"] = "Отзывы на мои товары — кабинет продавца";
+    static string StatusName(ReviewStatus status) => status switch
+    {
+        ReviewStatus.Pending => "на модерации",
+        ReviewStatus.Published => "опубликован",
+        ReviewStatus.Hidden => "скрыт",
+        _ => status.ToString(),
+    };
+}
+
+<p><a href="/cabinet">← Кабинет</a></p>
+
+<list-shell title="Отзывы на мои товары">
+    @if (Model.Rows.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Отзывов пока нет.")" />
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Товар</th>
+                        <th>Автор</th>
+                        <th>Текст</th>
+                        <th>Отправлен</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+@foreach (var review in Model.Rows.Items)
+{
+                    <tr>
+                        <td>@review.ProductName</td>
+                        <td>@review.AuthorName</td>
+                        <td class="cell-wide">@review.Text</td>
+                        <td class="cell-id">@review.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@StatusName(review.Status)</td>
+                    </tr>
+}
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Rows.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Rows.Page из @Model.Rows.TotalPages</span>
+                @if (Model.Rows.Page > 1)
+                {
+                    <a href="/cabinet/reviews?page=@(Model.Rows.Page - 1)">← Назад</a>
+                }
+                @if (Model.Rows.Page < Model.Rows.TotalPages)
+                {
+                    <a href="/cabinet/reviews?page=@(Model.Rows.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

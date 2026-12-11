@@ -1,0 +1,87 @@
+@page "/cabinet/orders"
+@using Ailot.Domain
+@using Ailot.Web.Pages.Cabinet.Orders
+@model Ailot.Web.Pages.Cabinet.Orders.IndexModel
+@{
+    ViewData["Title"] = "Заказы — кабинет продавца";
+    static string BadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "is-pending",
+        OrderStatus.Accepted => "is-active",
+        OrderStatus.Completed => "is-muted",
+        OrderStatus.Cancelled => "is-rejected",
+        _ => "is-muted",
+    };
+}
+
+<p><a href="/cabinet">← Кабинет</a></p>
+
+<list-shell title="Заказы">
+    <form method="get" class="list-search" role="search">
+        <label>
+            Статус
+            <select name="Status">
+                <option value="">Все</option>
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    <option value="@status" selected="@(Model.Status == status)">@OrderStatusDisplay.Name(status)</option>
+                }
+            </select>
+        </label>
+        <button type="submit">Показать</button>
+        @if (Model.Status is not null)
+        {
+            <a href="/cabinet/orders">Сбросить</a>
+        }
+    </form>
+
+    @if (Model.Orders.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Заказов не найдено.")" />
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Дата</th>
+                        <th>Покупатель</th>
+                        <th>Позиций</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+@foreach (var order in Model.Orders.Items)
+{
+                    <tr>
+                        <td class="cell-id"><a href="/cabinet/orders/@order.Id">@order.Number</a></td>
+                        <td class="cell-id">@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="cell-wide">@order.CustomerName</td>
+                        <td class="cell-num">@order.LineCount</td>
+                        <td class="cell-num">@((order.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                        <td><span class="state-badge @BadgeClass(order.Status)">@OrderStatusDisplay.Name(order.Status)</span></td>
+                    </tr>
+}
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Orders.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Orders.Page из @Model.Orders.TotalPages</span>
+                @if (Model.Orders.Page > 1)
+                {
+                    <a href="/cabinet/orders?status=@Model.Status&amp;page=@(Model.Orders.Page - 1)">← Назад</a>
+                }
+                @if (Model.Orders.Page < Model.Orders.TotalPages)
+                {
+                    <a href="/cabinet/orders?status=@Model.Status&amp;page=@(Model.Orders.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

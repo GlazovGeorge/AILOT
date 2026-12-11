@@ -1,0 +1,73 @@
+@page "/console/referrals/{id:int}"
+@model Ailot.Web.Pages.Console.Referrals.EditModel
+@{
+    var program = Model.Program!;
+    ViewData["Title"] = program.Name;
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Реферальные программы", "/console/referrals"), (program.Name, null),
+    };
+}
+
+<h1>@program.Name</h1>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<section>
+    <h2>Ссылка</h2>
+    <p><code>@Model.Link</code></p>
+    <p>Ссылку можно вести на любую страницу площадки — достаточно добавить к адресу <code>?ref=@program.Code</code>.</p>
+    <p>Состояние: @(program.IsActive ? "включена" : "выключена — переходы не считаются, отметка не ставится")</p>
+    @if (program.IsActive)
+    {
+        <form method="post" asp-page-handler="Deactivate" style="display:inline">
+            <button type="submit">Выключить</button>
+        </form>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="Activate" style="display:inline">
+            <button type="submit">Включить</button>
+        </form>
+    }
+</section>
+
+<section>
+    <h2>Статистика</h2>
+    <dl>
+        <dt>Переходы</dt>
+        <dd>@program.Visits</dd>
+        <dt>Уникальные посетители</dt>
+        <dd>@program.UniqueVisitors</dd>
+        <dt>Регистрации покупателей</dt>
+        <dd>@program.BuyerRegistrations</dd>
+        <dt>Заявки продавцов</dt>
+        <dd>@program.SellerApplications</dd>
+    </dl>
+    <p>Регистрация покупателя засчитывается при подтверждении почты, заявка продавца — при подаче.</p>
+</section>
+
+<section>
+    <h2>Настройки</h2>
+    <form method="post" class="form-row">
+        <partial name="_ReferralFields" model="Model.Input" />
+        <button type="submit">Сохранить</button>
+    </form>
+</section>
+
+<section>
+    <h2>Перевыпуск кода</h2>
+    <p>Новый код заменит прежний: старые ссылки перестанут работать, накопленная статистика останется за программой.</p>
+    <form method="post" asp-page-handler="Reissue">
+        <label>
+            <input type="checkbox" name="ConfirmReissue" value="true" />
+            Понимаю, что прежние ссылки перестанут работать
+        </label>
+        <button type="submit">Перевыпустить код</button>
+    </form>
+</section>
+
+<p><a href="/console/referrals">← Реферальные программы</a></p>

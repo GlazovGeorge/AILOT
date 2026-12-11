@@ -1,6 +1,6 @@
-# GLAZOV.MARKET2
+# AILOT
 
-Маркетплейс технических изделий — вторая версия магазина на `market.glazov.tech`, переписанная
+Маркетплейс технических изделий — вторая версия магазина на `ailot.glazov.tech`, переписанная
 на ASP.NET Core. Несколько продавцов, каждый со своим кабинетом, товарами, условиями оплаты
 и доставки; покупатель выбирает по характеристикам и наличию и оформляет заказ. Первая версия
 (PHP-витрина одного продавца) остаётся в эксплуатации до замены на эту.
@@ -10,7 +10,7 @@
 ```
 dotnet build
 dotnet test
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Market.Web
+ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/Ailot.Web
 ```
 
 Приложению нужна PostgreSQL; строка подключения — `dotnet user-secrets` (см. docs проекта).

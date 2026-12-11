@@ -1,0 +1,22 @@
+@page "/category/{slug}"
+@model CategoryModel
+@using Ailot.Web.ViewModels
+@using Ailot.Web.Formatting
+@{
+    var basePath = $"/category/{Model.Category.Slug.Value}";
+}
+
+<h1>@Model.H1</h1>
+
+<section class="catalog-layout">
+    @await Html.PartialAsync("_CatalogFilters", new CatalogFiltersViewModel(Model.Facets, Model.Filter, basePath, ShowSeller: true))
+    <div class="catalog-results">
+        @await Html.PartialAsync("_ProductGrid",
+            new ProductGridViewModel(Model.Products, Model.Prices, p => Model.Filter.BuildUrl(basePath, p)))
+    </div>
+</section>
+
+@{
+    var breadcrumbJson = BreadcrumbJsonLd.Build(HttpContext, ("Главная", "/"), (Model.Category.Name, null));
+}
+<script type="application/ld+json">@Html.Raw(breadcrumbJson)</script>

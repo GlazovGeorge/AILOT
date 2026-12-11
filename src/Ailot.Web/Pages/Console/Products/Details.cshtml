@@ -1,0 +1,116 @@
+@page "/console/products/{id:int}"
+@model Ailot.Web.Pages.Console.Products.DetailsModel
+@{
+    ViewData["Title"] = "Товар " + (Model.Product?.Name ?? Model.Id.ToString());
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Товары", "/console/products"), (Model.Product?.Name ?? "Товар", null),
+    };
+}
+
+@if (!Model.HasAccess)
+{
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра товара.")" />
+}
+else if (Model.Product is { } product)
+{
+    <h1>@product.Name</h1>
+    <p><a href="/console/products">← Товары</a> · <a href="/product/@product.Slug">Витрина →</a></p>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    @if (product.HiddenByOwner)
+    {
+        <p role="alert">Скрыт владельцем площадки. Причина: @product.HiddenReason</p>
+    }
+
+    <dl>
+        <dt>Продавец</dt>
+        <dd><a href="/console/sellers/all/@product.SellerId">@product.SellerName</a></dd>
+        <dt>Категория</dt>
+        <dd>@product.CategoryName</dd>
+        <dt>Артикул</dt>
+        <dd>@product.Sku</dd>
+        <dt>Производитель</dt>
+        <dd>@(string.IsNullOrWhiteSpace(product.Manufacturer) ? "— не указан —" : product.Manufacturer)</dd>
+        <dt>Проверено площадкой</dt>
+        <dd>@(product.VerifiedByOwner ? "да" : "нет")</dd>
+        <dt>Цена</dt>
+        <dd>@((product.PriceKopecks / 100m).ToString("0.00")) ₽</dd>
+        <dt>Остаток</dt>
+        <dd>@product.StockQuantity</dd>
+        <dt>Публикация продавца</dt>
+        <dd>@(product.IsActive ? "видим" : "скрыт продавцом")</dd>
+        <dt>Краткое описание</dt>
+        <dd>@product.ShortDescription</dd>
+        <dt>Фотографий</dt>
+        <dd>@product.ImageCount</dd>
+    </dl>
+
+    @if (product.Variants.Count > 0)
+    {
+        <h2>Варианты</h2>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Название</th>
+                    <th>Цена</th>
+                    <th>Остаток</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var variant in product.Variants)
+            {
+                <tr>
+                    <td>@variant.Code</td>
+                    <td>@variant.Name</td>
+                    <td>@((variant.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+                    <td>@variant.StockQuantity</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+    @if (Model.CanHide)
+    {
+        <h2>Модерация</h2>
+        @if (product.HiddenByOwner)
+        {
+            <form method="post" asp-page-handler="Unhide">
+                <button type="submit">Вернуть на витрину</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Hide">
+                <label>
+                    Причина скрытия
+                    <input asp-for="Reason" required />
+                </label>
+                <button type="submit">Скрыть с витрины</button>
+            </form>
+        }
+    }
+
+    @if (Model.CanVerify)
+    {
+        <h2>Отметка «Проверено площадкой»</h2>
+        @if (product.VerifiedByOwner)
+        {
+            <form method="post" asp-page-handler="Unverify">
+                <button type="submit">Снять отметку</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Verify">
+                <button type="submit">Отметить «Проверено площадкой»</button>
+            </form>
+        }
+    }
+}

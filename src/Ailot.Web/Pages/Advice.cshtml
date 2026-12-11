@@ -1,0 +1,19 @@
+@page "/advice"
+@model AdviceModel
+@using Ailot.Web.ViewModels
+@{
+    ViewData["Title"] = "Подбор";
+}
+
+<h1>Подбор по запросу</h1>
+@if (!string.IsNullOrWhiteSpace(Model.Query))
+{
+    <p>По запросу «@Model.Query»:</p>
+}
+
+<p>
+    Запрос обрабатывает внешняя служба подбора и отвечает товарами, которые есть на площадке.
+    Текст запроса не сохраняется.
+</p>
+
+@await Html.PartialAsync("_ProductGrid", new ProductGridViewModel(Model.Products, Model.Prices, _ => "/advice"))

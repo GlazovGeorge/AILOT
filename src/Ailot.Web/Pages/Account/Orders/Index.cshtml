@@ -1,0 +1,75 @@
+@page "/account/orders"
+@using Ailot.Domain
+@using Ailot.Web.Pages.Cabinet.Orders
+@model Ailot.Web.Pages.Account.Orders.IndexModel
+@{
+    ViewData["Title"] = "Мои заказы";
+    static string BadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "is-pending",
+        OrderStatus.Accepted => "is-active",
+        OrderStatus.Completed => "is-muted",
+        OrderStatus.Cancelled => "is-rejected",
+        _ => "is-muted",
+    };
+}
+
+<p><a href="/account">← Аккаунт</a></p>
+
+<list-shell title="Мои заказы">
+    @if (Model.Orders.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Заказов пока нет.")" />
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Номер</th>
+                        <th>Дата</th>
+                        <th>Продавец</th>
+                        <th>Позиций</th>
+                        <th>Сумма</th>
+                        <th>Статус</th>
+                    </tr>
+                </thead>
+                <tbody>
+@foreach (var order in Model.Orders.Items)
+{
+                    <tr>
+                        <td class="cell-id">
+                            <a href="/account/orders/@order.Id">@order.Number</a>
+                            @if (order.CheckoutTotal > 1)
+                            {
+                                <span class="badge">@order.CheckoutPosition из @order.CheckoutTotal</span>
+                            }
+                        </td>
+                        <td class="cell-id">@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td class="cell-wide">@order.SellerName</td>
+                        <td class="cell-num">@order.LineCount</td>
+                        <td class="cell-num">@((order.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                        <td><span class="state-badge @BadgeClass(order.Status)">@OrderStatusDisplay.Name(order.Status)</span></td>
+                    </tr>
+}
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Orders.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Orders.Page из @Model.Orders.TotalPages</span>
+                @if (Model.Orders.Page > 1)
+                {
+                    <a href="/account/orders?page=@(Model.Orders.Page - 1)">← Назад</a>
+                }
+                @if (Model.Orders.Page < Model.Orders.TotalPages)
+                {
+                    <a href="/account/orders?page=@(Model.Orders.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

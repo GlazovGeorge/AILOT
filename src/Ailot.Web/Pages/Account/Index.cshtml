@@ -1,0 +1,52 @@
+@page "/account"
+@model Ailot.Web.Pages.Account.IndexModel
+@{
+    ViewData["Title"] = "Аккаунт";
+}
+
+<div class="card-shell">
+    <div class="card-body">
+        <h1>Профиль</h1>
+
+        @if (Model.Message is not null)
+        {
+            <div class="success-state" role="status">@Model.Message</div>
+        }
+        @if (!ViewData.ModelState.IsValid)
+        {
+            <div class="error-state" role="alert">Профиль не сохранён: поля ниже требуют внимания.</div>
+        }
+
+        <form method="post">
+            <div class="form-row">
+                <label class="required-label">Имя
+                    <input asp-for="Input.Name" autocomplete="name" />
+                </label>
+                <label>Телефон
+                    <input asp-for="Input.Phone" autocomplete="tel" />
+                </label>
+            </div>
+            <span class="field-error" asp-validation-for="Input.Name"></span>
+            <span class="field-error" asp-validation-for="Input.Phone"></span>
+            <div class="form-field">
+                <label for="account-email">Почта</label>
+                <input id="account-email" type="email" value="@Model.Email" readonly disabled />
+                <span class="field-hint">Почта — опознание учётной записи, меняется только через поддержку.</span>
+            </div>
+            <div class="card-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <h2>Заказы</h2>
+        <p class="field-hint"><a asp-page="/Account/Orders/Index">Мои заказы</a></p>
+    </div>
+    <div class="card-body">
+        <h2>Пароль и удаление</h2>
+        <p class="field-hint">
+            <a asp-page="/Account/ChangePassword">Сменить пароль</a> ·
+            <a asp-page="/Account/Delete">Удалить учётную запись</a>
+        </p>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@page "/console/categories/edit/{id:int}"
+@model Ailot.Web.Pages.Console.Categories.EditModel
+@using Ailot.Domain
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = Model.CategoryName;
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Категории", "/console/categories"), (Model.CategoryName, null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее"), new("seo", "SEO") };
+    var tabUrl = (Func<string, string>)(tab => $"/console/categories/edit/{Model.Input.Id}?tab={tab}");
+}
+
+<h1>@Model.CategoryName</h1>
+
+@if (Model.IsConflict)
+{
+    <div class="conflict-banner" role="alert">Запись изменена другим пользователем — проверьте значения ниже и сохраните ещё раз.</div>
+}
+else if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+@if (Model.ActiveTab == "seo")
+{
+    <form method="post" asp-page-handler="Seo">
+        <card-shell tabs="tabs" active-tab="@("seo")" build-tab-url="tabUrl">
+            <input type="hidden" asp-for="Seo.Id" />
+            <input type="hidden" asp-for="Seo.RowVersion" />
+            <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — «Категория — купить у N продавцов»)
+                <input asp-for="Seo.Title" maxlength="@SeoFields.MaxTitleLength" />
+            </label>
+            <label>H1 (до @SeoFields.MaxH1Length знаков; пусто — название категории)
+                <input asp-for="Seo.H1" maxlength="@SeoFields.MaxH1Length" />
+            </label>
+            <label>Description (до @SeoFields.MaxDescriptionLength знаков; пусто — формула по числу продавцов)
+                <textarea asp-for="Seo.Description" maxlength="@SeoFields.MaxDescriptionLength" rows="3"></textarea>
+            </label>
+        </card-shell>
+    </form>
+    @if (Model.SeoPreview is not null)
+    {
+        <partial name="_SeoSnippet" model="Model.SeoPreview" />
+    }
+}
+else
+{
+    <form method="post">
+        <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="tabUrl"
+                    delete-url="@($"/console/categories/delete/{Model.Input.Id}")">
+            <input type="hidden" asp-for="Input.Id" />
+            <input type="hidden" asp-for="Input.RowVersion" />
+            <label class="required-label">
+                Название
+                <input asp-for="Input.Name" required maxlength="200" />
+            </label>
+            <label>
+                Адрес
+                <input asp-for="Input.Slug" maxlength="200" />
+            </label>
+            <label class="required-label">
+                Порядок показа
+                <input asp-for="Input.DisplayOrder" type="number" min="0" required />
+            </label>
+            <label>
+                Родитель
+                <select asp-for="Input.ParentId">
+                    <option value="">— корень —</option>
+                    @foreach (var node in Model.ParentOptions)
+                    {
+                        <option value="@node.Category.Id">@(new string('—', node.Depth)) @node.Category.Name</option>
+                    }
+                </select>
+            </label>
+        </card-shell>
+    </form>
+}

@@ -1,0 +1,56 @@
+@page "/console/companies"
+@model Ailot.Web.Pages.Console.Companies.IndexModel
+@using Ailot.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Юрлица";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Юрлица", null) };
+    var columns = new List<TableColumn>
+    {
+        new("Клиент", "customer"),
+        new("Название", "name"),
+        new("ИНН", "inn"),
+    };
+}
+
+<list-shell title="Юрлица">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра юрлиц.")" />
+    }
+    else
+    {
+        <form method="get" class="list-search" role="search">
+            <label>
+                Поиск
+                <input type="text" name="search" value="@Model.Search" placeholder="Название или ИНН" />
+            </label>
+            <button type="submit">Найти</button>
+            @if (!string.IsNullOrEmpty(Model.Search))
+            {
+                <a href="?">Сбросить</a>
+            }
+            <a href="/console/companies/new">Добавить юрлицо</a>
+        </form>
+        <partial name="_FilterChips" model="Model.Chips" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Юрлиц не найдено.")" />
+        }
+        else
+        {
+            <data-table columns="columns" sort-key="Model.Sort" sort-direction="Model.Dir" build-sort-url="Model.BuildSortUrl">
+                @foreach (var company in Model.Rows)
+                {
+                    <tr>
+                        <td><a href="/console/customers/edit/@company.CustomerId">@company.CustomerName</a></td>
+                        <td><a href="/console/companies/edit/@company.Id">@company.Name</a></td>
+                        <td>@company.Inn</td>
+                    </tr>
+                }
+            </data-table>
+
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    }
+</list-shell>

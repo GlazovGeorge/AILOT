@@ -1,0 +1,28 @@
+@using System.Security.Claims
+@using Ailot.Application
+@inject ISellerProfileService SellerProfileAccessor
+@{
+    Layout = "_Layout";
+    ViewData["BodyClass"] = "cabinet";
+    var sellerUserId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var sellerProfile = sellerUserId is null ? null : await SellerProfileAccessor.GetAsync(sellerUserId, Context.RequestAborted);
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+}
+@section Scripts {
+    @* Пробрасывает Scripts дальше в _Layout — без этого страница, объявившая свою секцию
+       Scripts, падает: Razor требует, чтобы её рендерил непосредственный layout, а не любой
+       выше по цепочке. *@
+    @await RenderSectionAsync("Scripts", required: false)
+}
+<div class="cabinet-topbar">
+    @if (sellerProfile is not null)
+    {
+        <span class="cabinet-topbar-name" title="@sellerProfile.Name">@sellerProfile.Name</span>
+    }
+    <form method="post" asp-page="/Account/Logout" class="cabinet-topbar-logout">
+        <button type="submit">Выйти</button>
+    </form>
+</div>
+@RenderBody()

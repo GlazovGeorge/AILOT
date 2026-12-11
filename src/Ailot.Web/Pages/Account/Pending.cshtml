@@ -1,0 +1,30 @@
+@page "/account/pending"
+@model Ailot.Web.Pages.Account.PendingModel
+@{
+    ViewData["Title"] = "Заявка";
+}
+
+<div class="card-shell auth-shell">
+    <div class="card-body">
+        <h1>Заявка</h1>
+
+        @switch (Model.State)
+        {
+            case Ailot.Domain.SellerState.Pending:
+                <div class="notice" role="status">
+                    <span class="notice-title">На рассмотрении</span>
+                    Заявка на рассмотрении у владельца площадки. Как только решение будет принято, вы увидите его здесь.
+                </div>
+                break;
+            case Ailot.Domain.SellerState.Rejected:
+                <div class="no-access-state" role="status">Заявка отклонена.</div>
+                break;
+            case Ailot.Domain.SellerState.Blocked:
+                <div class="no-access-state" role="status">Доступ заблокирован владельцем площадки.</div>
+                break;
+            default:
+                <div class="no-access-state" role="status">Заявка не найдена.</div>
+                break;
+        }
+    </div>
+</div>

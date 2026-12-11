@@ -1,0 +1,67 @@
+@page "/console/companies/new"
+@model Ailot.Web.Pages.Console.Companies.NewModel
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новое юрлицо";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Юрлица", "/console/companies"), ("Новое юрлицо", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее") };
+}
+
+<h1>Новое юрлицо</h1>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+@if (Model.CustomerId is null)
+{
+    <form method="get">
+        <label>
+            Клиент — поиск по имени, почте или телефону
+            <input type="text" name="customerSearch" value="@Model.CustomerSearch" autofocus />
+        </label>
+        <button type="submit">Найти</button>
+    </form>
+
+    @if (!string.IsNullOrWhiteSpace(Model.CustomerSearch))
+    {
+        @if (Model.CustomerOptions.Count == 0)
+        {
+            <p>Клиенты не найдены.</p>
+        }
+        else
+        {
+            <ul>
+                @foreach (var option in Model.CustomerOptions)
+                {
+                    <li><a href="?customerId=@option.Id">@option.Name</a></li>
+                }
+            </ul>
+        }
+    }
+}
+else
+{
+    <p>
+        Клиент: <strong>@Model.CustomerName</strong>
+        — <a href="/console/companies/new">сменить клиента</a>
+    </p>
+
+    <form method="post">
+        <input type="hidden" name="customerId" value="@Model.CustomerId" />
+        <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => $"?customerId={Model.CustomerId}&tab=general")">
+            <label class="required-label">
+                Название
+                <input asp-for="Input.Name" required maxlength="300" />
+            </label>
+            <label class="required-label">
+                ИНН
+                <input asp-for="Input.Inn" required maxlength="12" placeholder="10 цифр (организация) или 12 (ИП)" />
+            </label>
+        </card-shell>
+    </form>
+}

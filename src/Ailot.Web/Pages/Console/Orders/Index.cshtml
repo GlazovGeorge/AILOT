@@ -1,0 +1,108 @@
+@page "/console/orders"
+@model Ailot.Web.Pages.Console.Orders.IndexModel
+@using Ailot.Domain
+@using Ailot.Web.ConsoleShell
+@using Ailot.Web.Pages.Cabinet.Orders
+@{
+    ViewData["Title"] = "Заказы";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Заказы", null) };
+    var columns = new List<TableColumn>
+    {
+        new("Номер"),
+        new("Дата", "date"),
+        new("Покупатель"),
+        new("Продавец", "seller"),
+        new("Состав"),
+        new("Сумма", "total"),
+        new("Статус", "status"),
+    };
+}
+
+<list-shell title="Заказы">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заказов.")" />
+    }
+    else
+    {
+        <form method="get" class="list-search" role="search">
+            <label>
+                Номер
+                <input type="text" name="number" value="@Model.Number" placeholder="ЗК-1000" />
+            </label>
+            <label>
+                С даты
+                <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+            </label>
+            <label>
+                По дату
+                <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+            </label>
+            <label>
+                Статус
+                <select name="status">
+                    <option value="">Все</option>
+                    @foreach (var status in Enum.GetValues<OrderStatus>())
+                    {
+                        <option value="@status" selected="@(Model.Status == status.ToString())">@OrderStatusDisplay.Name(status)</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Продавец
+                <select name="sellerId">
+                    <option value="">Все</option>
+                    @foreach (var seller in Model.Sellers)
+                    {
+                        <option value="@seller.Id" selected="@(Model.SellerId == seller.Id)">@seller.Name</option>
+                    }
+                </select>
+            </label>
+            @if (Model.CheckoutReference is not null)
+            {
+                <input type="hidden" name="checkout" value="@Model.CheckoutReference" />
+            }
+            <button type="submit">Найти</button>
+            @if (!string.IsNullOrEmpty(Model.Number) || Model.DateFrom is not null || Model.DateTo is not null
+                || !string.IsNullOrEmpty(Model.Status) || Model.SellerId is not null || Model.CheckoutReference is not null)
+            {
+                <a href="?">Сбросить</a>
+            }
+            @if (Model.CanExport)
+            {
+                <a href="@Model.ExportUrl">Экспорт CSV</a>
+            }
+        </form>
+        <partial name="_FilterChips" model="Model.Chips" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Заказов не найдено.")" />
+        }
+        else
+        {
+            <data-table columns="columns" sort-key="Model.Sort" sort-direction="Model.Dir" build-sort-url="Model.BuildSortUrl">
+                @foreach (var order in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a href="/console/orders/@order.Id">@order.Number</a>
+                            @if (order.CheckoutTotal > 1)
+                            {
+                                <a href="?checkout=@order.CheckoutReference" class="badge">@order.CheckoutPosition из @order.CheckoutTotal</a>
+                            }
+                        </td>
+                        <td>@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.SellerName</td>
+                        <td>@order.LineCount поз.</td>
+                        <td>@((order.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                        <td>@OrderStatusDisplay.Name(order.Status)</td>
+                    </tr>
+                }
+            </data-table>
+
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    }
+</list-shell>

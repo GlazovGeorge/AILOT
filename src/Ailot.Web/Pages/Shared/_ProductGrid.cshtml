@@ -1,0 +1,69 @@
+@model Ailot.Web.ViewModels.ProductGridViewModel
+@using Ailot.Web.Formatting
+@using Ailot.Web.Media
+@using Ailot.Web.Options
+@using Microsoft.Extensions.Options
+@inject IOptionsSnapshot<StorefrontOptions> StorefrontOptions
+@{
+    var products = Model.Products;
+    var storefront = StorefrontOptions.Value;
+}
+@if (products.Items.Count == 0)
+{
+    <div class="empty-state">
+        <h2>Ничего не найдено</h2>
+        <p>Попробуйте изменить запрос или посмотрите каталог целиком.</p>
+    </div>
+}
+else
+{
+    <div class="product-grid">
+        @foreach (var product in products.Items)
+        {
+            var image = product.Images.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+            var isOwnProduction = !string.IsNullOrWhiteSpace(storefront.OwnSellerSlug)
+                && string.Equals(product.Seller.Slug.Value, storefront.OwnSellerSlug, StringComparison.OrdinalIgnoreCase);
+            <a class="product-card" asp-page="/Product" asp-route-slug="@product.Slug.Value">
+                <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
+                     width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
+                <div class="product-card-title">@product.Name</div>
+                @if (!string.IsNullOrWhiteSpace(product.Manufacturer))
+                {
+                    <div class="product-card-manufacturer">@product.Manufacturer</div>
+                }
+                @if (isOwnProduction || (product.VerifiedByOwner && !string.IsNullOrWhiteSpace(storefront.VerifiedByLabel)))
+                {
+                    <div class="product-card-badges">
+                        @if (isOwnProduction)
+                        {
+                            <span class="badge badge-own-production">Производство @product.Seller.Name</span>
+                        }
+                        @if (product.VerifiedByOwner && !string.IsNullOrWhiteSpace(storefront.VerifiedByLabel))
+                        {
+                            <span class="badge badge-verified">Проверено @storefront.VerifiedByLabel</span>
+                        }
+                    </div>
+                }
+                <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
+                <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
+            </a>
+        }
+    </div>
+
+    if (products.TotalPages > 1)
+    {
+        <nav aria-label="Страницы">
+            @for (var p = 1; p <= products.TotalPages; p++)
+            {
+                if (p == products.Page)
+                {
+                    <span>@p</span>
+                }
+                else
+                {
+                    <a href="@Model.PageUrl(p)">@p</a>
+                }
+            }
+        </nav>
+    }
+}

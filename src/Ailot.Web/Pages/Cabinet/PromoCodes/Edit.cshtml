@@ -1,0 +1,53 @@
+@page "/cabinet/promo-codes/{id:int}"
+@using Ailot.Domain
+@using Ailot.Web.Formatting
+@model Ailot.Web.Pages.Cabinet.PromoCodes.EditModel
+@{
+    ViewData["Title"] = "Промокод — кабинет продавца";
+}
+
+<p><a href="/cabinet/promo-codes">← Промокоды</a></p>
+
+<h1>Промокод «@Model.Item!.Code»</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <partial name="_ErrorState" model="Model.ErrorMessage" />
+}
+
+<p>Применений: @Model.Item.Uses@(Model.Item.MaxUses > 0 ? $" из {Model.Item.MaxUses}" : " (без лимита)") · состояние: @(Model.Item.IsActive ? "включён" : "выключен")</p>
+
+<form method="post" asp-page-handler="Update" class="form-row">
+    <label class="required-label">Начало (@ProjectTimeZone.DisplayLabel)
+        <input type="datetime-local" asp-for="Input.FromLocal" required />
+    </label>
+    <label class="required-label">Конец (@ProjectTimeZone.DisplayLabel)
+        <input type="datetime-local" asp-for="Input.ToLocal" required />
+    </label>
+    <label class="required-label">Тип скидки
+        <select asp-for="Input.DiscountType">
+            <option value="Percent">Процент</option>
+            <option value="Amount">Сумма, ₽</option>
+        </select>
+    </label>
+    <label>Процент (0–100) — если тип «Процент»
+        <input type="number" asp-for="Input.ValuePercent" min="0" max="100" />
+    </label>
+    <label>Сумма, ₽ — если тип «Сумма»
+        <input asp-for="Input.ValueAmountRubles" placeholder="500" />
+    </label>
+    <label>Лимит применений (0 — без лимита; ниже уже использованного нельзя)
+        <input type="number" asp-for="Input.MaxUses" min="0" />
+    </label>
+    <label>Заметка для себя
+        <input asp-for="Input.Comment" maxlength="@PromoCode.MaxCommentLength" />
+    </label>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+</form>
+
+<form method="post" asp-page-handler="Activate" style="display:inline">
+    <button type="submit">Включить</button>
+</form>
+<form method="post" asp-page-handler="Deactivate" style="display:inline">
+    <button type="submit">Выключить</button>
+</form>

@@ -1,0 +1,41 @@
+@page "/console/pages"
+@model Ailot.Web.Pages.Console.Pages.IndexModel
+@{
+    ViewData["Title"] = "Информационные страницы";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Страницы", null) };
+}
+
+<list-shell title="Информационные страницы" action-text="Новая страница" action-url="/console/pages/new">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра страниц.")" />
+    }
+    else if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Страниц пока нет.")" />
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Адрес</th>
+                    <th>Состояние</th>
+                    <th>Обновлена</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var infoPage in Model.Rows)
+            {
+                <tr>
+                    <td><a href="/console/pages/edit/@infoPage.Id">@infoPage.Title</a></td>
+                    <td>@infoPage.Slug</td>
+                    <td>@(infoPage.IsActive ? "активна" : "скрыта")</td>
+                    <td>@infoPage.UpdatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</list-shell>

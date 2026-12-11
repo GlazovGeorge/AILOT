@@ -1,0 +1,54 @@
+@page "/seller/{slug}"
+@model SellerModel
+@using Ailot.Web.ViewModels
+@using Ailot.Web.Formatting
+@using Ailot.Web.Media
+
+<div class="seller-page-header">
+    @if (SellerLogoUrl.Url(Model.Seller.LogoPath) is { } logoUrl)
+    {
+        <img class="seller-page-logo" src="@logoUrl" alt="" width="96" height="96" />
+    }
+    else
+    {
+        <span class="seller-page-logo seller-tile-logo-fallback" aria-hidden="true">@Model.Seller.Name[0]</span>
+    }
+    <h1>@Model.Seller.Name</h1>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.Seller.Description))
+{
+    <p>@Model.Seller.Description</p>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Seller.PaymentTerms))
+{
+    <section>
+        <h2>Условия оплаты</h2>
+        <p>@Model.Seller.PaymentTerms</p>
+    </section>
+}
+
+@if (!string.IsNullOrWhiteSpace(Model.Seller.DeliveryTerms))
+{
+    <section>
+        <h2>Условия доставки</h2>
+        <p>@Model.Seller.DeliveryTerms</p>
+    </section>
+}
+
+@{
+    var basePath = $"/seller/{Model.Seller.Slug.Value}";
+}
+<section class="catalog-layout">
+    @await Html.PartialAsync("_CatalogFilters", new CatalogFiltersViewModel(Model.Facets, Model.Filter, basePath, ShowSeller: false))
+    <div class="catalog-results">
+        <h2>Товары продавца</h2>
+        @await Html.PartialAsync("_ProductGrid",
+            new ProductGridViewModel(Model.Products, Model.Prices, p => Model.Filter.BuildUrl(basePath, p)))
+    </div>
+</section>
+
+@{
+    var breadcrumbJson = BreadcrumbJsonLd.Build(HttpContext, ("Главная", "/"), ("Продавцы", "/sellers"), (Model.Seller.Name, null));
+}
+<script type="application/ld+json">@Html.Raw(breadcrumbJson)</script>

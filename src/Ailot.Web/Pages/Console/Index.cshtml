@@ -1,0 +1,85 @@
+@page "/console"
+@model Ailot.Web.Pages.Console.IndexModel
+@using Ailot.Web.Pages.Cabinet.Orders
+@{
+    ViewData["Title"] = "Дашборд";
+    var period = Model.Period ?? "today";
+}
+
+<h1>Консоль владельца</h1>
+
+<form method="get" class="list-search">
+    <label>
+        Период
+        <select name="period">
+            <option value="today" selected="@(period == "today")">Сегодня</option>
+            <option value="7d" selected="@(period == "7d")">7 дней</option>
+            <option value="30d" selected="@(period == "30d")">30 дней</option>
+            <option value="custom" selected="@(period == "custom")">Свой период</option>
+        </select>
+    </label>
+    <label>
+        С даты
+        <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+    </label>
+    <label>
+        По дату
+        <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+    </label>
+    <button type="submit">Показать</button>
+</form>
+
+<p>Период: @Model.PeriodStart.ToString("dd.MM.yyyy") — @Model.PeriodEnd.ToString("dd.MM.yyyy")</p>
+
+@if (Model.HasError)
+{
+    <partial name="_ErrorState" model="@("Не удалось получить показатели дашборда — попробуйте обновить страницу.")" />
+}
+else if (Model.Metrics is { } metrics)
+{
+    @if (Model.CanViewOrders)
+    {
+        <section>
+            <h2>Заказы</h2>
+            <p>
+                <a href="@Model.OrdersListUrl">Заказов создано: @metrics.OrdersCreated.Current</a>
+                <small>(за прошлый такой же период — @metrics.OrdersCreated.Previous)</small>
+            </p>
+            <ul>
+                @foreach (var status in metrics.OrdersByStatus)
+                {
+                    <li>
+                        <a href="@Model.StatusUrl(status.Status)">@OrderStatusDisplay.Name(status.Status): @status.Current</a>
+                        <small>(было @status.Previous)</small>
+                    </li>
+                }
+            </ul>
+            <p>
+                <a href="@Model.OrdersListUrl">Сумма заказов: @((metrics.OrderSum.CurrentKopecks / 100m).ToString("0.00")) ₽</a>
+                <small>(было @((metrics.OrderSum.PreviousKopecks / 100m).ToString("0.00")) ₽)</small>
+            </p>
+        </section>
+    }
+
+    <section>
+        <h2>Клиенты</h2>
+        <p>Новых клиентов: — <small>(появится вместе с клиентской базой)</small></p>
+    </section>
+
+    @if (Model.CanViewSellers)
+    {
+        <section>
+            <h2>Продавцы</h2>
+            <p><a href="/console/sellers">Заявок на рассмотрении: @metrics.SellerApplicationsPending</a></p>
+            <p><a href="@Model.ActiveSellersUrl">Продавцов активных: @metrics.ActiveSellersCount</a></p>
+        </section>
+    }
+
+    @if (Model.CanViewProducts)
+    {
+        <section>
+            <h2>Товары</h2>
+            <p><a href="@Model.PublishedProductsUrl">Товаров опубликовано: @metrics.PublishedProductsCount</a></p>
+        </section>
+    }
+}

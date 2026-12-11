@@ -1,0 +1,319 @@
+@page
+@model IndexModel
+@using Ailot.Web.Formatting
+@using Ailot.Web.Media
+@{
+    ViewData["BodyClass"] = "page-home";
+    // Каталог пуст — состояние маркета, пока продавцы ничего не выложили: первый экран зовёт
+    // продавца, разделы «Товары» и «Подбор по запросу» не выводятся (подбирать не из чего).
+    var catalogFilled = Model.ProductCount > 0;
+    // Номера разделов считаются по фактически показанным блокам: блок «Производство»
+    // не нумеруется, остальные появляются по данным, и нумерация не должна прыгать.
+    var sectionNumber = 0;
+    string NextNumber() => (++sectionNumber).ToString("00");
+}
+<section class="home-hero">
+    <div class="home-status">
+        @if (catalogFilled)
+        {
+            <p class="hero-sub"><span class="live-dot is-live" aria-hidden="true"></span>@IndexModel.SellersLabel(Model.SellerCount) · @IndexModel.CountLabel(Model.ProductCount)</p>
+        }
+        else
+        {
+            <p class="hero-sub"><span class="live-dot" aria-hidden="true"></span>Каталог наполняется</p>
+        }
+        <span class="home-status-host">@Request.Host.Value</span>
+    </div>
+    <div class="home-hero-grid">
+        <p class="home-label">Маркетплейс</p>
+        <div class="home-hero-main">
+            <h1 class="hero-title">@Model.H1</h1>
+            <p class="hero-lead">
+                @if (Model.Lead.Length > 0)
+                {
+                    <text>Оборудование и электроника от производителей и проверенных поставщиков: @Model.Lead.
+                    У каждого продавца свои условия оплаты и доставки, заказ уходит прямо ему.</text>
+                }
+                else
+                {
+                    <text>Оборудование и электроника от производителей и проверенных поставщиков.
+                    У каждого продавца свои условия оплаты и доставки, заказ уходит прямо ему.</text>
+                }
+            </p>
+            <div class="hero-actions">
+                @if (catalogFilled)
+                {
+                    <a class="btn btn-primary" asp-page="/Catalog">Перейти в каталог</a>
+                    <a class="btn btn-secondary" href="#advice">Подобрать оборудование</a>
+                }
+                else
+                {
+                    <a class="btn btn-primary" href="/page/prodavtsam">Стать продавцом</a>
+                }
+            </div>
+        </div>
+
+        <aside class="home-board" aria-label="Каталог площадки">
+            <div class="home-board-head">
+                <span class="home-board-title">@(catalogFilled ? "Из каталога" : "Каталог")</span>
+                @if (catalogFilled)
+                {
+                    <a class="section-more" asp-page="/Catalog">Весь каталог →</a>
+                }
+            </div>
+            @if (Model.HeroGallery.Count > 0)
+            {
+                <div class="hero-gallery">
+                    @foreach (var product in Model.HeroGallery)
+                    {
+                        var image = product.Images.OrderBy(i => i.DisplayOrder).First();
+                        <a class="hero-gallery-item" asp-page="/Product" asp-route-slug="@product.Slug.Value">
+                            <img src="@ProductImageUrl.Card(image)" alt="@product.Name" width="@image.Width" height="@image.Height" />
+                            <span class="hero-gallery-caption">@product.Name</span>
+                        </a>
+                    }
+                </div>
+            }
+            else if (!catalogFilled)
+            {
+                <div class="home-board-empty">
+                    <h2 class="home-board-empty-title">Товаров пока нет</h2>
+                    <p>Продавцы ещё не выложили товары. Как только появится первый — он окажется здесь.</p>
+                </div>
+            }
+            <dl class="home-board-facts">
+                <dt>Товаров</dt><dd>@Model.ProductCount</dd>
+                <dt>Продавцов</dt><dd>@Model.SellerCount</dd>
+                <dt>Категорий</dt><dd>@Model.CategoryCount</dd>
+                <dt>Заказ</dt><dd>без регистрации</dd>
+            </dl>
+        </aside>
+    </div>
+</section>
+
+@if (Model.Banners.Count > 0)
+{
+    <section class="promo-banners" aria-label="Баннеры площадки">
+        @foreach (var banner in Model.Banners)
+        {
+            <partial name="_PromoBanner" model="banner" />
+        }
+    </section>
+}
+
+@if (catalogFilled)
+{
+    <section class="section">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Товары</h2>
+            <a class="section-more" asp-page="/Catalog">Все товары →</a>
+        </div>
+        <div class="product-grid">
+            @foreach (var product in Model.Sample)
+            {
+                var image = product.Images.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+                <a class="product-card" asp-page="/Product" asp-route-slug="@product.Slug.Value">
+                    <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
+                         width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
+                    <div class="product-card-title">@product.Name</div>
+                    <div class="product-card-seller">@product.Seller.Name</div>
+                    <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
+                    <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@foreach (var collection in Model.Collections)
+{
+    <section class="section">
+        <div class="section-head">
+            <h2 class="section-title">@collection.Name</h2>
+        </div>
+        <div class="product-grid">
+            @foreach (var product in collection.Products)
+            {
+                var image = product.Images.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+                <a class="product-card" asp-page="/Product" asp-route-slug="@product.Slug.Value">
+                    <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
+                         width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
+                    <div class="product-card-title">@product.Name</div>
+                    <div class="product-card-seller">@product.Seller.Name</div>
+                    <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
+                    <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.Categories.Count > 0)
+{
+    <section class="section" id="categories">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Категории</h2>
+            <a class="section-more" asp-page="/Catalog" asp-fragment="categories">Весь каталог →</a>
+        </div>
+        <div class="cell-grid">
+            @foreach (var category in Model.Categories)
+            {
+                <a class="cell" asp-page="/Category" asp-route-slug="@category.Slug.Value">
+                    <span class="cell-title">@category.Name</span>
+                    <span class="cell-meta">
+                        <span>@(Model.CategoryCounts.TryGetValue(category.Id, out var count) ? IndexModel.CountLabel(count) : "пока пусто")</span>
+                        <span class="cell-arrow" aria-hidden="true">→</span>
+                    </span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (Model.OwnSeller is not null)
+{
+    <section class="section home-band" aria-labelledby="own-title">
+        <div class="section-head">
+            <span class="section-num">Собственное производство</span>
+            <h2 class="section-title" id="own-title">Производство @Model.OwnSeller.Name</h2>
+            <a class="section-more" asp-page="/Seller" asp-route-slug="@Model.OwnSeller.Slug.Value">Все товары продавца →</a>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(Model.OwnSeller.Description))
+        {
+            <p class="own-production-text">@Model.OwnSeller.Description</p>
+        }
+        <div class="product-grid">
+            @foreach (var product in Model.OwnProducts)
+            {
+                var image = product.Images.OrderBy(i => i.DisplayOrder).FirstOrDefault();
+                <a class="product-card" asp-page="/Product" asp-route-slug="@product.Slug.Value">
+                    <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
+                         width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
+                    <div class="product-card-title">@product.Name</div>
+                    <div class="product-card-seller">@Model.OwnSeller.Name</div>
+                    <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
+                    <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+@if (catalogFilled)
+{
+    <section class="section" id="advice">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Подбор по запросу</h2>
+        </div>
+        <div class="advice-block">
+            <div>
+                <h3 class="advice-title">Не знаете, какое оборудование выбрать?</h3>
+                <p class="advice-text">Опишите задачу своими словами — площадка подберёт подходящие изделия из каталога.
+                    Это подсказка, а не техническая консультация: характеристики уточняйте в карточке товара и у продавца.</p>
+            </div>
+            @if (Model.IsAdviceAvailable)
+            {
+                <form class="advice-form" method="post" action="/advice">
+                    <div class="prompt-field">
+                        <label class="vh" for="home-query">Опишите задачу</label>
+                        <textarea id="home-query" name="q" rows="2" maxlength="200" required
+                                  placeholder="Например: обнаруживать беспилотники на расстоянии до километра"></textarea>
+                        <span id="voice-input-slot" class="voice-slot"></span>
+                    </div>
+                    <p id="voice-input-status"></p>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" type="submit">Подобрать оборудование</button>
+                    </div>
+                    <p class="prompt-note">
+                        Запрос обрабатывает внешняя служба подбора и отвечает товарами, которые есть на площадке.
+                        Текст запроса не сохраняется.
+                    </p>
+                </form>
+            }
+            else
+            {
+                <div class="advice-form">
+                    <div class="prompt-field">
+                        <label class="vh" for="home-query">Опишите задачу</label>
+                        <textarea id="home-query" rows="2" placeholder="Например: обнаруживать беспилотники на расстоянии до километра" disabled></textarea>
+                    </div>
+                    <div class="hero-actions">
+                        <button class="btn btn-primary" type="button" disabled>Подобрать оборудование</button>
+                    </div>
+                    <p class="notice" role="status">
+                        <span class="notice-title">Подбор сейчас недоступен</span>
+                        Служба подбора не отвечает. Каталог и поиск работают: выберите категорию или введите
+                        название в поиске.
+                    </p>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+<section class="section">
+    <div class="section-head">
+        <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+        <h2 class="section-title">Почему здесь</h2>
+    </div>
+    <div class="cell-grid is-text">
+        <div class="cell">
+            <span class="cell-num">01</span>
+            <span class="cell-title">Несколько продавцов</span>
+            <p class="cell-text">Производители и поставщики с собственными страницами и условиями.</p>
+        </div>
+        <div class="cell">
+            <span class="cell-num">02</span>
+            <span class="cell-title">Заказ без регистрации</span>
+            <p class="cell-text">Корзина и оформление — без учётной записи; заказ уходит продавцу напрямую.</p>
+        </div>
+        <div class="cell">
+            <span class="cell-num">03</span>
+            <span class="cell-title">Условия у продавца</span>
+            <p class="cell-text">Оплата и доставка — по условиям продавца, они видны до оформления.</p>
+        </div>
+        <div class="cell">
+            <span class="cell-num">04</span>
+            <span class="cell-title">Характеристики в карточке</span>
+            <p class="cell-text">Описание, параметры и фотографии изделия — в карточке товара.</p>
+        </div>
+    </div>
+</section>
+
+@if (Model.Sellers.Count > 0)
+{
+    <section class="section">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Продавцы</h2>
+            <a class="section-more" asp-page="/Sellers">Все продавцы →</a>
+        </div>
+        <div class="seller-list">
+            @foreach (var summary in Model.Sellers)
+            {
+                <a class="seller-row" asp-page="/Seller" asp-route-slug="@summary.Seller.Slug.Value">
+                    <span class="seller-row-name">@summary.Seller.Name</span>
+                    @if (!string.IsNullOrWhiteSpace(summary.Seller.Description))
+                    {
+                        <span class="seller-row-desc">@summary.Seller.Description</span>
+                    }
+                    <span class="cell-arrow" aria-hidden="true">→</span>
+                </a>
+            }
+        </div>
+    </section>
+}
+
+<section class="section home-band">
+    <div class="banner">
+        <div>
+            <h2 class="banner-t">Продавайте на площадке</h2>
+            <p class="banner-d">Свой кабинет, свои товары, свои условия оплаты и доставки.
+                Заявка рассматривается владельцем площадки.</p>
+        </div>
+        <a class="banner-link" href="/page/prodavtsam">Стать продавцом</a>
+    </div>
+</section>

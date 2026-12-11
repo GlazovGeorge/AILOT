@@ -1,9 +1,0 @@
-@page "/page/{slug}"
-@model Market.Web.Pages.InfoPageModel
-
-<article class="info-page">
-    <h1>@Model.H1</h1>
-    <div class="info-page-body">
-        @Html.Raw(Model.Item.Content)
-    </div>
-</article>

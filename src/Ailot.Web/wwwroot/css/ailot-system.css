@@ -224,5 +224,17 @@ details.sys-rules summary::before { content: '▸ '; color: var(--sys-faint); }
 details.sys-rules[open] summary::before { content: '▾ '; }
 details.sys-rules .rbody { padding: 0 14px 12px; }
 
+/* Operator console. */
+.sys-console { display: grid; grid-template-columns: 216px 1fr; gap: 20px; align-items: start; }
+.sys-cnav { display: flex; flex-direction: column; gap: 3px; }
+.sys-cnav a { display: flex; gap: 9px; align-items: center; padding: 9px 12px; border-radius: var(--sys-radius-s); color: var(--sys-muted); font-weight: 600; font-size: .92em; text-decoration: none; }
+.sys-cnav a:hover { background: var(--sys-surface2); color: var(--sys-ink); }
+.sys-cnav a.on { background: var(--sys-p-tint); color: var(--sys-primary); }
+.sys-hbar-row { display: grid; grid-template-columns: 200px 1fr 74px; gap: 12px; align-items: center; padding: 7px 0; }
+.sys-hbar-track { height: 26px; background: var(--sys-surface2); border-radius: 5px; overflow: hidden; border: 1px solid var(--sys-line); }
+.sys-hbar-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--sys-primary), var(--sys-accent)); }
+@media (max-width: 900px) { .sys-console { grid-template-columns: 1fr; } .sys-cnav { flex-direction: row; overflow-x: auto; } .sys-hbar-row { grid-template-columns: 130px 1fr; } }
+
+
 
 

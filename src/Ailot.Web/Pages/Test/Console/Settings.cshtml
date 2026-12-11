@@ -1,0 +1,103 @@
+@page
+@{
+    ViewData["Title"] = "Консоль · настройки — AILOT";
+    var kpi = new (string Metric, string Threshold, string Measure)[]
+    {
+        ("Медиана времени ответа", "≤ 30 минут", "Журнал чата / выгрузка CRM"),
+        ("Доля ошибок", "≤ 2 %", "Ручная проверка выборки 50 диалогов")
+    };
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Настройки платформы</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Каждое значение — настройка с дефолтом и проверкой. Сохранённые значения сразу влияют на продукт.</div>
+    <div class="sys-console">
+        <nav class="sys-cnav" aria-label="Разделы консоли">
+            <a href="/Test/Console">Пилоты и подтверждения</a>
+            <a href="/Test/Console/Escrow">Эскроу-реестр</a>
+            <a href="/Test/Console/Funnel">Аналитика воронки</a>
+            <a class="on" href="/Test/Console/Settings">Настройки платформы</a>
+        </nav>
+        <div>
+            <div class="sys-note sys-note-warn" style="margin-bottom:16px">
+                <div><strong>Есть несохранённые изменения.</strong> Они применятся после проверки и сохранения.</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px" class="sys-2col">
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:12px">Лимиты демодоступа</div>
+                    <div class="sys-field">
+                        <label class="sys-b sys-small">Обработок в демо</label>
+                        <input class="sys-input" type="number" value="10" />
+                        <span class="sys-small sys-faint">По умолчанию: 10 · используется в песочнице</span>
+                    </div>
+                    <div class="sys-field" style="margin-top:12px">
+                        <label class="sys-b sys-small">Сессия, минут</label>
+                        <input class="sys-input" type="number" value="30" />
+                        <span class="sys-small sys-faint">По умолчанию: 30 · таймер песочницы</span>
+                    </div>
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:12px">Эскроу</div>
+                    <div class="sys-field">
+                        <label class="sys-b sys-small">Комиссия, %</label>
+                        <input class="sys-input" type="number" value="3" />
+                        <span class="sys-small sys-faint">По умолчанию: 3 · удерживается при выплате</span>
+                    </div>
+                    <div class="sys-field" style="margin-top:12px">
+                        <label class="sys-b sys-small">Выплата после KPI, дн</label>
+                        <input class="sys-input" type="number" value="1" />
+                        <span class="sys-small sys-faint">По умолчанию: 1</span>
+                    </div>
+                    <div class="sys-field" style="margin-top:12px">
+                        <label class="sys-b sys-small">Правила возврата</label>
+                        <select class="sys-input"><option>Полный возврат при недостижении KPI</option><option>Частичный, по принятым этапам</option></select>
+                        <span class="sys-small sys-faint">По умолчанию: полный возврат.</span>
+                    </div>
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:12px">Уведомления</div>
+                    <div class="sys-kv"><span class="k">Почта — факт и следующий шаг в каждом письме</span><span class="v"><span class="sys-pill sys-st-ok">✓ вкл</span></span></div>
+                    <div class="sys-kv"><span class="k">Telegram-канал доступен для подключения</span><span class="v"><span class="sys-pill sys-st-gray"><span class="dot"></span>выкл</span></span></div>
+                    <div class="sys-field" style="margin-top:12px">
+                        <label class="sys-b sys-small">Частота по умолчанию</label>
+                        <select class="sys-input"><option>Каждое событие</option><option>Дайджест раз в день</option></select>
+                    </div>
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:12px">Хранение</div>
+                    <div class="sys-field">
+                        <label class="sys-b sys-small">Срок хранения диагностики, дн</label>
+                        <input class="sys-input" type="number" value="30" />
+                        <span class="sys-small sys-faint">По умолчанию: 30 · после — «срок хранения истёк»</span>
+                    </div>
+                    <div class="sys-small sys-faint" style="margin-top:12px">Дедлайны KPI и отключение демо по лимиту работают от этих значений автоматически.</div>
+                </div>
+            </div>
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <div class="sys-sub">Шаблоны KPI</div>
+                    <span class="sys-btn sys-btn-sec sys-btn-sm">+ Добавить метрику</span>
+                </div>
+                <div class="sys-tscroll" style="border:none">
+                    <table class="sys-tbl" style="min-width:640px">
+                        <thead><tr><th>Метрика</th><th>Порог по умолчанию</th><th>Как меряем</th></tr></thead>
+                        <tbody>
+                            @foreach (var k in kpi)
+                            {
+                                <tr><td><input class="sys-input" value="@k.Metric" /></td><td><input class="sys-input" value="@k.Threshold" /></td><td><input class="sys-input" value="@k.Measure" /></td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                <div class="sys-small sys-faint" style="margin-top:8px">Шаблоны подставляются в новые пилоты; пороги в согласованном пилоте не меняются задним числом.</div>
+            </div>
+            <div class="sys-actions">
+                <span class="sys-btn sys-btn-pri">Проверить и сохранить</span>
+                <span class="sys-btn sys-btn-sec">Сбросить к значениям по умолчанию</span>
+            </div>
+        </div>
+    </div>
+</section>

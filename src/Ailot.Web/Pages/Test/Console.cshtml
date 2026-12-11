@@ -1,0 +1,62 @@
+@page
+@{
+    ViewData["Title"] = "Консоль · пилоты — AILOT";
+    var rows = new (string Client, string Task, string Exec, string Status, string StatusCss, string Escrow, string EscrowCss, int Amount, string Due)[]
+    {
+        ("ООО «Ромашка»", "Сократить время ответа клиенту", "Практика ИИ", "Согласован", "sys-st-teal", "На удержании", "sys-st-amber", 120000, "26.12.2026"),
+        ("ООО «Балтлес»", "Автоматизация обработки счетов", "Практика ИИ", "Идёт", "sys-st-run", "На удержании", "sys-st-amber", 180000, "20.12.2026"),
+        ("ИП Смирнов А. В.", "Ответы на типовые вопросы", "ИИ-цех", "Спор", "sys-st-warn", "Спор", "sys-st-warn", 64000, "10.12.2026")
+    };
+    var journal = new[]
+    {
+        "12.12.2026 09:52 — ПИ-121: пилот создан из задачи, KPI и цена из карточек исполнителей.",
+        "11.12.2026 16:20 — ПИ-118: заказчик подписал результат KPI.",
+        "10.12.2026 12:05 — ЭС-1102: открыт спор по выборке диалогов, эскроу заморожен."
+    };
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Пилоты и подтверждения</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Модерация KPI, вердикты по спорам, журнал подтверждений. Статусы совпадают с карточками пилотов.</div>
+    <div class="sys-console">
+        <nav class="sys-cnav" aria-label="Разделы консоли">
+            <a class="on" href="/Test/Console">Пилоты и подтверждения</a>
+            <a href="/Test/Console/Escrow">Эскроу-реестр</a>
+            <a href="/Test/Console/Funnel">Аналитика воронки</a>
+            <a href="/Test/Console/Settings">Настройки платформы</a>
+        </nav>
+        <div>
+            <div class="sys-tscroll" style="margin-bottom:16px">
+                <table class="sys-tbl" style="min-width:860px">
+                    <thead><tr><th>Заказчик / задача</th><th>Исполнитель</th><th>Статус пилота</th><th>Эскроу</th><th class="num">Сумма</th><th>Дедлайн KPI</th></tr></thead>
+                    <tbody>
+                        @foreach (var r in rows)
+                        {
+                            <tr>
+                                <td><div class="sys-b sys-small">@r.Client</div><div class="sys-small sys-muted">@r.Task</div></td>
+                                <td class="sys-small">@r.Exec</td>
+                                <td><span class="sys-pill @r.StatusCss"><span class="dot"></span>@r.Status</span></td>
+                                <td><span class="sys-pill @r.EscrowCss"><span class="dot"></span>@r.Escrow</span></td>
+                                <td class="num sys-money">@r.Amount.ToString("N0") ₽</td>
+                                <td class="sys-small">@r.Due</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <div class="sys-sub">Журнал подтверждений</div>
+                    <span class="sys-small sys-muted">append-only · время сервера</span>
+                </div>
+                @foreach (var j in journal)
+                {
+                    <div class="sys-kv"><span class="k sys-small" style="max-width:70%">@j</span><span class="v"></span></div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

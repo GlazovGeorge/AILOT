@@ -11,6 +11,7 @@ using Ailot.Infrastructure.Persistence;
 using Ailot.Infrastructure.Queries;
 using Ailot.Infrastructure.Telegram;
 using Ailot.Infrastructure.Voice;
+using Ailot.Infrastructure.Web;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -79,6 +80,15 @@ public static class DependencyInjection
         services.AddHostedService<BackgroundJobWorker>();
 
         services.AddScoped<ICompanyAnalysisExpiry, CompanyAnalysisExpiry>();
+
+        services.Configure<PageCollectorOptions>(configuration.GetSection("PageCollector"));
+        services.AddSingleton<RobotsPolicyCache>();
+        services.AddHttpClient<IPageCollector, HttpPageCollector>(client =>
+        {
+            // The collector owns a linked cancellation token per fetch; an explicit infinite client
+            // timeout keeps the default 100 s from silently capping the configured time budget.
+            client.Timeout = Timeout.InfiniteTimeSpan;
+        });
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

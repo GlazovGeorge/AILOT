@@ -6,12 +6,40 @@
     <p class="home-label">Шаг 3 из 4</p>
     <h1 class="hero-title">Вот что мы обнаружили</h1>
     <p><strong>Краткая сводка по описанию:</strong> как оценивает сценарий · маркетинговый анализ · анализ на соответствие требованиям заказчика · коротко про конкурентов — в чём лучше, в чём хуже.</p>
-    <div class="cell-grid">
-        <div class="cell"><span class="cell-title">Проблема-1</span><p class="cell-text">Описание проблемы → описание решения.</p></div>
-        <div class="cell"><span class="cell-title">Проблема-2</span><p class="cell-text">Описание проблемы → описание решения.</p></div>
-        <div class="cell"><span class="cell-title">Проблема-3</span><p class="cell-text">Описание проблемы → описание решения.</p></div>
-        <div class="cell"><span class="cell-title">Проблема-4</span><p class="cell-text">Описание проблемы → описание решения.</p></div>
-        <div class="cell"><span class="cell-title">Проблема-5</span><p class="cell-text">Описание проблемы → описание решения.</p></div>
+    <div class="hero-actions">
+        <label for="sort">Сортировка:</label>
+        <select id="sort" onchange="sortProblems(this.value)">
+            <option value="default">по умолчанию</option>
+            <option value="risk">сначала риск</option>
+            <option value="impact">сначала эффект</option>
+        </select>
+    </div>
+    <div class="cell-grid" id="problems">
+        <div class="cell"><span class="cell-title">Проблема-1</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-1')">Подробнее</button></div>
+        <div class="cell"><span class="cell-title">Проблема-2</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-2')">Подробнее</button></div>
+        <div class="cell"><span class="cell-title">Проблема-3</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-3')">Подробнее</button></div>
+        <div class="cell"><span class="cell-title">Проблема-4</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-4')">Подробнее</button></div>
+        <div class="cell"><span class="cell-title">Проблема-5</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-5')">Подробнее</button></div>
     </div>
     <div class="hero-actions"><a class="btn btn-primary" asp-page="/Test/Solution">Смотреть решения</a></div>
 </section>
+
+<dialog id="more-dialog">
+    <h2 id="more-title">Проблема</h2>
+    <p>Описание проблемы, ограничения и предлагаемое решение. Дальнейший аудит исполнителя — после регистрации.</p>
+    <form method="dialog"><button class="btn btn-primary">Закрыть</button></form>
+</dialog>
+
+<script>
+    function openMore(name) {
+        document.getElementById('more-title').textContent = name;
+        document.getElementById('more-dialog').showModal();
+    }
+    function sortProblems(mode) {
+        var grid = document.getElementById('problems');
+        var cells = Array.prototype.slice.call(grid.children);
+        // тестовый режим: порядок-заглушка, чтобы проверить переключатель
+        if (mode === 'risk') cells.reverse();
+        cells.forEach(function (c) { grid.appendChild(c); });
+    }
+</script>

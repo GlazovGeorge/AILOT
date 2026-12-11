@@ -1,36 +1,47 @@
-@page
+@page "/Test/Session/{id:guid}"
+@model Ailot.Web.Pages.Test.SessionModel
 @{
     ViewData["Title"] = "Подтверждение компании — AILOT";
+    var company = Model.Analysis!.Candidates.Count > 0 ? Model.Analysis.Candidates[0] : null;
     var rows = new (string Key, string? Value)[]
     {
-        ("Название", "ООО «Ромашка»"),
-        ("ИНН", "7712345678"),
-        ("ОГРН", "1157746123456"),
-        ("Город", "Москва"),
-        ("Адрес", "ул. Складская, 12, стр. 3"),
-        ("Сайт", "romashka-stroy.ru"),
-        ("Деятельность", "Оптовая торговля стройматериалами"),
-        ("Почта для связи", null)
+        ("Название", company?.DisplayName),
+        ("ИНН", company?.Inn),
+        ("ОГРН", company?.Ogrn),
+        ("Город", company?.City),
+        ("Адрес", company?.Address),
+        ("Сайт", company?.SiteUrl),
+        ("Деятельность", company?.Activity)
     };
 }
 <section class="sys-wrap" style="max-width:860px;padding-top:2.2rem;padding-bottom:3rem">
     <div class="sys-chips" style="margin-bottom:16px">
         <span class="sys-pill sys-st-blue"><span class="dot"></span>Шаг 2 · Подтверждение</span>
-        <span class="sys-tag sys-tag-ex">пример</span>
+        <span class="sys-tag sys-tag-ex">живой анализ</span>
     </div>
     <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Это ваша компания?</h1>
     <p class="sys-muted" style="margin:0 0 24px">Проверьте карточку до анализа: разбираем именно её. Чего нет в открытых источниках — помечено «не найдено», мы ничего не додумываем.</p>
-    <div class="sys-card">
-        @foreach (var row in rows)
-        {
-            <div class="sys-kv">
-                <span class="k">@row.Key</span>
-                <span class="v@(row.Value is null ? " sys-faint" : null)">@(row.Value ?? "не найдено")</span>
-            </div>
-        }
-    </div>
-    <div class="sys-actions" style="margin-top:24px">
-        <a class="sys-btn sys-btn-pri" href="/Test/Analysis">Да, это она ✓</a>
-        <a class="sys-btn sys-btn-sec" href="/Test">Нет, уточнить</a>
-    </div>
+    @if (company is null)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Кандидаты не найдены. Уточните название, сайт или ИНН.</div>
+        </div>
+    }
+    else
+    {
+        <div class="sys-card">
+            @foreach (var row in rows)
+            {
+                <div class="sys-kv">
+                    <span class="k">@row.Key</span>
+                    <span class="v@(row.Value is null ? " sys-faint" : null)">@(row.Value ?? "не найдено")</span>
+                </div>
+            }
+        </div>
+        <form method="post" class="sys-actions" style="margin-top:24px">
+            <input type="hidden" name="candidateIndex" value="0" />
+            <button class="sys-btn sys-btn-pri" type="submit">Да, это она ✓</button>
+            <a class="sys-btn sys-btn-sec" href="/Test">Нет, уточнить</a>
+        </form>
+    }
 </section>

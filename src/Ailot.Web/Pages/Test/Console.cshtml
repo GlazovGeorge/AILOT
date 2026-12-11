@@ -1,26 +1,15 @@
 @page
+@model Ailot.Web.Pages.Test.ConsoleModel
 @{
     ViewData["Title"] = "Консоль · пилоты — AILOT";
-    var rows = new (string Client, string Task, string Exec, string Status, string StatusCss, string Escrow, string EscrowCss, int Amount, string Due)[]
-    {
-        ("ООО «Ромашка»", "Сократить время ответа клиенту", "Практика ИИ", "Согласован", "sys-st-teal", "На удержании", "sys-st-amber", 120000, "26.12.2026"),
-        ("ООО «Балтлес»", "Автоматизация обработки счетов", "Практика ИИ", "Идёт", "sys-st-run", "На удержании", "sys-st-amber", 180000, "20.12.2026"),
-        ("ИП Смирнов А. В.", "Ответы на типовые вопросы", "ИИ-цех", "Спор", "sys-st-warn", "Спор", "sys-st-warn", 64000, "10.12.2026")
-    };
-    var journal = new[]
-    {
-        "12.12.2026 09:52 — ПИ-121: пилот создан из задачи, KPI и цена из карточек исполнителей.",
-        "11.12.2026 16:20 — ПИ-118: заказчик подписал результат KPI.",
-        "10.12.2026 12:05 — ЭС-1102: открыт спор по выборке диалогов, эскроу заморожен."
-    };
 }
 <section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
     <div class="sys-chips" style="margin-bottom:16px">
         <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
-        <span class="sys-tag sys-tag-ex">пример</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
     </div>
     <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Пилоты и подтверждения</h1>
-    <div class="sys-small sys-muted" style="margin-bottom:16px">Модерация KPI, вердикты по спорам, журнал подтверждений. Статусы совпадают с карточками пилотов.</div>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Сводка по всем кабинетам: пилоты, их KPI и подтверждённые кейсы.</div>
     <div class="sys-console">
         <nav class="sys-cnav" aria-label="Разделы консоли">
             <a class="on" href="/Test/Console">Пилоты и подтверждения</a>
@@ -29,32 +18,53 @@
             <a href="/Test/Console/Settings">Настройки платформы</a>
         </nav>
         <div>
-            <div class="sys-tscroll" style="margin-bottom:16px">
-                <table class="sys-tbl" style="min-width:860px">
-                    <thead><tr><th>Заказчик / задача</th><th>Исполнитель</th><th>Статус пилота</th><th>Эскроу</th><th class="num">Сумма</th><th>Дедлайн KPI</th></tr></thead>
-                    <tbody>
-                        @foreach (var r in rows)
-                        {
-                            <tr>
-                                <td><div class="sys-b sys-small">@r.Client</div><div class="sys-small sys-muted">@r.Task</div></td>
-                                <td class="sys-small">@r.Exec</td>
-                                <td><span class="sys-pill @r.StatusCss"><span class="dot"></span>@r.Status</span></td>
-                                <td><span class="sys-pill @r.EscrowCss"><span class="dot"></span>@r.Escrow</span></td>
-                                <td class="num sys-money">@r.Amount.ToString("N0") ₽</td>
-                                <td class="sys-small">@r.Due</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Пилоты</div>
+                    <span class="sys-small sys-muted">всего: @Model.Pilots.Count</span>
+                </div>
+                @if (Model.Pilots.Count == 0)
+                {
+                    <p class="sys-small sys-muted" style="margin:0">Пилотов пока нет.</p>
+                }
+                else
+                {
+                    <div class="sys-tscroll" style="border:none">
+                        <table class="sys-tbl">
+                            <thead><tr><th>Пилот</th><th>KPI</th><th>Статус</th><th>Исполнитель</th></tr></thead>
+                            <tbody>
+                                @foreach (var p in Model.Pilots)
+                                {
+                                    <tr>
+                                        <td class="sys-b sys-small">@p.Title</td>
+                                        <td class="sys-small sys-muted">@p.Kpi</td>
+                                        <td><span class="sys-pill @ConsoleModel.StatusCss(p.Status)"><span class="dot"></span>@p.Status</span></td>
+                                        <td class="sys-small" title="@p.ExecutorUserId">@ConsoleModel.ShortId(p.ExecutorUserId)…</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
             </div>
             <div class="sys-card">
                 <div class="sys-spread" style="margin-bottom:8px">
-                    <div class="sys-sub">Журнал подтверждений</div>
-                    <span class="sys-small sys-muted">append-only · время сервера</span>
+                    <div class="sys-sub">Подтверждённые кейсы</div>
+                    <span class="sys-small sys-muted">всего: @Model.Cases.Count</span>
                 </div>
-                @foreach (var j in journal)
+                @if (Model.Cases.Count == 0)
                 {
-                    <div class="sys-kv"><span class="k sys-small" style="max-width:70%">@j</span><span class="v"></span></div>
+                    <p class="sys-small sys-muted" style="margin:0">Подтверждённых кейсов пока нет.</p>
+                }
+                else
+                {
+                    @foreach (var c in Model.Cases)
+                    {
+                        <div class="sys-kv">
+                            <span class="k sys-small"><strong>@c.Title</strong> — @c.Result</span>
+                            <span class="v sys-small">@c.Term</span>
+                        </div>
+                    }
                 }
             </div>
         </div>

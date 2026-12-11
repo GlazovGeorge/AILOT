@@ -6,9 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace Ailot.Infrastructure.Catalog;
 
 /// <summary>
-/// Seeds the catalog with the owner's projects as demo solutions once, before a real seller has
-/// filled anything. Idempotent: any product already present stops it. Abstract images live in the
-/// media root under <c>products/&lt;slug&gt;.webp</c>.
+/// Seeds the catalog with demo executors and their solutions once, before real sellers have filled
+/// anything. Idempotent: any product already present stops it. Abstract images live in the media root
+/// under <c>products/&lt;slug&gt;.webp</c>.
 /// </summary>
 public static class CatalogDemoSeeder
 {
@@ -20,48 +20,55 @@ public static class CatalogDemoSeeder
             return;
         }
 
-        var seller = new Seller(
-            Slug.Create("glazov-ai"),
-            "Glazov AI",
-            "ИИ-решения для бизнеса: от задачи до подтверждённого результата.",
-            "Оплата по подтверждённому результату, эскроу.",
-            "Внедрение на объекте заказчика.");
-        db.Sellers.Add(seller);
-
         var automation = new Category(Slug.Create("avtomatizatsiya"), "Автоматизация", 1);
         var analytics = new Category(Slug.Create("analitika"), "Аналитика", 2);
         var development = new Category(Slug.Create("razrabotka"), "Разработка", 3);
         db.Categories.AddRange(automation, analytics, development);
 
+        var glazov = Seller("glazov-ai", "Glazov AI", "ИИ-решения для бизнеса: от задачи до подтверждённого результата.");
+        var neuro = Seller("neuroflow", "NeuroFlow", "Автоматизация продаж и маркетинга на ИИ.");
+        var data = Seller("datacraft", "DataCraft", "Аналитика данных и прогнозирование.");
+        var talent = Seller("talentlab", "TalentLab", "ИИ-инструменты для подбора и развития людей.");
+        db.Sellers.AddRange(glazov, neuro, data, talent);
+
         db.Products.AddRange(
-            Create(seller, automation, "estimator", "ESTIMATOR", "EST-001",
-                "Сметы и расчёт стоимости работ", "<p>Считает сметы и стоимость работ по параметрам заказа.</p>", 4_900_000),
-            Create(seller, automation, "ilira", "ILIRA", "ILR-002",
-                "Обучение и практика с ИИ", "<p>Обучающая платформа с практикой на реальных задачах.</p>", 7_900_000),
-            Create(seller, analytics, "optima", "OPTIMA", "OPT-003",
-                "Оптимизация процессов", "<p>Анализ и оптимизация бизнес-процессов.</p>", 9_500_000),
-            Create(seller, analytics, "merilo", "MERILO", "MRL-004",
-                "Измерения и контроль", "<p>Измерение и контроль показателей качества.</p>", 6_000_000),
-            Create(seller, automation, "eos", "EOS", "EOS-005",
-                "Экосистема решений", "<p>Связка сервисов в единую экосистему для бизнеса.</p>", 11_000_000),
-            Create(seller, development, "profotbor", "PROFOTBOR", "PRF-006",
-                "Подбор кадров с ИИ", "<p>Подбор и оценка кандидатов по требованиям заказчика.</p>", 8_000_000),
-            Create(seller, automation, "repetitor", "REPETITOR", "RPT-007",
-                "Репетитор и обучение", "<p>Персональный ИИ-репетитор по предметам и навыкам.</p>", 5_500_000),
-            Create(seller, development, "assistant", "ASSISTANT", "AST-008",
-                "ИИ-ассистент", "<p>Ассистент для сотрудников: ответы, документы, задачи.</p>", 7_000_000),
-            Create(seller, analytics, "chatanalyzer", "CHATANALYZER", "CHA-009",
-                "Анализ переписок", "<p>Разбор и оценка переписок для контроля качества.</p>", 6_500_000));
+            Create(glazov, automation, "estimator", "ESTIMATOR", "EST-001", "Сметы и расчёт стоимости работ", 4_900_000),
+            Create(glazov, automation, "ilira", "ILIRA", "ILR-002", "Обучение и практика с ИИ", 7_900_000),
+            Create(glazov, analytics, "optima", "OPTIMA", "OPT-003", "Оптимизация процессов", 9_500_000),
+            Create(glazov, analytics, "merilo", "MERILO", "MRL-004", "Измерения и контроль", 6_000_000),
+            Create(glazov, automation, "eos", "EOS", "EOS-005", "Экосистема решений", 11_000_000),
+            Create(glazov, development, "profotbor", "PROFOTBOR", "PRF-006", "Подбор кадров с ИИ", 8_000_000),
+            Create(glazov, development, "assistant", "ASSISTANT", "AST-007", "ИИ-ассистент", 7_000_000),
+            Create(glazov, analytics, "chatanalyzer", "CHATANALYZER", "CHA-008", "Анализ переписок", 6_500_000),
+
+            Create(neuro, automation, "leadqualifier", "LeadQualifier", "NFL-101", "Квалификация лидов", 5_900_000),
+            Create(neuro, automation, "chatbotpro", "ChatBotPro", "NFL-102", "Чат-бот для сайта и мессенджеров", 4_500_000),
+            Create(neuro, automation, "emailpilot", "EmailPilot", "NFL-103", "Персонализация рассылок", 6_200_000),
+            Create(neuro, analytics, "pipelineai", "PipelineAI", "NFL-104", "Прогноз сделок в CRM", 7_800_000),
+
+            Create(data, analytics, "insightboard", "InsightBoard", "DCR-201", "Дашборд показателей", 6_700_000),
+            Create(data, analytics, "forecastai", "ForecastAI", "DCR-202", "Прогноз спроса", 8_400_000),
+            Create(data, development, "docparser", "DocParser", "DCR-203", "Разбор документов", 5_300_000),
+            Create(data, analytics, "reportgen", "ReportGen", "DCR-204", "Генерация отчётов", 4_900_000),
+
+            Create(talent, development, "hireassist", "HireAssist", "TLB-301", "Скрининг кандидатов", 6_100_000),
+            Create(talent, analytics, "skillmap", "SkillMap", "TLB-302", "Карта навыков команды", 5_400_000),
+            Create(talent, automation, "onboardingai", "OnboardingAI", "TLB-303", "Адаптация сотрудников", 5_800_000),
+            Create(talent, automation, "mentorbot", "MentorBot", "TLB-304", "Наставник в чате", 4_700_000));
 
         await db.SaveChangesAsync(cancellationToken);
     }
 
+    private static Seller Seller(string slug, string name, string description) =>
+        new(Slug.Create(slug), name, description, "Оплата по подтверждённому результату, эскроу.", "Внедрение на объекте заказчика.");
+
     private static Product Create(
         Seller seller, Category category, string slug, string name, string sku,
-        string shortDescription, string descriptionHtml, long priceKopecks)
+        string shortDescription, long priceKopecks)
     {
         var product = new Product(
-            Slug.Create(slug), seller, category, name, sku, shortDescription, descriptionHtml, priceKopecks, stockQuantity: 5);
+            Slug.Create(slug), seller, category, name, sku, shortDescription,
+            $"<p>{shortDescription}. Пилот в песочнице с подтверждением результата.</p>", priceKopecks, stockQuantity: 5);
         product.AddImage(0, $"products/{slug}.webp", 800, 800);
         return product;
     }

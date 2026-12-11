@@ -12,83 +12,137 @@
     var sectionNumber = 0;
     string NextNumber() => (++sectionNumber).ToString("00");
 }
-<style>.section-tight { padding-top: 1rem; }</style>
-<section class="home-hero">
-    <div class="home-status">
-        @if (catalogFilled)
-        {
-            <p class="hero-sub"><span class="live-dot is-live" aria-hidden="true"></span>@IndexModel.SellersLabel(Model.SellerCount) · @IndexModel.CountLabel(Model.ProductCount)</p>
-        }
-        else
-        {
-            <p class="hero-sub"><span class="live-dot" aria-hidden="true"></span>Каталог решений наполняется</p>
-        }
-    </div>
-    <div class="home-hero-grid">
-        <div class="home-hero-main">
-            <h1 class="hero-title">@Model.H1</h1>
-            <p class="hero-lead">
-                @if (Model.Lead.Length > 0)
-                {
-                    <text>ИИ-решения для бизнеса: от боли к результату. @Model.Lead — направления, где можно найти готовое
-                    решение. Опишите задачу — платформа подберёт решение и исполнителя, поможет провести пилот в песочнице
-                    и подтвердить результат.</text>
-                }
-                else
-                {
-                    <text>ИИ-решения для бизнеса: от боли к результату. Опишите задачу — платформа подберёт решение
-                    и исполнителя, поможет провести пилот в песочнице и подтвердить результат.</text>
-                }
-            </p>
-            <div class="hero-actions">
-                @if (catalogFilled)
-                {
-                    <a class="btn btn-primary" asp-page="/Catalog">Перейти к решениям</a>
-                    <a class="btn btn-secondary" href="#advice">Подобрать решение</a>
-                }
-                else
-                {
-                    <a class="btn btn-primary" asp-page="/Catalog">Перейти в каталог</a>
-                    <a class="btn btn-primary" asp-page="/Test/Session">Определить зоны роста</a>
-                }
+<section class="sys-hero">
+    <div class="sys-wrap sys-hero-in">
+        <div>
+            <div class="sys-chips" style="margin-bottom:16px">
+                <span class="sys-chip">✦ Маркетплейс ИИ-решений</span>
+                <span class="sys-chip">для малого и среднего бизнеса</span>
+            </div>
+            <h1>От боли — к <em>подтверждённому результату</em>, а не к «решению из каталога»</h1>
+            <p class="sys-hero-sub">AILOT собирает проблемы вашей компании из открытых источников, превращает их в задачу и подбирает исполнителя с подтверждёнными кейсами. Оплата пилота удерживается на эскроу, пока результат не подтвердят обе стороны.</p>
+            <form class="sys-hero-cta" method="get" action="/Test/Session">
+                <input class="sys-input" name="q" placeholder="Например: ailot.ru или ООО «Ромашка»" aria-label="Сайт, название или ИНН компании" />
+                <button class="sys-btn sys-btn-pri sys-btn-lg" type="submit">Начать анализ →</button>
+            </form>
+            <div class="sys-hero-note">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6l7-3z"/></svg>
+                Данные — из открытых источников: сайт, карты и отзывы, вакансии, реестры. Регистрация не нужна.
+            </div>
+            <div class="sys-chips" style="margin-top:16px;align-items:center">
+                <span class="sys-term" title="Пилот — короткое внедрение с заранее согласованными KPI: 2–3 недели, ограниченный объём, измеримый результат.">пилот</span>
+                <span class="sys-term" title="KPI — измеримая метрика результата с порогом и сроком.">KPI</span>
+                <span class="sys-term" title="Эскроу — удержание оплаты платформой до подтверждения результата обеими сторонами.">эскроу</span>
+                <span class="sys-term" title="Демодоступ — доступ к решению на синтетических данных с лимитами.">демодоступ</span>
+                <span class="sys-small sys-faint">— нажмите на термин, чтобы узнать значение</span>
             </div>
         </div>
-
-        <aside class="home-board" aria-label="Каталог решений">
-            <div class="home-board-head">
-                <span class="home-board-title">@(catalogFilled ? "Из каталога" : "Каталог")</span>
-                @if (catalogFilled)
+        <div class="sys-route" aria-label="Маршрут платформы">
+            @{
+                var route = new[]
                 {
-                    <a class="section-more" asp-page="/Catalog">Весь каталог →</a>
+                    ("1", "Боль", "Диагност находит проблемы в открытых источниках", "Ответ клиенту — до 4 часов"),
+                    ("2", "Задача", "Черновик с оценкой потенциала — без ТЗ", "«Сократить время ответа» · эффект 140–220 тыс ₽/мес"),
+                    ("3", "Исполнитель", "2–3 кандидата, у каждого — «почему подошёл»", "«Практика ИИ»: 4 подтверждённых пилота из 4"),
+                    ("4", "Результат", "Пилот с KPI, эскроу, подтверждение обеими сторонами", "Факт 24 мин ≤ 30 мин · выплата после подписей")
+                };
+            }
+            @for (var i = 0; i < route.Length; i++)
+            {
+                var step = route[i];
+                <div class="sys-rv-step">
+                    <span class="sys-rv-num">@(i == route.Length - 1 ? "✓" : step.Item1)</span>
+                    <div>
+                        <div class="sys-b">@step.Item2</div>
+                        <div class="sys-small sys-muted">@step.Item3</div>
+                        <div class="sys-rv-ex">@step.Item4 <span class="sys-tag sys-tag-ex">пример</span></div>
+                    </div>
+                </div>
+                if (i < route.Length - 1)
+                {
+                    <div class="sys-rv-conn"></div>
                 }
+            }
+        </div>
+    </div>
+</section>
+
+<section class="sys-wrap" style="padding-top:2.2rem">
+    <div class="sys-section-head">
+        <div>
+            <div class="sys-sub">Один маршрут — три взгляда</div>
+            <h2>Что это даёт лично вам</h2>
+        </div>
+        <span class="sys-small sys-muted">Выберите роль — акцент на главной изменится</span>
+    </div>
+    <div class="sys-segcards">
+        <div class="sys-segcard">
+            <div class="srole">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 20V4h4.6a4.2 4.2 0 010 8.4H7M7 16.4h6.5"/></svg>
+                Финансовый директор
             </div>
-            @if (Model.HeroGallery.Count > 0)
-            {
-                <div class="hero-gallery">
-                    @foreach (var product in Model.HeroGallery)
-                    {
-                        var image = product.Images.OrderBy(i => i.DisplayOrder).First();
-                        <a class="hero-gallery-item" asp-page="/Product" asp-route-slug="@product.Slug.Value">
-                            <img src="@ProductImageUrl.Card(image)" alt="@product.Name" width="@image.Width" height="@image.Height" />
-                            <span class="hero-gallery-caption">@product.Name</span>
-                        </a>
-                    }
-                </div>
-            }
-            else if (!catalogFilled)
-            {
-                <div class="home-board-empty">
-                    <h2 class="home-board-empty-title">Решений пока нет</h2>
-                    <p>Исполнители ещё не выложили решения. Как только появится первое — оно окажется здесь.</p>
-                </div>
-            }
-            <dl class="home-board-facts">
-                <dt>Решений</dt><dd>@Model.ProductCount</dd>
-                <dt>Исполнителей</dt><dd>@Model.SellerCount</dd>
-                <dt>Направлений</dt><dd>@Model.CategoryCount</dd>
-                <dt>Задача</dt><dd>без регистрации</dd>
-            </dl>
-        </aside>
+            <p>Верните бюджет за пилот, если KPI не достигнут: деньги лежат на эскроу, а не у исполнителя.</p>
+            <span class="smetric">риск бюджета: 0 ₽ до подтверждения KPI <span class="sys-tag sys-tag-ex">пример</span></span>
+        </div>
+        <div class="sys-segcard">
+            <div class="srole">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+                Операционный директор
+            </div>
+            <p>Ответ клиенту с 4 часов до 30 минут — за 2 недели, с замером по журналу CRM.</p>
+            <span class="smetric">медиана ответа: 4 ч → ≤ 30 мин <span class="sys-tag sys-tag-ex">пример</span></span>
+        </div>
+        <div class="sys-segcard on">
+            <div class="srole">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-8M20 16V6"/></svg>
+                Коммерческий директор
+                <span class="sys-badge-selected" style="margin-left:auto">выбрано</span>
+            </div>
+            <p>Меньше потерянных заявок — больше выручки без найма новых менеджеров.</p>
+            <span class="smetric">типовые обращения: до 60 % — ИИ <span class="sys-tag sys-tag-ex">пример</span></span>
+        </div>
+    </div>
+</section>
+
+<section class="sys-wrap" style="padding-top:2.2rem">
+    <div class="sys-sub" style="margin-bottom:8px">Почему этому можно верить</div>
+    <div class="sys-trust-strip">
+        <div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4M12 15v2.5"/></svg>
+            <div>
+                <div class="sys-b">Деньги на эскроу</div>
+                <div class="sys-small sys-muted">Оплата удерживается платформой до подтверждения KPI. Статус денег виден обеим сторонам одинаково, с датами.</div>
+            </div>
+        </div>
+        <div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 12l2.4 2.4 4.6-5"/></svg>
+            <div>
+                <div class="sys-b">Репутация из фактов</div>
+                <div class="sys-small sys-muted">Индекс исполнителя — только подтверждённые пилоты: план KPI против факта. Отзывы живут отдельно и в индекс не входят.</div>
+            </div>
+        </div>
+        <div>
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v6L4.6 18.6A2 2 0 006.4 21.5h11.2a2 2 0 001.8-2.9L14 9V3M8.5 3h7M7.5 15h9"/></svg>
+            <div>
+                <div class="sys-b">Демо до оплаты</div>
+                <div class="sys-small sys-muted">Решение можно попробовать на синтетических данных с лимитами. Демо подписано и не притворяется рабочим пилотом.</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="sys-wrap" style="padding-top:2rem">
+    <div class="sys-card sys-card-accent">
+        <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center">
+            <div>
+                <h3 style="margin:0">Начните с бесплатного разбора</h3>
+                <p class="sys-small sys-muted" style="margin:4px 0 0">Одно поле. Без регистрации, без ТЗ, без звонка менеджера.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <a class="sys-btn sys-btn-pri" href="/Test/Session">Начать анализ →</a>
+                <a class="sys-btn sys-btn-ghost" href="/Test">Сначала чек-лист</a>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -255,35 +309,6 @@
         </div>
     </section>
 }
-
-<section class="section section-tight" id="why">
-    <div class="section-head">
-        <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
-        <h2 class="section-title">Почему здесь</h2>
-    </div>
-    <div class="cell-grid is-text">
-        <div class="cell">
-            <span class="cell-num">01</span>
-            <span class="cell-title">От боли к результату</span>
-            <p class="cell-text">Опишите задачу — площадка подберёт решение и исполнителя, а не заставит писать ТЗ с нуля.</p>
-        </div>
-        <div class="cell">
-            <span class="cell-num">02</span>
-            <span class="cell-title">Задача без регистрации</span>
-            <p class="cell-text">Оставьте задачу без учётной записи; она уходит исполнителю напрямую.</p>
-        </div>
-        <div class="cell">
-            <span class="cell-num">03</span>
-            <span class="cell-title">Пилот с защитой бюджета</span>
-            <p class="cell-text">Сначала пилот в песочнице с показателями, оплата — по подтверждённому результату.</p>
-        </div>
-        <div class="cell">
-            <span class="cell-num">04</span>
-            <span class="cell-title">Подтверждённая репутация</span>
-            <p class="cell-text">Исполнителя выбирают по подтверждённым кейсам, а не по обещаниям и отзывам.</p>
-        </div>
-    </div>
-</section>
 
 @if (Model.Sellers.Count > 0)
 {

@@ -3,7 +3,7 @@ namespace Ailot.Infrastructure.Web;
 /// <summary>
 /// Settings of the open-page collector, configuration section <c>PageCollector</c>. Every value is a
 /// setting, not a constant: the limits and the user agent depend on the installation and on the site
-/// being read, and the defaults below are only starting points.
+/// being read, and the defaults below are only starting points. Values are validated at startup.
 /// </summary>
 public sealed class PageCollectorOptions
 {
@@ -24,4 +24,7 @@ public sealed class PageCollectorOptions
 
     /// <summary>How long the parsed robots.txt of one host is kept in memory.</summary>
     public int RobotsCacheMinutes { get; set; } = 60;
+
+    /// <summary>Upper bound of hosts in the robots cache; a public scenario must not grow without limit.</summary>
+    public int RobotsCacheMaxEntries { get; set; } = 1024;
 }

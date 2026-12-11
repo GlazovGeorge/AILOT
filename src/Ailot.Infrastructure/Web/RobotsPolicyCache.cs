@@ -1,15 +1,15 @@
 using System.Collections.Concurrent;
+using Microsoft.Extensions.Options;
 
 namespace Ailot.Infrastructure.Web;
 
 /// <summary>
 /// Per-host cache of parsed robots.txt rules, so one analysis does not ask the same host for the same
-/// file for every page. Bounded by a hard entry count: a public scenario must not grow without limit.
+/// file for every page. The entry count is bounded by a setting: a public scenario must not grow without
+/// limit.
 /// </summary>
-internal sealed class RobotsPolicyCache
+internal sealed class RobotsPolicyCache(IOptions<PageCollectorOptions> options)
 {
-    private const int MaxEntries = 1024;
-
     private readonly ConcurrentDictionary<string, Entry> _entries = new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Returns the cached rules of the host, or <c>null</c> when absent or expired.</summary>
@@ -25,7 +25,7 @@ internal sealed class RobotsPolicyCache
     /// <param name="lifetime">How long the entry stays valid.</param>
     public void Set(string hostKey, RobotsRules rules, TimeSpan lifetime)
     {
-        if (_entries.Count >= MaxEntries)
+        if (_entries.Count >= options.Value.RobotsCacheMaxEntries)
         {
             _entries.Clear();
         }

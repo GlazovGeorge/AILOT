@@ -1,33 +1,52 @@
+using System.Text.RegularExpressions;
+
 namespace Ailot.Infrastructure.Web;
 
 /// <summary>
 /// Minimal robots.txt rule set for the collector's user agent: the "user-agent" groups that match our
-/// agent or the wildcard, and their "disallow" prefixes. Deliberately small: the collector needs a
-/// refusal for a page, not a full robots implementation.
+/// agent or the wildcard, their "allow" and "disallow" patterns with <c>*</c> and a trailing <c>$</c>.
+/// The longest matching pattern wins; on equal length an "allow" wins, as the standard prescribes.
 /// </summary>
 internal sealed class RobotsRules
 {
     /// <summary>Rules that forbid nothing; used when robots.txt is missing or unreadable.</summary>
     public static RobotsRules AllowAll { get; } = new([]);
 
-    private readonly IReadOnlyList<string> _disallowedPrefixes;
+    private readonly IReadOnlyList<Rule> _rules;
 
-    private RobotsRules(IReadOnlyList<string> disallowedPrefixes)
+    private RobotsRules(IReadOnlyList<Rule> rules)
     {
-        _disallowedPrefixes = disallowedPrefixes;
+        _rules = rules;
     }
 
     /// <summary>Whether the path may be fetched according to the rules.</summary>
     /// <param name="path">Absolute path of the page.</param>
-    public bool Allows(string path) =>
-        !_disallowedPrefixes.Any(prefix => path.StartsWith(prefix, StringComparison.Ordinal));
+    public bool Allows(string path)
+    {
+        Rule? winner = null;
+        foreach (var rule in _rules)
+        {
+            if (!Matches(path, rule.Pattern))
+            {
+                continue;
+            }
+
+            if (winner is null || rule.Pattern.Length > winner.Pattern.Length ||
+                (rule.Pattern.Length == winner.Pattern.Length && rule.Allow && !winner.Allow))
+            {
+                winner = rule;
+            }
+        }
+
+        return winner is null || winner.Allow;
+    }
 
     /// <summary>Parses the robots.txt body; invalid lines are ignored.</summary>
     /// <param name="content">robots.txt body.</param>
     /// <param name="userAgent">User agent sent with requests; a group matches it by substring.</param>
     public static RobotsRules Parse(string content, string userAgent)
     {
-        var disallowed = new List<string>();
+        var rules = new List<Rule>();
         var groupApplies = false;
         var rulesInGroup = 0;
 
@@ -66,16 +85,46 @@ internal sealed class RobotsRules
                 continue;
             }
 
-            if (field.Equals("disallow", StringComparison.OrdinalIgnoreCase))
+            if (field.Equals("disallow", StringComparison.OrdinalIgnoreCase) ||
+                field.Equals("allow", StringComparison.OrdinalIgnoreCase))
             {
                 rulesInGroup++;
                 if (groupApplies && value.Length > 0)
                 {
-                    disallowed.Add(value);
+                    rules.Add(new Rule(value, field.Equals("allow", StringComparison.OrdinalIgnoreCase)));
                 }
             }
         }
 
-        return disallowed.Count == 0 ? AllowAll : new RobotsRules(disallowed);
+        return rules.Count == 0 ? AllowAll : new RobotsRules(rules);
     }
+
+    private static bool Matches(string path, string pattern)
+    {
+        if (!pattern.Contains('*') && !pattern.EndsWith('$'))
+        {
+            return path.StartsWith(pattern, StringComparison.Ordinal);
+        }
+
+        var regex = new System.Text.StringBuilder("^");
+        foreach (var symbol in pattern)
+        {
+            switch (symbol)
+            {
+                case '*':
+                    regex.Append(".*");
+                    break;
+                case '$':
+                    regex.Append('$');
+                    break;
+                default:
+                    regex.Append(Regex.Escape(symbol.ToString()));
+                    break;
+            }
+        }
+
+        return Regex.IsMatch(path, regex.ToString(), RegexOptions.CultureInvariant);
+    }
+
+    private sealed record Rule(string Pattern, bool Allow);
 }

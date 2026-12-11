@@ -18,6 +18,7 @@ internal sealed partial class HttpPageCollector(
     HttpClient httpClient,
     IOptions<PageCollectorOptions> options,
     RobotsPolicyCache robotsCache,
+    IHostAddressResolver addressResolver,
     ILogger<HttpPageCollector> logger) : IPageCollector
 {
     /// <inheritdoc />
@@ -120,7 +121,7 @@ internal sealed partial class HttpPageCollector(
 
     private static bool IsRedirect(HttpStatusCode statusCode) => (int)statusCode is >= 300 and <= 399;
 
-    private static async Task<bool> IsPublicHostAsync(Uri uri, CancellationToken cancellationToken)
+    private async Task<bool> IsPublicHostAsync(Uri uri, CancellationToken cancellationToken)
     {
         if (IPAddress.TryParse(uri.DnsSafeHost, out var literal))
         {
@@ -129,7 +130,7 @@ internal sealed partial class HttpPageCollector(
 
         try
         {
-            var addresses = await Dns.GetHostAddressesAsync(uri.DnsSafeHost, cancellationToken);
+            var addresses = await addressResolver.ResolveAsync(uri.DnsSafeHost, cancellationToken);
             return addresses.Length > 0 && addresses.All(IsPublicAddress);
         }
         catch (SocketException)

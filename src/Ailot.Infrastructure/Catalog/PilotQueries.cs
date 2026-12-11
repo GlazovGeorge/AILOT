@@ -36,6 +36,20 @@ internal sealed class PilotQueries(AilotDbContext db) : IPilotQueries
             .Select(c => new CaseListItem(c.Id, c.Title, c.Result, c.Term))
             .ToListAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<ConsolePilotItem>> ListAllAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var rows = await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).ToListAsync(cancellationToken);
+        return rows.Select(p => new ConsolePilotItem(p.Id, p.Title, p.Kpi, StatusLabel(p.Status), p.ExecutorUserId)).ToList();
+    }
+
+    public async Task<IReadOnlyList<ConsoleCaseItem>> ListAllCasesAsync(
+        CancellationToken cancellationToken = default) =>
+        await db.ConfirmedCases
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .Select(c => new ConsoleCaseItem(c.Id, c.Title, c.Result, c.Term, c.ExecutorUserId))
+            .ToListAsync(cancellationToken);
+
     private static string StatusLabel(PilotStatus status) => status switch
     {
         PilotStatus.Draft => "Черновик",

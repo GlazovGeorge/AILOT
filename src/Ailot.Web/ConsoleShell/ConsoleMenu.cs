@@ -35,6 +35,10 @@ public static class ConsoleMenu
             new ConsoleNavItem("Решения", "/console/products", ConsolePermissions.ProductsView),
             new ConsoleNavItem("Страницы", "/console/pages", ConsolePermissions.PagesEdit),
         ]),
+        new ConsoleNavGroup("Доверие", null, null,
+        [
+            new ConsoleNavItem("Пилоты и кейсы", "/console/trust", ConsolePermissions.ProductsView),
+        ]),
         new ConsoleNavGroup("Заявки", null, null,
         [
             new ConsoleNavItem("Заявки", "/console/orders", ConsolePermissions.OrdersView),

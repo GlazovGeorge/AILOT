@@ -1,0 +1,16 @@
+@page
+@{
+    ViewData["Title"] = "Сценарий";
+}
+<section class="section">
+    <p class="home-label">Шаг 1 из 4</p>
+    <h1 class="hero-title">Сейчас я научусь работать с ИИ</h1>
+    <p>Опишите ситуацию. Мы упакуем текст в смыслы, соберём функционал и команды, сравним с конкурентами, покажем, где вы ошиблись, и расскажем, что делать.</p>
+    <form method="get" action="/Test/Analysis" class="advice-form">
+        <div class="prompt-field">
+            <label for="site">Название сайта</label>
+            <input id="site" name="site" type="text" placeholder="Например: мой бизнес" />
+        </div>
+        <button class="btn btn-primary" type="submit">Начать анализ</button>
+    </form>
+</section>

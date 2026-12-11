@@ -1,0 +1,21 @@
+@page
+@{
+    ViewData["Title"] = "Решение";
+}
+<section class="section">
+    <p class="home-label">Шаг 4 из 4</p>
+    <h1 class="hero-title">Решение</h1>
+    <div class="cell-grid is-text">
+        <div class="cell">
+            <span class="cell-title">Название решения</span>
+            <p class="cell-text">Описание решения: что оно делает, какую проблему закрывает, какие ограничения и какой следующий шаг.</p>
+            <p class="cell-meta"><span>Готовность 35/5</span></p>
+        </div>
+    </div>
+    <p>Дальнейший аудит исполнителя и ограничения — по кнопке «Подробнее» (всплывашка), доступно после регистрации.</p>
+    <div class="hero-actions">
+        <a class="btn btn-primary" asp-page="/Account/Register">Зарегистрироваться</a>
+        <a class="btn btn-secondary" asp-page="/Test/Results">Назад к проблемам</a>
+        <a class="btn btn-secondary" asp-page="/Test">В начало</a>
+    </div>
+</section>

@@ -1,76 +1,12 @@
 @page
 @{
-    ViewData["Title"] = "Прототип: AI-диагност";
-    ViewData["BodyClass"] = "page-test";
+    ViewData["Title"] = "AILOT — прототип";
 }
-<section class="home-hero" id="top">
+<section class="home-hero">
     <p class="home-label">AILOT · прототип</p>
     <h1 class="hero-title">AILOT — команда ИИ-помощников для твоего бизнеса</h1>
     <p class="hero-lead">Пришло время научиться управлять этим кораблём возможностей. Обещаю, что будет не больно.</p>
     <div class="hero-actions">
-        <a class="btn btn-primary" href="#step1">Выбери сценарий своего развития</a>
-        <a class="btn btn-secondary" href="#step3">Сразу к результатам</a>
-    </div>
-</section>
-
-<section id="step1" class="section">
-    <div class="section-head"><h2 class="section-title">Сейчас я научусь работать с ИИ</h2></div>
-    <p>Опишите свою ситуацию. Мы упакуем текст в смыслы, соберём функционал и команды, сравним с конкурентами, покажем, где вы ошиблись, и расскажем, что делать.</p>
-    <form method="get" action="#step2" class="advice-form">
-        <div class="prompt-field">
-            <label for="site">Название сайта</label>
-            <input id="site" name="site" type="text" placeholder="Например: мой бизнес" />
-        </div>
-        <button class="btn btn-primary" type="submit">Начать анализ</button>
-    </form>
-</section>
-
-<section id="step2" class="section">
-    <div class="section-head"><h2 class="section-title">Анализ</h2></div>
-    <p>Собираем готовность к запуску… Пока идёт анализ, здесь крутится визуализация и сменяются подсказки — чтобы ожидание было понятнее.</p>
-    <div class="cell-grid is-text">
-        <div class="cell"><span class="cell-num">01</span><span class="cell-title">Разбираем описание</span><p class="cell-text">Выделяем проблемы и решения из вашего текста.</p></div>
-        <div class="cell"><span class="cell-num">02</span><span class="cell-title">Сверяем с рынком</span><p class="cell-text">Оцениваем сценарий и соответствие требованиям заказчика.</p></div>
-        <div class="cell"><span class="cell-num">03</span><span class="cell-title">Смотрим конкурентов</span><p class="cell-text">Показываем, в чём вы лучше и хуже.</p></div>
-    </div>
-    <div class="hero-actions"><a class="btn btn-primary" href="#step3">Показать результат</a></div>
-</section>
-
-<section id="step3" class="section">
-    <div class="section-head"><h2 class="section-title">Вот что мы обнаружили</h2></div>
-    <p><strong>Краткая сводка по описанию:</strong> как оценивает сценарий · маркетинговый анализ · анализ на соответствие требованиям заказчика · коротко про конкурентов — в чём лучше, в чём хуже.</p>
-    <div class="cell-grid">
-        <div class="cell"><span class="cell-title">Проблема-1</span><p class="cell-text">Описание проблемы → описание решения. <a href="#step4">Подробнее</a></p></div>
-        <div class="cell"><span class="cell-title">Проблема-2</span><p class="cell-text">Описание проблемы → описание решения. <a href="#step4">Подробнее</a></p></div>
-        <div class="cell"><span class="cell-title">Проблема-3</span><p class="cell-text">Описание проблемы → описание решения. <a href="#step4">Подробнее</a></p></div>
-        <div class="cell"><span class="cell-title">Проблема-4</span><p class="cell-text">Описание проблемы → описание решения. <a href="#step4">Подробнее</a></p></div>
-        <div class="cell"><span class="cell-title">Проблема-5</span><p class="cell-text">Описание проблемы → описание решения. <a href="#step4">Подробнее</a></p></div>
-    </div>
-    <div class="hero-actions"><a class="btn btn-primary" href="#step4">Смотреть решения</a></div>
-</section>
-
-<section id="step4" class="section">
-    <div class="section-head"><h2 class="section-title">Решение</h2></div>
-    <div class="cell-grid is-text">
-        <div class="cell">
-            <span class="cell-title">Название решения</span>
-            <p class="cell-text">Описание решения: что оно делает, какую проблему закрывает, какие ограничения и какой следующий шаг.</p>
-            <p class="cell-meta"><span>Готовность 35/5</span></p>
-        </div>
-    </div>
-    <p>Дальнейший аудит исполнителя и ограничения — по кнопке «Подробнее» (всплывашка), доступно после регистрации.</p>
-    <div class="hero-actions">
-        <a class="btn btn-primary" href="#step5">Внедрить решение</a>
-        <a class="btn btn-secondary" href="#step5">Подробнее</a>
-    </div>
-</section>
-
-<section id="step5" class="section">
-    <div class="section-head"><h2 class="section-title">Зарегистрируйтесь</h2></div>
-    <p>Зарегистрируйтесь на сервисе, чтобы сохранить этот анализ в вашем кабинете и вернуться к нему позже.</p>
-    <div class="hero-actions">
-        <a class="btn btn-primary" asp-page="/Account/Register">Зарегистрироваться</a>
-        <a class="btn btn-secondary" asp-page="/Account/Login">Войти</a>
-        <a class="btn btn-secondary" href="#top">В начало</a>
+        <a class="btn btn-primary" asp-page="/Test/Session">Выбери сценарий своего развития</a>
     </div>
 </section>

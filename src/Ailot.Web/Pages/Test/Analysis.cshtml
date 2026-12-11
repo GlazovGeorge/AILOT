@@ -1,0 +1,16 @@
+@page
+@{
+    ViewData["Title"] = "Анализ";
+}
+<section class="section">
+    <p class="home-label">Шаг 2 из 4</p>
+    <h1 class="hero-title">Анализ</h1>
+    <p>Собираем готовность к запуску… Пока идёт анализ, здесь сменяются подсказки — чтобы ожидание было понятнее.</p>
+    <div class="cell-grid is-text">
+        <div class="cell"><span class="cell-num">01</span><span class="cell-title">Разбираем описание</span><p class="cell-text">Выделяем проблемы и решения из вашего текста.</p></div>
+        <div class="cell"><span class="cell-num">02</span><span class="cell-title">Сверяем с рынком</span><p class="cell-text">Оцениваем сценарий и соответствие требованиям заказчика.</p></div>
+        <div class="cell"><span class="cell-num">03</span><span class="cell-title">Смотрим конкурентов</span><p class="cell-text">Показываем, в чём вы лучше и хуже.</p></div>
+    </div>
+    <div class="hero-actions"><a class="btn btn-primary" asp-page="/Test/Results">Показать результат</a></div>
+</section>
+<script>setTimeout(function () { location.href = '/Test/Results'; }, 4000);</script>

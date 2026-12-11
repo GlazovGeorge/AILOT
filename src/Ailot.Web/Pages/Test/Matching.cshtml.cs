@@ -1,30 +1,70 @@
-using Ailot.Application;
+using Ailot.Domain;
+using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ailot.Web.Pages.Test;
 
-/// <summary>Matching screen: real executors and their real catalog/pilot numbers.</summary>
-public sealed class MatchingModel(ISellerQueries sellers, IPilotQueries pilots) : PageModel
+/// <summary>One executor offered for the task, with the facts the matching explanation rests on.</summary>
+public sealed record SellerMatch(
+    string Name,
+    string Description,
+    string Slug,
+    int ProductCount,
+    IReadOnlyList<string> Categories,
+    int ConfirmedPilots,
+    int TotalPilots);
+
+/// <summary>
+/// Executor matching: active executors ranked by confirmed pilots and catalog coverage, the task
+/// wording taken from the saved draft.
+/// </summary>
+public sealed class MatchingModel(AilotDbContext db) : PageModel
 {
-    /// <summary>Active executors with their published solution counts.</summary>
-    public IReadOnlyList<SellerSummary> Sellers { get; private set; } = [];
+    /// <summary>Executors offered for the task, best first.</summary>
+    public IReadOnlyList<SellerMatch> Matches { get; private set; } = [];
 
-    /// <summary>All pilots of the platform, to count confirmed results per executor.</summary>
-    public IReadOnlyList<ConsolePilotItem> Pilots { get; private set; } = [];
+    /// <summary>Task wording from the draft, when the visitor came from one.</summary>
+    public string? TaskTitle { get; private set; }
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task OnGetAsync(Guid? draftId, CancellationToken cancellationToken)
     {
-        Sellers = await sellers.GetActiveSellersAsync(cancellationToken);
-        Pilots = await pilots.ListAllAsync(cancellationToken);
+        if (draftId is { } id)
+        {
+            TaskTitle = await db.TaskDrafts
+                .Where(t => t.Id == id)
+                .Select(t => t.Title)
+                .FirstOrDefaultAsync(cancellationToken);
+        }
+
+        var sellers = await db.Sellers
+            .Where(s => s.State == SellerState.Active)
+            .Select(s => new { s.Id, s.UserId, s.Name, s.Description, s.Slug })
+            .ToListAsync(cancellationToken);
+
+        var products = await db.Products
+            .Where(p => p.IsActive)
+            .Select(p => new { p.SellerId, Category = p.Category.Name })
+            .ToListAsync(cancellationToken);
+
+        var pilots = await db.Pilots
+            .Select(p => new { p.ExecutorUserId, p.Status })
+            .ToListAsync(cancellationToken);
+
+        Matches = sellers
+            .Select(s => new SellerMatch(
+                s.Name,
+                s.Description,
+                s.Slug.Value,
+                products.Count(p => p.SellerId == s.Id),
+                products.Where(p => p.SellerId == s.Id).Select(p => p.Category).Distinct().OrderBy(c => c).ToList(),
+                pilots.Count(p => p.ExecutorUserId == s.UserId && p.Status == PilotStatus.Confirmed),
+                pilots.Count(p => p.ExecutorUserId == s.UserId)))
+            .OrderByDescending(m => m.ConfirmedPilots)
+            .ThenByDescending(m => m.ProductCount)
+            .Take(3)
+            .ToList();
     }
-
-    /// <summary>Confirmed pilots of the executor's account.</summary>
-    public int ConfirmedPilots(string? executorUserId) =>
-        Pilots.Count(p => p.ExecutorUserId == executorUserId && p.Status == "Результат подтверждён");
-
-    /// <summary>All pilots of the executor's account.</summary>
-    public int TotalPilots(string? executorUserId) =>
-        Pilots.Count(p => p.ExecutorUserId == executorUserId);
 
     /// <summary>Two-letter avatar caption.</summary>
     public static string Initials(string name) =>

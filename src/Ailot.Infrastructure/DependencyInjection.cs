@@ -1,4 +1,5 @@
 using Ailot.Application;
+using Ailot.Infrastructure.Ai;
 using Ailot.Infrastructure.Advice;
 using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.ConsoleAdmin;
@@ -105,6 +106,33 @@ public static class DependencyInjection
             // Redirects must reach the collector's own loop: the default handler would follow them and
             // skip the address, robots and redirect-limit checks for the whole chain.
             .ConfigurePrimaryHttpMessageHandler(PageCollectorHttpHandler.Create);
+
+        services.AddOptions<AiOptions>()
+            .Bind(configuration.GetSection("Ai"))
+            .Validate(o => o.TimeoutSeconds > 0, "Ai:TimeoutSeconds must be positive.")
+            .Validate(o => o.MaxInputChars > 0, "Ai:MaxInputChars must be positive.")
+            .Validate(o => !string.IsNullOrWhiteSpace(o.Model), "Ai:Model must be set.")
+            .Validate(
+                o => string.IsNullOrWhiteSpace(o.Address) ||
+                     (Uri.TryCreate(o.Address, UriKind.Absolute, out var address) &&
+                      (address.Scheme == Uri.UriSchemeHttp || address.Scheme == Uri.UriSchemeHttps)),
+                "Ai:Address must be an absolute http or https URL.")
+            .ValidateOnStart();
+
+        if (string.IsNullOrWhiteSpace(configuration["Ai:Token"]) ||
+            string.IsNullOrWhiteSpace(configuration.GetSection("Ai").Get<AiOptions>()?.Address))
+        {
+            services.AddScoped<IAiChatClient, NotConfiguredAiChatClient>();
+        }
+        else
+        {
+            services.AddHttpClient<IAiChatClient, OpenAiCompatibleChatClient>(client =>
+            {
+                // The client owns a linked cancellation token per call; an explicit infinite timeout
+                // keeps the default 100 s from silently capping Ai:TimeoutSeconds.
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            });
+        }
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

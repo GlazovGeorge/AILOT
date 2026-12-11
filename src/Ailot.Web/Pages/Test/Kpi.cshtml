@@ -56,5 +56,18 @@
             <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>KPI подтверждён обеими сторонами — кейс записан в профиль исполнителя.</div></div>
             <div class="sys-actions"><a class="sys-btn sys-btn-sec" href="/Test/Console">Открыть консоль</a></div>
         }
+        else if (pilot.Status == Ailot.Domain.PilotStatus.Failed)
+        {
+            <div class="sys-note sys-note-bad" style="margin-bottom:16px"><div>KPI не достигнут: эскроу возвращён заказчику по правилам платформы, кейс в профиль не попадает.</div></div>
+        }
+        @if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+        {
+            <div class="sys-actions" style="margin-top:16px">
+                <form method="post" asp-page-handler="Fail">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Провал KPI — вернуть деньги заказчику</button>
+                </form>
+            </div>
+        }
     }
 </section>

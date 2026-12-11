@@ -6,6 +6,7 @@ public enum PilotStatus
     Draft,
     Running,
     Confirmed,
+    Failed,
 }
 
 /// <summary>
@@ -152,6 +153,18 @@ public sealed class Pilot
 
         ExecutorConfirmedAtUtc = updatedAtUtc;
         CompleteWhenBothSigned(updatedAtUtc);
+    }
+
+    /// <summary>The KPI was not reached; the money goes back to the customer.</summary>
+    public void Fail(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot can fail; the pilot is {Status}.");
+        }
+
+        Status = PilotStatus.Failed;
+        UpdatedAtUtc = updatedAtUtc;
     }
 
     private void CompleteWhenBothSigned(DateTime updatedAtUtc)

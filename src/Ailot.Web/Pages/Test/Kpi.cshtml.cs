@@ -48,6 +48,22 @@ public sealed class KpiModel(AilotDbContext db) : PageModel
         return RedirectToPage("/Test/Kpi");
     }
 
+    /// <summary>KPI not reached: the pilot fails and the held escrow goes back to the customer.</summary>
+    public async Task<IActionResult> OnPostFailAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Running)
+        {
+            pilot.Fail(DateTime.UtcNow);
+            var escrow = await db.Escrows.FirstOrDefaultAsync(
+                e => e.PilotId == id && e.Status == EscrowStatus.Held, cancellationToken);
+            escrow?.Refund(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Kpi");
+    }
+
     /// <summary>
     /// Once both sides signed, the confirmed case is written into the executor's profile exactly once:
     /// the reputation of the platform is built from confirmed results, never from reviews.

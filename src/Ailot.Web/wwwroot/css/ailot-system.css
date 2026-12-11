@@ -197,3 +197,25 @@ html[data-theme="dark"] {
 @media (max-width: 1080px) { .sys-hero-in { grid-template-columns: 1fr; gap: 28px; padding: 38px 0; } .sys-segcards { grid-template-columns: 1fr; } }
 @media (max-width: 860px) { .sys-trust-strip { grid-template-columns: 1fr; } .sys-trust-strip > div + div { border-left: none; border-top: 1px solid var(--sys-line); } .sys-hero-cta { flex-direction: column; } }
 
+/* Diagnostic flow. */
+.sys-field { display: flex; flex-direction: column; gap: 6px; }
+.sys-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sys-spread { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.sys-percent { font-size: 30px; font-weight: 600; color: var(--sys-primary); font-variant-numeric: tabular-nums; }
+.sys-problem { border: 1px solid var(--sys-line); border-radius: var(--sys-radius); background: var(--sys-surface); padding: 16px; box-shadow: var(--sys-shadow); }
+.sys-problem.sel { border-color: var(--sys-primary); box-shadow: 0 0 0 3px rgba(47,107,79,.14); }
+.sys-prob-top { display: flex; gap: 12px; align-items: flex-start; }
+.sys-prob-top input { width: 19px; height: 19px; accent-color: var(--sys-primary); margin-top: 3px; flex: none; }
+.sys-estbar { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; font-size: .83em; }
+.sys-estbar .eb { display: flex; align-items: center; gap: 6px; color: var(--sys-muted); }
+.sys-riskdots { display: inline-flex; gap: 3px; }
+.sys-riskdots i { width: 7px; height: 7px; border-radius: 2px; background: var(--sys-line2); }
+.sys-riskdots.r1 i:nth-child(1) { background: var(--sys-warn); }
+.sys-riskdots.r2 i:nth-child(-n+2) { background: var(--sys-warn); }
+.sys-riskdots.r3 i { background: var(--sys-bad); }
+.sys-srcq { border-left: 3px solid var(--sys-accent); background: var(--sys-surface2); padding: 10px 14px; border-radius: 0 var(--sys-radius-s) var(--sys-radius-s) 0; font-size: .92em; color: var(--sys-muted); font-style: italic; }
+.sys-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(120deg, var(--sys-primary), var(--sys-accent)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; flex: none; }
+.sys-crit { margin-top: 34px; border-top: 1px dashed var(--sys-line2); padding: 14px 0 6px; display: flex; gap: 10px; align-items: flex-start; color: var(--sys-muted); font-size: .85em; }
+.sys-input-inline { width: 100%; }
+
+

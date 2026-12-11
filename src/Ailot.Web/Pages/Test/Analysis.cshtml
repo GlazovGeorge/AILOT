@@ -1,48 +1,56 @@
 @page
 @{
-    ViewData["Title"] = "Анализ";
+    ViewData["Title"] = "Анализ — AILOT";
 }
-<style>
-    .an-progress { height: 8px; background: #e8e3d8; border-radius: 4px; overflow: hidden; margin: .5rem 0 1.5rem; }
-    .an-progress > i { display: block; height: 100%; width: 0; background: #1f6f4a; transition: width .35s linear; }
-    .an-status { min-height: 1.6em; font-weight: 600; }
-    .an-step { opacity: .35; transition: opacity .35s ease; }
-    .an-step.is-done { opacity: 1; }
-    .an-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: #1f6f4a; margin-right: .4em; animation: an-pulse 1s infinite; }
-    @@keyframes an-pulse { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
-</style>
-<section class="section">
-    <div class="section-head">
-        <span class="section-num">02<span class="section-slash" aria-hidden="true"> /</span></span>
-        <h2 class="section-title">Анализ</h2>
+<section class="sys-wrap" style="max-width:680px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Шаг 3 · Анализ</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
     </div>
-    <p class="an-status" id="an-status"><span class="an-dot"></span>Собираем данные о компании…</p>
-    <div class="an-progress" id="an-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
-    <div class="cell-grid is-text">
-        <div class="cell an-step" id="st1"><span class="cell-num">01</span><span class="cell-title">Данные компании</span><p class="cell-text">Собираем открытые сведения о бизнесе.</p></div>
-        <div class="cell an-step" id="st2"><span class="cell-num">02</span><span class="cell-title">Разбор описания</span><p class="cell-text">Выделяем проблемы и решения из текста.</p></div>
-        <div class="cell an-step" id="st3"><span class="cell-num">03</span><span class="cell-title">Рынок и конкуренты</span><p class="cell-text">Сверяем с требованиями заказчика и конкурентами.</p></div>
+    <div class="sys-card">
+        <div class="sys-spread" style="margin-bottom:16px">
+            <div>
+                <h3 style="margin:0">ООО «Ромашка»</h3>
+                <div class="sys-small sys-muted">Оптовая торговля стройматериалами · Москва</div>
+            </div>
+            <div class="sys-percent" id="pg-pct">0 %</div>
+        </div>
+        <div class="sys-prog" style="margin-bottom:24px"><div class="fill" id="pg-bar" style="width:0"></div></div>
+        <div id="pg-steps">
+            <div class="sys-tstep active"><span class="td">1</span><div><div class="sys-b sys-small">Собираем источники</div><div class="sys-small sys-muted">Сайт, карты, вакансии, реестры</div></div></div>
+            <div class="sys-tstep"><span class="td">2</span><div><div class="sys-b sys-small">Разбираем страницы</div><div class="sys-small sys-muted">Выделяем повторяющиеся боли</div></div></div>
+            <div class="sys-tstep"><span class="td">3</span><div><div class="sys-b sys-small">Проверяем ссылки</div><div class="sys-small sys-muted">Каждая проблема получит ссылку</div></div></div>
+            <div class="sys-tstep"><span class="td">4</span><div><div class="sys-b sys-small">Готово</div><div class="sys-small sys-muted">Отчёт собран</div></div></div>
+        </div>
+        <a class="sys-btn sys-btn-pri sys-btn-lg" id="pg-show" href="/Test/Results" style="width:100%;margin-top:24px;pointer-events:none;opacity:.45">Показать результат →</a>
     </div>
-    <div class="hero-actions"><a class="btn btn-primary" asp-page="/Test/Results">Показать результат</a></div>
+    <div class="sys-note sys-note-info" style="margin-top:16px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6l7-3z"/></svg>
+        <div>Дедлайн и статус анализа видны и вам, и оператору платформы. Если источник упадёт — покажем причину и кнопку «Повторить», а не пустой экран.</div>
+    </div>
 </section>
 <script>
     (function () {
-        var steps = ['Собираем данные о компании…', 'Анализируем сайт…', 'Сверяем с рынком…', 'Смотрим конкурентов…', 'Готовим результат…'];
-        var bar = document.getElementById('an-bar');
-        var fill = bar.firstElementChild;
-        var status = document.getElementById('an-status');
-        var stepEls = [document.getElementById('st1'), document.getElementById('st2'), document.getElementById('st3')];
+        var bar = document.getElementById('pg-bar');
+        var pct = document.getElementById('pg-pct');
+        var show = document.getElementById('pg-show');
+        var stepEls = document.querySelectorAll('#pg-steps .sys-tstep');
         var n = 0;
         var timer = setInterval(function () {
             n++;
-            fill.style.width = (n * 20) + '%';
-            bar.setAttribute('aria-valuenow', n * 20);
-            status.innerHTML = '<span class="an-dot"></span>' + steps[Math.min(n - 1, steps.length - 1)];
-            stepEls.forEach(function (el, idx) { if (el && n > (idx + 1) * 20 / 20) el.classList.add('is-done'); });
-            if (n >= 5) {
+            var p = Math.min(100, n * 25);
+            bar.style.width = p + '%';
+            pct.textContent = p + ' %';
+            stepEls.forEach(function (el, i) {
+                var done = p >= (i + 1) * 25;
+                el.className = 'sys-tstep ' + (done ? 'done' : 'active');
+                el.querySelector('.td').textContent = done ? '✓' : '•';
+            });
+            if (n >= 4) {
                 clearInterval(timer);
-                setTimeout(function () { location.href = '/Test/Results'; }, 900);
+                show.style.pointerEvents = 'auto';
+                show.style.opacity = '1';
             }
-        }, 1100);
+        }, 700);
     })();
 </script>

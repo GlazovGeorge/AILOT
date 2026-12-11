@@ -1,26 +1,36 @@
 @page
 @{
-    ViewData["Title"] = "Определить зоны роста";
+    ViewData["Title"] = "Подтверждение компании — AILOT";
+    var rows = new (string Key, string? Value)[]
+    {
+        ("Название", "ООО «Ромашка»"),
+        ("ИНН", "7712345678"),
+        ("ОГРН", "1157746123456"),
+        ("Город", "Москва"),
+        ("Адрес", "ул. Складская, 12, стр. 3"),
+        ("Сайт", "romashka-stroy.ru"),
+        ("Деятельность", "Оптовая торговля стройматериалами"),
+        ("Почта для связи", null)
+    };
 }
-<section class="section">
-    <div class="section-head">
-        <span class="section-num">01<span class="section-slash" aria-hidden="true"> /</span></span>
-        <h2 class="section-title">Автоматически соберём информацию о вашей компании в интернете</h2>
+<section class="sys-wrap" style="max-width:860px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Шаг 2 · Подтверждение</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
     </div>
-    <div class="advice-block">
-        <div>
-            <h3 class="advice-title">Укажите название сайта</h3>
-            <p class="advice-text">Соберём данные о компании, покажем зоны роста и предложим решения. Это займёт меньше минуты — техническая консультация не нужна.</p>
-        </div>
-        <form class="advice-form" method="get" action="/Test/Analysis">
-            <div class="prompt-field">
-                <label class="vh" for="site">Название сайта</label>
-                <input id="site" name="site" type="text" maxlength="200" required placeholder="Например: ailot.ru" />
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Это ваша компания?</h1>
+    <p class="sys-muted" style="margin:0 0 24px">Проверьте карточку до анализа: разбираем именно её. Чего нет в открытых источниках — помечено «не найдено», мы ничего не додумываем.</p>
+    <div class="sys-card">
+        @foreach (var row in rows)
+        {
+            <div class="sys-kv">
+                <span class="k">@row.Key</span>
+                <span class="v@(row.Value is null ? " sys-faint" : null)">@(row.Value ?? "не найдено")</span>
             </div>
-            <div class="hero-actions">
-                <button class="btn btn-primary" type="submit">Начать анализ</button>
-            </div>
-            <p class="prompt-note">Данные собираются из открытых источников. Текст запроса не сохраняется.</p>
-        </form>
+        }
+    </div>
+    <div class="sys-actions" style="margin-top:24px">
+        <a class="sys-btn sys-btn-pri" href="/Test/Analysis">Да, это она ✓</a>
+        <a class="sys-btn sys-btn-sec" href="/Test">Нет, уточнить</a>
     </div>
 </section>

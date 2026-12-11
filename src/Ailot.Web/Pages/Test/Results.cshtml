@@ -1,45 +1,92 @@
 @page
 @{
-    ViewData["Title"] = "Вот что мы обнаружили";
+    ViewData["Title"] = "Результат разбора — AILOT";
+    var problems = new[]
+    {
+        (Id: "p1", Title: "Заявки обрабатываются вручную", Dir: "ИИ-обработка входящих заявок", Risk: 3, RiskLabel: "Высокий", Effect: "~90–140 тыс ₽/мес", Sel: true,
+            Desc: "Ответ клиенту занимает до 4 часов: заявки с сайта и почты разбираются менеджерами вручную, в нерабочее время не обрабатываются вовсе.",
+            Evidence: "На странице «Контакты» обещан ответ «в течение рабочего дня»; чата нет. В отзывах клиенты жалуются на долгое ожидание ответа по наличию.",
+            Sources: new[] { "Страница «Контакты»", "Отзывы · Яндекс.Карты" }),
+        (Id: "p2", Title: "Остатки на сайте расходятся со складом", Dir: "Синхронизация остатков", Risk: 2, RiskLabel: "Средний", Effect: "~40–70 тыс ₽/мес", Sel: false,
+            Desc: "Каталог обновляется вручную раз в неделю: клиенты заказывают позиции, которых нет, менеджеры тратят время на отказы и подбор замен.",
+            Evidence: "В каталоге у 18 позиций стоит «в наличии», при этом дата обновления каталога — восьмидневной давности.",
+            Sources: new[] { "Каталог сайта", "Вакансия «контент-менеджер»" }),
+        (Id: "p3", Title: "Менеджеры тонут в типовых вопросах", Dir: "ИИ-ответы на типовые вопросы", Risk: 2, RiskLabel: "Средний", Effect: "~50–80 тыс ₽/мес", Sel: true,
+            Desc: "До 60 % обращений — наличие, цена, доставка, документы. Одни и те же ответы набираются вручную десятки раз в день.",
+            Evidence: "Раздел «Вопросы и ответы» на сайте не заполнен; в вакансии менеджеру указано «обработка входящих обращений» как основная обязанность.",
+            Sources: new[] { "Раздел «Вопросы и ответы»", "Вакансия «менеджер по продажам»" })
+    };
 }
-<section class="section">
-    <p class="home-label">Шаг 3 из 4</p>
-    <h1 class="hero-title">Вот что мы обнаружили</h1>
-    <p><strong>Краткая сводка по описанию:</strong> как оценивает сценарий · маркетинговый анализ · анализ на соответствие требованиям заказчика · коротко про конкурентов — в чём лучше, в чём хуже.</p>
-    <div class="hero-actions">
-        <label for="sort">Сортировка:</label>
-        <select id="sort" onchange="sortProblems(this.value)">
-            <option value="default">по умолчанию</option>
-            <option value="risk">сначала риск</option>
-            <option value="impact">сначала эффект</option>
-        </select>
+<section class="sys-wrap" style="max-width:980px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <span class="sys-pill sys-st-ok">✓ Шаг 4 · Результат</span>
+            <span class="sys-chip">ООО «Ромашка»</span>
+            <span class="sys-tag sys-tag-ex">пример</span>
+        </div>
+        <span class="sys-small sys-faint">разбор хранится до 11.01.2027</span>
     </div>
-    <div class="cell-grid" id="problems">
-        <div class="cell"><span class="cell-title">Проблема-1</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-1')">Подробнее</button></div>
-        <div class="cell"><span class="cell-title">Проблема-2</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-2')">Подробнее</button></div>
-        <div class="cell"><span class="cell-title">Проблема-3</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-3')">Подробнее</button></div>
-        <div class="cell"><span class="cell-title">Проблема-4</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-4')">Подробнее</button></div>
-        <div class="cell"><span class="cell-title">Проблема-5</span><p class="cell-text">Описание проблемы → описание решения.</p><button class="btn btn-secondary" type="button" onclick="openMore('Проблема-5')">Подробнее</button></div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Чем занимается компания</div>
+        <p style="margin:0">ООО «Ромашка» — оптовый поставщик стройматериалов со склада в Москве: цемент, гипсокартон, сухие смеси, крепёж. Клиенты — строительные бригады и небольшие магазины, около 40 сотрудников. Продажи идут через сайт, почту и телефон; каталог и остатки ведутся вручную.</p>
+        <div class="sys-chips" style="margin-top:12px">
+            <span class="sys-chip">✦ ИИ-обработка входящих заявок</span>
+            <span class="sys-chip">✦ Синхронизация остатков</span>
+            <span class="sys-chip">✦ ИИ-ответы на типовые вопросы</span>
+        </div>
     </div>
-    <div class="hero-actions"><a class="btn btn-primary" asp-page="/Test/Solution">Смотреть решения</a></div>
+    <div class="sys-spread" style="margin-bottom:12px">
+        <div class="sys-chips">
+            <span class="sys-chip" style="border-color:var(--sys-primary);color:var(--sys-primary)">Сначала риск</span>
+            <span class="sys-chip">Сначала эффект</span>
+        </div>
+        <span class="sys-small sys-muted">Отмечено: <strong>2</strong> из 3</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+        @foreach (var p in problems)
+        {
+            <div class="sys-problem@(p.Sel ? " sel" : null)">
+                <div class="sys-prob-top">
+                    <input type="checkbox" checked="@p.Sel" aria-label="Выбрать проблему: @p.Title" />
+                    <div style="flex:1;min-width:0">
+                        <div class="sys-spread" style="gap:8px">
+                            <h3 style="font-size:15.5px;margin:0">@p.Title</h3>
+                            <span class="sys-chip">✦ @p.Dir</span>
+                        </div>
+                        <p class="sys-small sys-muted" style="margin:6px 0 0">@p.Desc</p>
+                        <div class="sys-estbar">
+                            <span class="eb"><span class="sys-riskdots r@p.Risk"><i></i><i></i><i></i></span> Риск: <strong>@p.RiskLabel</strong> <span class="sys-tag sys-tag-est">оценка</span></span>
+                            <span class="eb">₽ Эффект: <strong>@p.Effect</strong> <span class="sys-tag sys-tag-est">оценка</span> <span class="sys-tag sys-tag-ex">пример</span></span>
+                        </div>
+                        <div style="margin-top:12px">
+                            <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ЧТО ВИДНО В ИСТОЧНИКЕ</div>
+                            <p class="sys-small" style="margin:0">@p.Evidence</p>
+                        </div>
+                        <div class="sys-chips" style="margin-top:12px">
+                            @foreach (var source in p.Sources)
+                            {
+                                <a class="sys-chip" href="#">↗ @source</a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="sys-card sys-card-accent" style="margin-top:16px;border-left-color:var(--sys-violet)">
+        <div class="sys-spread">
+            <div style="display:flex;gap:12px;align-items:flex-start">
+                <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">АИ</span>
+                <div>
+                    <div class="sys-b">Что это значит для вашего бизнеса</div>
+                    <div class="sys-small sys-muted">Микроурок: 3 шага · 6 минут · на примере вашей компании. Заканчивается сборкой задачи — не «сертификатом».</div>
+                </div>
+            </div>
+            <a class="sys-btn sys-btn-sec" href="/Test/Solution">Пройти микроурок</a>
+        </div>
+    </div>
+    <div class="sys-actions" style="margin-top:24px">
+        <a class="sys-btn sys-btn-pri sys-btn-lg" href="/Test/Solution">Собрать задачу →</a>
+        <a class="sys-btn sys-btn-sec sys-btn-lg" asp-page="/Catalog">Смотреть решения</a>
+    </div>
 </section>
-
-<dialog id="more-dialog">
-    <h2 id="more-title">Проблема</h2>
-    <p>Описание проблемы, ограничения и предлагаемое решение. Дальнейший аудит исполнителя — после регистрации.</p>
-    <form method="dialog"><button class="btn btn-primary">Закрыть</button></form>
-</dialog>
-
-<script>
-    function openMore(name) {
-        document.getElementById('more-title').textContent = name;
-        document.getElementById('more-dialog').showModal();
-    }
-    function sortProblems(mode) {
-        var grid = document.getElementById('problems');
-        var cells = Array.prototype.slice.call(grid.children);
-        // тестовый режим: порядок-заглушка, чтобы проверить переключатель
-        if (mode === 'risk') cells.reverse();
-        cells.forEach(function (c) { grid.appendChild(c); });
-    }
-</script>

@@ -69,7 +69,17 @@ public static class CatalogDemoSeeder
         var product = new Product(
             Slug.Create(slug), seller, category, name, sku, shortDescription,
             $"<p>{shortDescription}. Пилот в песочнице с подтверждением результата.</p>", priceKopecks, stockQuantity: 5);
+        product.SetManufacturer(ManufacturerFor(seller));
         product.AddImage(0, $"products/{slug}.webp", 800, 800);
         return product;
     }
+
+    private static string ManufacturerFor(Seller seller) => seller.Name switch
+    {
+        "Glazov AI" => "Glazov AI Lab",
+        "NeuroFlow" => "NeuroFlow Labs",
+        "DataCraft" => "DataCraft Research",
+        "TalentLab" => "TalentLab Studio",
+        _ => seller.Name,
+    };
 }

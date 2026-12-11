@@ -11,6 +11,7 @@ using Ailot.Infrastructure.Jobs;
 using Ailot.Infrastructure.Orders;
 using Ailot.Infrastructure.Persistence;
 using Ailot.Infrastructure.Queries;
+using Ailot.Infrastructure.Research;
 using Ailot.Infrastructure.Search;
 using Ailot.Infrastructure.Telegram;
 using Ailot.Infrastructure.Voice;
@@ -173,6 +174,7 @@ public static class DependencyInjection
                 "Analysis:IdentificationMaxSearchResults must be positive.")
             .ValidateOnStart();
         services.AddScoped<ICompanyIdentifier, CompanyIdentifier>();
+        services.AddScoped<ICompanyResearcher, CompanyResearcherService>();
 
         services.AddScoped<ICustomerDirectory, CustomerDirectoryService>();
         services.AddScoped<ICustomerConsoleService, CustomerConsoleService>();

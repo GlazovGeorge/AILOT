@@ -111,7 +111,7 @@
                 <nav class="main-nav" aria-label="Разделы">
                     <a asp-page="/Index" aria-current="@NavCurrent("/")">Главная</a>
                     <a asp-page="/Catalog" aria-current="@NavCurrent("/catalog")">Каталог</a>
-                    <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Исполнители</a>
+                    <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Решения</a>
                     <a asp-page="/Manufacturers" aria-current="@NavCurrent("/manufacturers")">Разработчики</a>
                 </nav>
                 <partial name="_ThemeSwitcher" />
@@ -142,7 +142,7 @@
                 <div>
                     <p class="footer-col-title">@(string.IsNullOrEmpty(site.BrandShortName) ? site.BrandName : site.BrandShortName)</p>
                     <p><a asp-page="/Catalog">Каталог</a></p>
-                    <p><a asp-page="/Sellers">Исполнители</a></p>
+                    <p><a asp-page="/Sellers">Решения</a></p>
                     @if (PageLink(StarterPages.ForSellers) is string forSellers)
                     {
                         <p><a href="/page/@StarterPages.ForSellers">@forSellers</a></p>

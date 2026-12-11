@@ -120,6 +120,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Контакты, оставленные за результат лид-магнита.</summary>
     public DbSet<Lead> Leads => Set<Lead>();
 
+    /// <summary>Микрозадачи начинающих с приёмкой наставника.</summary>
+    public DbSet<MicroTask> MicroTasks => Set<MicroTask>();
+
     /// <inheritdoc/>
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

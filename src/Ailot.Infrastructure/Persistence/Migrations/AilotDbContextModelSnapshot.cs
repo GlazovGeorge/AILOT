@@ -810,6 +810,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<string>("MentorUserId")
                         .HasColumnType("text");
 
+                    b.Property<int>("StagesDone")
+                        .HasColumnType("integer");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)

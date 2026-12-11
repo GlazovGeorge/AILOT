@@ -111,6 +111,29 @@ public sealed class Pilot
         UpdatedAtUtc = updatedAtUtc;
     }
 
+    /// <summary>Stages of a pilot: data preparation, setup, synthetic test, live traffic and KPI measurement.</summary>
+    public const int StageCount = 5;
+
+    /// <summary>Number of finished stages, from 0 to <see cref="StageCount"/>.</summary>
+    public int StagesDone { get; private set; }
+
+    /// <summary>Marks the next stage as finished; only a running pilot has stages.</summary>
+    public void AdvanceStage(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot has stages; the pilot is {Status}.");
+        }
+
+        if (StagesDone >= StageCount)
+        {
+            throw new InvalidOperationException("All stages of the pilot are already finished.");
+        }
+
+        StagesDone++;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
     /// <summary>Confirms the result of the running pilot.</summary>
     public void Confirm(DateTime updatedAtUtc)
     {

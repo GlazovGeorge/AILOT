@@ -62,6 +62,13 @@
                             <input type="hidden" name="id" value="@pilot.Id" />
                             <button class="sys-btn sys-btn-ok" type="submit">Подтвердить KPI →</button>
                         </form>
+                        @if (pilot.StagesDone < Ailot.Domain.Pilot.StageCount)
+                        {
+                            <form method="post" asp-page-handler="Stage">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-sec" type="submit">Завершить этап (@(pilot.StagesDone + 1) из @Ailot.Domain.Pilot.StageCount)</button>
+                            </form>
+                        }
                     }
                     else
                     {
@@ -74,6 +81,8 @@
             <div class="sys-sub" style="margin-bottom:8px">KPI пилота</div>
             <div class="sys-kv"><span class="k">Метрика</span><span class="v">@pilot.Kpi</span></div>
             <div class="sys-kv"><span class="k">Статус</span><span class="v">@PilotModel.StatusLabel(pilot.Status)</span></div>
+            <div class="sys-kv"><span class="k">Этапы</span><span class="v">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span></div>
+            <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(pilot.StagesDone * 100 / Ailot.Domain.Pilot.StageCount)%"></div></div>
             <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>
         </div>
         @if (pilot.MentorUserId is not null)

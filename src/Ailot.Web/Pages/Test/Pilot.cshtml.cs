@@ -43,6 +43,19 @@ public sealed class PilotModel(AilotDbContext db) : PageModel
         return RedirectToPage("/Test/Pilot");
     }
 
+    /// <summary>Marks the next stage of the running pilot as finished.</summary>
+    public async Task<IActionResult> OnPostStageAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Running && pilot.StagesDone < Pilot.StageCount)
+        {
+            pilot.AdvanceStage(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot");
+    }
+
     /// <summary>Pill modifier for a pilot status.</summary>
     public static string StatusCss(PilotStatus status) => status switch
     {

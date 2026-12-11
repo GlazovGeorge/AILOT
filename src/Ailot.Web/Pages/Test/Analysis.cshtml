@@ -2,15 +2,47 @@
 @{
     ViewData["Title"] = "Анализ";
 }
+<style>
+    .an-progress { height: 8px; background: #e8e3d8; border-radius: 4px; overflow: hidden; margin: .5rem 0 1.5rem; }
+    .an-progress > i { display: block; height: 100%; width: 0; background: #1f6f4a; transition: width .35s linear; }
+    .an-status { min-height: 1.6em; font-weight: 600; }
+    .an-step { opacity: .35; transition: opacity .35s ease; }
+    .an-step.is-done { opacity: 1; }
+    .an-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: #1f6f4a; margin-right: .4em; animation: an-pulse 1s infinite; }
+    @@keyframes an-pulse { 0%,100% { opacity: .3 } 50% { opacity: 1 } }
+</style>
 <section class="section">
-    <p class="home-label">Шаг 2 из 4</p>
-    <h1 class="hero-title">Анализ</h1>
-    <p>Собираем готовность к запуску… Пока идёт анализ, здесь сменяются подсказки — чтобы ожидание было понятнее.</p>
+    <div class="section-head">
+        <span class="section-num">02<span class="section-slash" aria-hidden="true"> /</span></span>
+        <h2 class="section-title">Анализ</h2>
+    </div>
+    <p class="an-status" id="an-status"><span class="an-dot"></span>Собираем данные о компании…</p>
+    <div class="an-progress" id="an-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div class="cell-grid is-text">
-        <div class="cell"><span class="cell-num">01</span><span class="cell-title">Разбираем описание</span><p class="cell-text">Выделяем проблемы и решения из вашего текста.</p></div>
-        <div class="cell"><span class="cell-num">02</span><span class="cell-title">Сверяем с рынком</span><p class="cell-text">Оцениваем сценарий и соответствие требованиям заказчика.</p></div>
-        <div class="cell"><span class="cell-num">03</span><span class="cell-title">Смотрим конкурентов</span><p class="cell-text">Показываем, в чём вы лучше и хуже.</p></div>
+        <div class="cell an-step" id="st1"><span class="cell-num">01</span><span class="cell-title">Данные компании</span><p class="cell-text">Собираем открытые сведения о бизнесе.</p></div>
+        <div class="cell an-step" id="st2"><span class="cell-num">02</span><span class="cell-title">Разбор описания</span><p class="cell-text">Выделяем проблемы и решения из текста.</p></div>
+        <div class="cell an-step" id="st3"><span class="cell-num">03</span><span class="cell-title">Рынок и конкуренты</span><p class="cell-text">Сверяем с требованиями заказчика и конкурентами.</p></div>
     </div>
     <div class="hero-actions"><a class="btn btn-primary" asp-page="/Test/Results">Показать результат</a></div>
 </section>
-<script>setTimeout(function () { location.href = '/Test/Results'; }, 4000);</script>
+<script>
+    (function () {
+        var steps = ['Собираем данные о компании…', 'Анализируем сайт…', 'Сверяем с рынком…', 'Смотрим конкурентов…', 'Готовим результат…'];
+        var bar = document.getElementById('an-bar');
+        var fill = bar.firstElementChild;
+        var status = document.getElementById('an-status');
+        var stepEls = [document.getElementById('st1'), document.getElementById('st2'), document.getElementById('st3')];
+        var n = 0;
+        var timer = setInterval(function () {
+            n++;
+            fill.style.width = (n * 20) + '%';
+            bar.setAttribute('aria-valuenow', n * 20);
+            status.innerHTML = '<span class="an-dot"></span>' + steps[Math.min(n - 1, steps.length - 1)];
+            stepEls.forEach(function (el, idx) { if (el && n > (idx + 1) * 20 / 20) el.classList.add('is-done'); });
+            if (n >= 5) {
+                clearInterval(timer);
+                setTimeout(function () { location.href = '/Test/Results'; }, 900);
+            }
+        }, 1100);
+    })();
+</script>

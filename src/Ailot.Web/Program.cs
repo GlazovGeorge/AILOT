@@ -253,6 +253,30 @@ app.Use(async (context, next) =>
     await next();
 });
 
+// Public analysis scenario: a per-IP limit on its POSTs so one visitor cannot flood the engine.
+var analysisHits = new System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime Window, int Count)>();
+app.UseWhen(
+    context => context.Request.Path.StartsWithSegments("/Test"),
+    branch => branch.Use(async (context, next) =>
+    {
+        if (HttpMethods.IsPost(context.Request.Method))
+        {
+            var key = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            var now = DateTime.UtcNow;
+            var entry = analysisHits.AddOrUpdate(
+                key,
+                _ => (now, 1),
+                (_, old) => now - old.Window > TimeSpan.FromMinutes(1) ? (now, 1) : (old.Window, old.Count + 1));
+            if (entry.Count > 10)
+            {
+                context.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+                return;
+            }
+        }
+
+        await next();
+    }));
+
 app.UseRouting();
 
 app.UseAuthentication();

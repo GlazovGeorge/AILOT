@@ -1,0 +1,94 @@
+@page
+@{
+    ViewData["Title"] = "Демодоступ — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-violet"><span class="dot"></span>Песочница</span>
+        <span class="sys-tag sys-tag-demo">демо-режим</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">ИИ-обработка заявок — попробуйте до оплаты</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Данные синтетические: заявки и тарифы выдуманы для демо и помечены. Это не рабочий пилот.</div>
+    <div style="display:grid;grid-template-columns:1fr 1.9fr;gap:16px;align-items:start" class="sys-2col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Лимиты демо</div>
+                <div class="sys-kv"><span class="k">Обработки</span><span class="v" id="demo-count">0 / 10</span></div>
+                <div class="sys-prog" style="margin-top:8px"><div class="fill" id="demo-bar" style="width:0"></div></div>
+                <div class="sys-kv" style="margin-top:8px"><span class="k">Сессия</span><span class="v" id="demo-timer">30:00</span></div>
+                <div class="sys-small sys-faint" style="margin-top:8px">Демо отключается по любому из лимитов.</div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Следующий шаг</div>
+                <p class="sys-small sys-muted" style="margin:0 0 12px">Понравилось поведение? Пилот фиксирует KPI, а деньги защищает эскроу.</p>
+                <a class="sys-btn sys-btn-pri" style="width:100%" href="/Test/Pilot">Запросить пилот →</a>
+            </div>
+        </div>
+        <div>
+            <div class="sys-spread" style="margin-bottom:12px">
+                <div class="sys-sub">Синтетические заявки</div>
+                <button class="sys-btn sys-btn-sec sys-btn-sm" id="demo-all" type="button">Обработать все</button>
+            </div>
+            <div id="demo-items" style="display:flex;flex-direction:column;gap:12px"></div>
+        </div>
+    </div>
+</section>
+<script>
+    (function () {
+        var limit = 10;
+        var used = 0;
+        var left = 30 * 60;
+        var items = [
+            { q: "Цемент М500 в наличии? Нужно 40 мешков", from: "Сайт", cat: "Наличие", ans: "Да, цемент М500 — 214 мешков на складе (синтетический остаток). Отгрузка завтра до 16:00." },
+            { q: "Доставите в Тулу? Сколько стоит?", from: "Почта", cat: "Доставка", ans: "Тула — зона 2: доставка 1–2 дня, 4 900 ₽ при заказе до 500 кг (синтетический тариф)." },
+            { q: "Нужны закрывающие документы за ноябрь", from: "Почта", cat: "Документы", ans: "Запрос на акты зарегистрирован. Бухгалтерия отправит комплект на почту в течение часа." },
+            { q: "Какая цена на гипсокартон 12,5 мм при 200 листах?", from: "Чат", cat: "Цена", ans: "Гипсокартон 12,5 мм: 412 ₽/лист при объёме от 150 листов (синтетический прайс)." },
+            { q: "Можно отсрочку платежа на 30 дней?", from: "Чат", cat: "Нестандартный", ans: "Вопрос передан менеджеру: ИИ не принимает решения по кредитным условиям." },
+            { q: "Гипсокартон вчера привезли мокрый, что делать", from: "Почта", cat: "Рекламация", ans: "Рекламация зарегистрирована, менеджер свяжется в течение часа. Споры по качеству решает человек." }
+        ];
+
+        var box = document.getElementById('demo-items');
+        var counter = document.getElementById('demo-count');
+        var bar = document.getElementById('demo-bar');
+        var timerEl = document.getElementById('demo-timer');
+
+        function render() {
+            counter.textContent = used + ' / ' + limit;
+            bar.style.width = Math.min(100, used / limit * 100) + '%';
+            box.innerHTML = items.map(function (it, i) {
+                var done = it.done;
+                var body = '<div class="sys-card" style="padding:14px"><div class="sys-spread" style="gap:8px">'
+                    + '<div><div class="sys-b sys-small">' + it.q + '</div><div class="sys-small sys-faint">' + it.from + ' · синтетические данные</div></div>'
+                    + (done ? '<span class="sys-pill sys-st-ok">✓ обработано</span>' : '<button class="sys-btn sys-btn-sec sys-btn-sm" data-i="' + i + '" type="button">Обработать ИИ</button>')
+                    + '</div>';
+                if (done) {
+                    body += '<div class="sys-card" style="margin-top:12px;background:var(--sys-surface2);box-shadow:none;padding:12px;border-left:3px solid var(--sys-violet)"><div class="sys-chip" style="margin-bottom:8px">' + it.cat + '</div><p class="sys-small" style="margin:0">' + it.ans + '</p></div>';
+                }
+                return body + '</div>';
+            }).join('');
+        }
+
+        box.addEventListener('click', function (e) {
+            var btn = e.target.closest('button[data-i]');
+            if (!btn || used >= limit) return;
+            var item = items[+btn.dataset.i];
+            if (!item || item.done) return;
+            item.done = true;
+            used++;
+            render();
+        });
+
+        document.getElementById('demo-all').addEventListener('click', function () {
+            items.forEach(function (it) { if (!it.done && used < limit) { it.done = true; used++; } });
+            render();
+        });
+
+        setInterval(function () {
+            left--;
+            if (left <= 0) { timerEl.textContent = 'закрыто'; return; }
+            timerEl.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        }, 1000);
+
+        render();
+    })();
+</script>

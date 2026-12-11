@@ -97,7 +97,48 @@ public sealed class Pilot
             throw new InvalidOperationException($"Only a running pilot can be confirmed; the pilot is {Status}.");
         }
 
+        CustomerConfirmedAtUtc ??= updatedAtUtc;
+        ExecutorConfirmedAtUtc ??= updatedAtUtc;
         Status = PilotStatus.Confirmed;
         UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>Moment the customer signed the KPI result, if signed.</summary>
+    public DateTime? CustomerConfirmedAtUtc { get; private set; }
+
+    /// <summary>Moment the executor signed the KPI result, if signed.</summary>
+    public DateTime? ExecutorConfirmedAtUtc { get; private set; }
+
+    /// <summary>Customer signs the KPI result; the pilot is confirmed once both sides signed.</summary>
+    public void ConfirmByCustomer(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot can be confirmed; the pilot is {Status}.");
+        }
+
+        CustomerConfirmedAtUtc = updatedAtUtc;
+        CompleteWhenBothSigned(updatedAtUtc);
+    }
+
+    /// <summary>Executor signs the KPI result; the pilot is confirmed once both sides signed.</summary>
+    public void ConfirmByExecutor(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot can be confirmed; the pilot is {Status}.");
+        }
+
+        ExecutorConfirmedAtUtc = updatedAtUtc;
+        CompleteWhenBothSigned(updatedAtUtc);
+    }
+
+    private void CompleteWhenBothSigned(DateTime updatedAtUtc)
+    {
+        if (CustomerConfirmedAtUtc is not null && ExecutorConfirmedAtUtc is not null)
+        {
+            Status = PilotStatus.Confirmed;
+            UpdatedAtUtc = updatedAtUtc;
+        }
     }
 }

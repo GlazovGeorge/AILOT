@@ -25,7 +25,7 @@
             </div>
             <div class="sys-tscroll">
                 <table class="sys-tbl" style="min-width:760px">
-                    <thead><tr><th>Заказчик</th><th class="num">Сумма</th><th>Статус</th><th>Внесена</th><th>Движение</th><th class="num">Комиссия</th></tr></thead>
+                    <thead><tr><th>Заказчик</th><th class="num">Сумма</th><th>Статус</th><th>Внесена</th><th>Движение</th><th class="num">Комиссия</th><th></th></tr></thead>
                     <tbody>
                         @foreach (var item in Model.Escrows)
                         {
@@ -36,6 +36,21 @@
                                 <td class="sys-small">@(item.PaidAtUtc?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</td>
                                 <td class="sys-small">@(item.MovedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy") ?? "—")</td>
                                 <td class="num sys-small">@(item.CommissionKopecks > 0 ? (item.CommissionKopecks / 100).ToString("N0") + " ₽" : "—")</td>
+                                <td>
+                                    @if (item.Status == Ailot.Domain.EscrowStatus.Dispute)
+                                    {
+                                        <form method="post" asp-page-handler="Verdict" style="display:inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="verdict" value="pay" />
+                                            <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Выплатить</button>
+                                        </form>
+                                        <form method="post" asp-page-handler="Verdict" style="display:inline">
+                                            <input type="hidden" name="id" value="@item.Id" />
+                                            <input type="hidden" name="verdict" value="refund" />
+                                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Вернуть</button>
+                                        </form>
+                                    }
+                                </td>
                             </tr>
                         }
                     </tbody>

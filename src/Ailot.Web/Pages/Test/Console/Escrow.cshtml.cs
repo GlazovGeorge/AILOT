@@ -28,6 +28,28 @@ public sealed class EscrowModel(AilotDbContext db) : PageModel
         RefundedSum = Escrows.Where(e => e.Status == EscrowStatus.Refunded).Sum(e => e.AmountKopecks);
     }
 
+    /// <summary>Operator verdict on a disputed escrow: pay the executor or return the money.</summary>
+    public async Task<IActionResult> OnPostVerdictAsync(Guid id, string verdict, CancellationToken cancellationToken)
+    {
+        var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+        if (escrow is not null && escrow.Status == EscrowStatus.Dispute)
+        {
+            var now = DateTime.UtcNow;
+            if (verdict == "pay")
+            {
+                escrow.Pay(escrow.AmountKopecks / 100 * 3, now);
+            }
+            else
+            {
+                escrow.Refund(now);
+            }
+
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Console/Escrow");
+    }
+
     /// <summary>Pill modifier for an escrow state.</summary>
     public static string StatusCss(EscrowStatus status) => status switch
     {

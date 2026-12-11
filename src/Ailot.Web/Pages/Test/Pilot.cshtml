@@ -1,125 +1,80 @@
 @page
+@model Ailot.Web.Pages.Test.PilotModel
 @{
     ViewData["Title"] = "Пилот — AILOT";
+    var pilot = Model.Pilot;
 }
 <section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
-    <div class="sys-card" style="margin-bottom:16px">
-        <div class="sys-spread">
-            <div>
-                <div class="sys-chips" style="margin-bottom:8px">
-                    <span class="sys-pill sys-st-ok"><span class="dot"></span>Согласован</span>
-                    <span class="sys-chip">v1</span>
-                    <span class="sys-chip">ПИ-2026-121</span>
-                    <span class="sys-tag sys-tag-ex">пример</span>
-                </div>
-                <h1 style="font-size:21px;margin:0;font-weight:800">Пилот · ИИ-обработка входящих заявок</h1>
-                <div class="sys-small sys-muted" style="margin-top:6px">Заказчик: <strong>ООО «Ромашка»</strong> · Исполнитель: <strong>Практика ИИ</strong></div>
-            </div>
-            <div style="text-align:right">
-                <div class="sys-money" style="font-size:26px">120 000 ₽</div>
-                <div class="sys-small sys-muted">2 недели · эскроу</div>
-            </div>
-        </div>
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Пилот</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
     </div>
-    <div class="sys-card sys-card-accent" style="margin-bottom:16px">
-        <div class="sys-spread">
-            <div style="min-width:220px;flex:1">
-                <div class="sys-sub" style="margin-bottom:8px">Ход заказчика</div>
-                <p class="sys-small sys-muted" style="margin:0">Внесите оплату — она уйдёт на удержание платформе, а не исполнителю. Пилот стартует после внесения.</p>
-            </div>
-            <div class="sys-actions">
-                <a class="sys-btn sys-btn-pri" href="/Test/Kpi">Заказчик вносит оплату · 120 000 ₽</a>
-            </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Пилотов пока нет — начните с разбора компании и задачи.</div>
         </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start" class="sys-2col">
-        <div style="display:flex;flex-direction:column;gap:16px">
-            <div class="sys-card">
-                <div class="sys-sub" style="margin-bottom:8px">Цель</div>
-                <p class="sys-b" style="margin:0">Сократить время ответа клиенту и разгрузить менеджеров</p>
-                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px">
-                    <div>
-                        <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">В ГРАНИЦАХ ПИЛОТА</div>
-                        <div class="sys-small">✓ Заявки с сайта и почты</div>
-                        <div class="sys-small" style="margin-top:6px">✓ Ответы по наличию, цене, доставке, документам</div>
-                        <div class="sys-small" style="margin-top:6px">✓ Передача нестандартных случаев менеджеру</div>
+    }
+    else
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div>
+                    <div class="sys-chips" style="margin-bottom:8px">
+                        <span class="sys-pill @PilotModel.StatusCss(pilot.Status)"><span class="dot"></span>@PilotModel.StatusLabel(pilot.Status)</span>
+                        <span class="sys-chip">@pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span>
                     </div>
-                    <div>
-                        <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ВНЕ ГРАНИЦ</div>
-                        <div class="sys-small sys-muted">× Изменение цен и отсрочки платежа</div>
-                        <div class="sys-small sys-muted" style="margin-top:6px">× Решение споров по качеству</div>
-                        <div class="sys-small sys-muted" style="margin-top:6px">× Интеграция с 1С (следующий этап)</div>
-                    </div>
+                    <h1 style="font-size:21px;margin:0;font-weight:800">@pilot.Title</h1>
+                    <div class="sys-small sys-muted" style="margin-top:6px">KPI: @pilot.Kpi</div>
                 </div>
-            </div>
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:12px">
-                    <div class="sys-sub">KPI пилота</div>
-                    <span class="sys-small sys-muted">срок: 2 нед</span>
-                </div>
-                <div class="sys-tscroll" style="border:none">
-                    <table class="sys-tbl">
-                        <thead><tr><th>Метрика</th><th>Порог</th><th>Факт</th><th>Итог</th></tr></thead>
-                        <tbody>
-                            <tr><td class="sys-b">Медиана времени ответа</td><td>≤ 30 мин</td><td>24 мин</td><td><span class="sys-pill sys-st-ok">✓ достигнут</span></td></tr>
-                            <tr><td class="sys-b">Доля ошибок</td><td>≤ 2 %</td><td>1,4 %</td><td><span class="sys-pill sys-st-ok">✓ достигнут</span></td></tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div class="sys-small sys-muted" style="margin-top:12px">Как меряем: журнал чата и выгрузка CRM; ошибки — ручная проверка выборки 50 диалогов. Факт — только из базы замеров <span class="sys-tag sys-tag-ex">пример</span></div>
-            </div>
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:12px">
-                    <div class="sys-sub">Этапы пилота</div>
-                    <span class="sys-small sys-muted">4 из 5 готово</span>
-                </div>
-                <div class="sys-tstep done"><span class="td">✓</span><div><div class="sys-b sys-small">Подготовка данных</div><div class="sys-small sys-muted">Завершён</div></div></div>
-                <div class="sys-tstep done"><span class="td">✓</span><div><div class="sys-b sys-small">Настройка решения</div><div class="sys-small sys-muted">Завершён</div></div></div>
-                <div class="sys-tstep done"><span class="td">✓</span><div><div class="sys-b sys-small">Тест на синтетических данных</div><div class="sys-small sys-muted">Завершён</div></div></div>
-                <div class="sys-tstep done"><span class="td">✓</span><div><div class="sys-b sys-small">Боевой трафик 20 %</div><div class="sys-small sys-muted">Завершён</div></div></div>
-                <div class="sys-tstep active"><span class="td">•</span><div><div class="sys-b sys-small">Замер KPI</div><div class="sys-small sys-muted">Идёт сейчас</div></div></div>
-            </div>
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:8px">
-                    <div class="sys-sub">Демодоступ <span class="sys-tag sys-tag-demo">демо-режим</span></div>
-                </div>
-                <p class="sys-small sys-muted" style="margin:0 0 12px">Решение доступно на синтетических данных уже сейчас — до и внутри пилота. Лимит: 10 обработок.</p>
-                <div class="sys-actions"><span class="sys-chip">Синтетические заявки · лимит 10</span></div>
             </div>
         </div>
-        <div style="display:flex;flex-direction:column;gap:16px">
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:12px">
-                    <div class="sys-sub">Эскроу — защита бюджета</div>
-                    <span class="sys-pill sys-st-amber"><span class="dot"></span>На удержании</span>
+        <div class="sys-card sys-card-accent" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div style="min-width:220px;flex:1">
+                    <div class="sys-sub" style="margin-bottom:8px">Следующий шаг</div>
+                    <p class="sys-small sys-muted" style="margin:0">
+                        @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+                        {
+                            <text>Отправьте пилот исполнителю: он подтверждает условия и KPI.</text>
+                        }
+                        else if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+                        {
+                            <text>Пилот идёт. Деньги на удержании, дедлайн KPI виден обеим сторонам.</text>
+                        }
+                        else
+                        {
+                            <text>KPI подтверждён, результат в профиле исполнителя. Можно повторять заказ.</text>
+                        }
+                    </p>
                 </div>
-                <div class="sys-kv"><span class="k">Сумма эскроу</span><span class="v sys-money" style="font-size:17px">120 000 ₽ <span class="sys-tag sys-tag-ex">пример</span></span></div>
-                <div class="sys-kv"><span class="k">Статус денег</span><span class="v"><span class="sys-pill sys-st-amber"><span class="dot"></span>На удержании</span></span></div>
-                <div class="sys-kv"><span class="k">Внесена</span><span class="v">12.12.2026 10:31</span></div>
-                <div class="sys-small sys-muted" style="margin-top:12px">Исполнителю: выплата доступна после подтверждения KPI обеими сторонами (+1 дн на выплату по настройкам).</div>
-                <hr class="sys-hr" />
-                <details class="sys-rules">
-                    <summary>Правила возврата и комиссия</summary>
-                    <div class="sys-small sys-muted">KPI не достигнут и подтверждён обеими сторонами (или спор решён в пользу заказчика) — полный возврат суммы заказчику. Комиссия платформы при возврате не удерживается. Комиссия удерживается только при выплате исполнителю.</div>
-                </details>
-            </div>
-            <div class="sys-card">
-                <div class="sys-sub" style="margin-bottom:8px">Команда</div>
-                <div style="display:flex;gap:8px;align-items:center">
-                    <span class="sys-avatar">ПИ</span>
-                    <div class="sys-small"><strong>Практика ИИ</strong><div class="sys-muted">4 из 4 подтверждённых пилотов</div></div>
+                <div class="sys-actions">
+                    @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+                    {
+                        <form method="post" asp-page-handler="Start">
+                            <input type="hidden" name="id" value="@pilot.Id" />
+                            <button class="sys-btn sys-btn-pri" type="submit">Запустить пилот →</button>
+                        </form>
+                    }
+                    else if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+                    {
+                        <form method="post" asp-page-handler="Confirm">
+                            <input type="hidden" name="id" value="@pilot.Id" />
+                            <button class="sys-btn sys-btn-ok" type="submit">Подтвердить KPI →</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="sys-btn sys-btn-sec" href="/Test/Results">К разбору компании</a>
+                    }
                 </div>
-            </div>
-            <div class="sys-card">
-                <div class="sys-spread" style="margin-bottom:8px">
-                    <div class="sys-sub">История изменений</div>
-                    <span class="sys-chip">v1</span>
-                </div>
-                <div class="sys-tstep done"><span class="td">v1</span><div><div class="sys-small sys-b">Заказчик · <span class="sys-muted" style="font-weight:400">12.12.2026 09:52</span></div><div class="sys-small sys-muted">Пилот создан из задачи «Сократить время ответа клиенту и разгрузить менеджеров». KPI и цена — из карточек исполнителей.</div></div></div>
             </div>
         </div>
-    </div>
-    <div class="sys-actions" style="margin-top:24px">
-        <a class="sys-btn sys-btn-pri sys-btn-lg" href="/Test/Kpi">Открыть подтверждение KPI →</a>
-    </div>
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">KPI пилота</div>
+            <div class="sys-kv"><span class="k">Метрика</span><span class="v">@pilot.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Статус</span><span class="v">@PilotModel.StatusLabel(pilot.Status)</span></div>
+            <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>
+        </div>
+    }
 </section>

@@ -1,0 +1,61 @@
+using Ailot.Domain;
+using Ailot.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.EntityFrameworkCore;
+
+namespace Ailot.Web.Pages.Test;
+
+/// <summary>Pilot card: the newest pilot from the database with its real status transitions.</summary>
+public sealed class PilotModel(AilotDbContext db) : PageModel
+{
+    /// <summary>The newest pilot, or <c>null</c> when none exists yet.</summary>
+    public Pilot? Pilot { get; private set; }
+
+    public async Task OnGetAsync(CancellationToken cancellationToken)
+    {
+        Pilot = await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <summary>Draft → running: the customer has paid and the pilot starts.</summary>
+    public async Task<IActionResult> OnPostStartAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Draft)
+        {
+            pilot.Start(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot");
+    }
+
+    /// <summary>Running → confirmed: both sides have confirmed the KPI result.</summary>
+    public async Task<IActionResult> OnPostConfirmAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Running)
+        {
+            pilot.Confirm(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot");
+    }
+
+    /// <summary>Pill modifier for a pilot status.</summary>
+    public static string StatusCss(PilotStatus status) => status switch
+    {
+        PilotStatus.Confirmed => "sys-st-ok",
+        PilotStatus.Running => "sys-st-run",
+        _ => "sys-st-gray",
+    };
+
+    /// <summary>Human label of a pilot status.</summary>
+    public static string StatusLabel(PilotStatus status) => status switch
+    {
+        PilotStatus.Confirmed => "Результат подтверждён",
+        PilotStatus.Running => "Пилот идёт",
+        _ => "Черновик",
+    };
+}

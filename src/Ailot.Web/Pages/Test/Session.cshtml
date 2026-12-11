@@ -1,16 +1,26 @@
 @page
 @{
-    ViewData["Title"] = "Сценарий";
+    ViewData["Title"] = "Определить зоны роста";
 }
 <section class="section">
-    <p class="home-label">Шаг 1 из 4</p>
-    <h1 class="hero-title">Сейчас я научусь работать с ИИ</h1>
-    <p>Опишите ситуацию. Мы упакуем текст в смыслы, соберём функционал и команды, сравним с конкурентами, покажем, где вы ошиблись, и расскажем, что делать.</p>
-    <form method="get" action="/Test/Analysis" class="advice-form">
-        <div class="prompt-field">
-            <label for="site">Название сайта</label>
-            <input id="site" name="site" type="text" placeholder="Например: мой бизнес" />
+    <div class="section-head">
+        <span class="section-num">01<span class="section-slash" aria-hidden="true"> /</span></span>
+        <h2 class="section-title">Автоматически соберём информацию о вашей компании в интернете</h2>
+    </div>
+    <div class="advice-block">
+        <div>
+            <h3 class="advice-title">Укажите название сайта</h3>
+            <p class="advice-text">Соберём данные о компании, покажем зоны роста и предложим решения. Это займёт меньше минуты — техническая консультация не нужна.</p>
         </div>
-        <button class="btn btn-primary" type="submit">Начать анализ</button>
-    </form>
+        <form class="advice-form" method="get" action="/Test/Analysis">
+            <div class="prompt-field">
+                <label class="vh" for="site">Название сайта</label>
+                <input id="site" name="site" type="text" maxlength="200" required placeholder="Например: ailot.ru" />
+            </div>
+            <div class="hero-actions">
+                <button class="btn btn-primary" type="submit">Начать анализ</button>
+            </div>
+            <p class="prompt-note">Данные собираются из открытых источников. Текст запроса не сохраняется.</p>
+        </form>
+    </div>
 </section>

@@ -48,14 +48,14 @@ internal sealed class OrderNotificationService(
 
         foreach (var order in orders)
         {
-            var subject = $"Заказ {order.Number}";
+            var subject = $"Заявка {order.Number}";
             var body = BuildSellerBody(order);
 
             sellers.TryGetValue(order.SellerId, out var seller);
 
             if (!string.IsNullOrWhiteSpace(seller?.Email))
             {
-                await SendAsync(seller.Email!, subject, body, order.Number, "продавцу", cancellationToken);
+                await SendAsync(seller.Email!, subject, body, order.Number, "исполнителю", cancellationToken);
             }
             else
             {
@@ -80,7 +80,7 @@ internal sealed class OrderNotificationService(
 
         var buyerNumbers = string.Join(", ", orders.Select(o => o.Number));
         var buyerBody = BuildBuyerBody(orders, doneUrl);
-        await SendAsync(orders[0].Contact.Email, $"Заказ {buyerNumbers}", buyerBody, buyerNumbers, "покупателю", cancellationToken);
+        await SendAsync(orders[0].Contact.Email, $"Заявка {buyerNumbers}", buyerBody, buyerNumbers, "заказчику", cancellationToken);
     }
 
     private async Task SendAsync(
@@ -99,7 +99,7 @@ internal sealed class OrderNotificationService(
     private static string BuildTelegramText(Order order, string orderUrl)
     {
         var sb = new StringBuilder();
-        sb.Append("Новый заказ ").Append(order.Number).Append('\n');
+        sb.Append("Новая заявка ").Append(order.Number).Append('\n');
         sb.Append(order.Lines.Count).Append(" поз. — ").Append(FormatRubles(order.TotalKopecks)).Append(" ₽\n");
         sb.Append(orderUrl);
         return sb.ToString();
@@ -108,7 +108,7 @@ internal sealed class OrderNotificationService(
     private static string BuildSellerBody(Order order)
     {
         var sb = new StringBuilder();
-        sb.Append("Номер заказа: ").Append(Encode(order.Number)).Append("<br>");
+        sb.Append("Номер заявки: ").Append(Encode(order.Number)).Append("<br>");
         sb.Append("Дата: ").Append(order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)).Append(" UTC<br><br>");
         sb.Append("Состав:<br>");
         foreach (var line in order.Lines)
@@ -149,7 +149,7 @@ internal sealed class OrderNotificationService(
     private static string BuildBuyerBody(IReadOnlyList<Order> orders, string doneUrl)
     {
         var sb = new StringBuilder();
-        sb.Append("Спасибо! Ваш заказ передан продавцам — они свяжутся с вами напрямую.<br><br>");
+        sb.Append("Спасибо! Ваша заявка передана исполнителям — они свяжутся с вами напрямую.<br><br>");
         foreach (var order in orders)
         {
             sb.Append(Encode(order.Number)).Append(" — ").Append(FormatRubles(order.TotalKopecks)).Append(" ₽");

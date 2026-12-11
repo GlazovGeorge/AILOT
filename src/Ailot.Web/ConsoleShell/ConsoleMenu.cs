@@ -30,15 +30,15 @@ public static class ConsoleMenu
         new ConsoleNavGroup("Каталог", null, null,
         [
             new ConsoleNavItem("Заявки", "/console/sellers", ConsolePermissions.SellersView),
-            new ConsoleNavItem("Продавцы", "/console/sellers/all", ConsolePermissions.SellersView),
-            new ConsoleNavItem("Категории", "/console/categories", ConsolePermissions.CategoriesEdit),
-            new ConsoleNavItem("Товары", "/console/products", ConsolePermissions.ProductsView),
+            new ConsoleNavItem("Исполнители", "/console/sellers/all", ConsolePermissions.SellersView),
+            new ConsoleNavItem("Направления", "/console/categories", ConsolePermissions.CategoriesEdit),
+            new ConsoleNavItem("Решения", "/console/products", ConsolePermissions.ProductsView),
             new ConsoleNavItem("Страницы", "/console/pages", ConsolePermissions.PagesEdit),
         ]),
-        new ConsoleNavGroup("Заказы", null, null,
+        new ConsoleNavGroup("Заявки", null, null,
         [
-            new ConsoleNavItem("Заказы", "/console/orders", ConsolePermissions.OrdersView),
-            new ConsoleNavItem("Календарь заказов", "/console/orders/calendar", ConsolePermissions.OrdersView),
+            new ConsoleNavItem("Заявки", "/console/orders", ConsolePermissions.OrdersView),
+            new ConsoleNavItem("Календарь заявок", "/console/orders/calendar", ConsolePermissions.OrdersView),
         ]),
         new ConsoleNavGroup("Клиенты", null, null,
         [

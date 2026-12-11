@@ -1,4 +1,4 @@
-@using System.Security.Claims
+﻿@using System.Security.Claims
 @using Ailot.Application
 @inject ISellerProfileService SellerProfileAccessor
 @{
@@ -16,6 +16,11 @@
        выше по цепочке. *@
     @await RenderSectionAsync("Scripts", required: false)
 }
+<style>
+    .cabinet-nav { display: flex; flex-wrap: wrap; gap: .25rem 1rem; padding: .6rem 0; margin-bottom: 1rem; border-bottom: 1px solid var(--line); }
+    .cabinet-nav a { color: var(--ink); text-decoration: none; font-size: 14px; }
+    .cabinet-nav a:hover { color: var(--accent); }
+</style>
 <div class="cabinet-topbar">
     @if (sellerProfile is not null)
     {
@@ -25,4 +30,19 @@
         <button type="submit">Выйти</button>
     </form>
 </div>
+<nav class="cabinet-nav" aria-label="Разделы кабинета">
+    <a href="/cabinet">Обзор</a>
+    <a href="/cabinet/products">Решения</a>
+    <a href="/cabinet/orders">Заявки</a>
+    <a href="/cabinet/pilots">Пилоты</a>
+    <a href="/cabinet/cases">Кейсы</a>
+    <a href="/cabinet/diagnostics">Диагностики</a>
+    <a href="/cabinet/microtasks">Микрозадачи</a>
+    <a href="/cabinet/mentor">Наставничество</a>
+    <a href="/cabinet/reviews">Отзывы</a>
+    <a href="/cabinet/questions">Вопросы</a>
+    <a href="/cabinet/promotions">Акции</a>
+    <a href="/cabinet/promo-codes">Промокоды</a>
+    <a href="/cabinet/profile">Профиль</a>
+</nav>
 @RenderBody()

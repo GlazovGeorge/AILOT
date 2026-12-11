@@ -68,6 +68,27 @@ public sealed class Pilot
     /// <summary>Account of the executor who runs the pilot.</summary>
     public string ExecutorUserId { get; private set; } = string.Empty;
 
+    /// <summary>Account of the mentor responsible for a team pilot, if the pilot runs as a team.</summary>
+    public string? MentorUserId { get; private set; }
+
+    /// <summary>Name of the starting specialist who does the work under the mentor's review.</summary>
+    public string? JuniorName { get; private set; }
+
+    /// <summary>
+    /// Assigns the team: the mentor answers for the result of the pilot, the starting specialist does
+    /// the work under the mentor's acceptance.
+    /// </summary>
+    public void AssignTeam(string mentorUserId, string juniorName)
+    {
+        if (string.IsNullOrWhiteSpace(mentorUserId) || string.IsNullOrWhiteSpace(juniorName))
+        {
+            throw new ArgumentException("Team pilot requires both a mentor and a starting specialist.");
+        }
+
+        MentorUserId = mentorUserId.Trim();
+        JuniorName = juniorName.Trim();
+    }
+
     /// <summary>Current state.</summary>
     public PilotStatus Status { get; private set; }
 

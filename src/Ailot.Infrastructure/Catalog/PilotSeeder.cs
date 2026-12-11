@@ -31,6 +31,7 @@ public static class PilotSeeder
         var confirmed = new Pilot("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", userId, now);
         confirmed.Start(now);
         confirmed.Confirm(now);
+        confirmed.AssignTeam("mentor-1", "Аня Крылова");
         var draft = new Pilot("Чат-бот первичного отбора", "Проверка сценария", userId, now);
         db.Pilots.AddRange(running, confirmed, draft);
         db.ConfirmedCases.AddRange(

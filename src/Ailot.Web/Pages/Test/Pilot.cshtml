@@ -76,5 +76,14 @@
             <div class="sys-kv"><span class="k">Статус</span><span class="v">@PilotModel.StatusLabel(pilot.Status)</span></div>
             <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>
         </div>
+        @if (pilot.MentorUserId is not null)
+        {
+            <div class="sys-card" style="margin-top:16px">
+                <div class="sys-sub" style="margin-bottom:8px">Команда</div>
+                <div class="sys-small"><strong>Сергей Ланев</strong> · наставник · отвечает за результат</div>
+                <div class="sys-small sys-muted" style="margin-top:4px">@pilot.JuniorName · начинающий · работа под приёмкой наставника</div>
+                <div class="sys-small" style="color:var(--sys-ok);margin-top:8px">Цена ниже рыночной, риск покрыт эскроу и приёмкой наставника.</div>
+            </div>
+        }
     }
 </section>

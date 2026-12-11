@@ -1,0 +1,85 @@
+@page
+@{
+    ViewData["Title"] = "Подбор исполнителей — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Подбор исполнителей</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div>
+            <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Кто может выполнить задачу</h1>
+            <div class="sys-small sys-muted">Задача: «Сократить время ответа клиенту и разгрузить менеджеров»</div>
+        </div>
+        <div class="sys-chips">
+            <span class="sys-chip">Отрасль: оптовая торговля</span>
+            <span class="sys-chip">Стек: обработка текстов</span>
+            <span class="sys-chip">Кейсы: подтверждённые</span>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="sys-2col">
+        <div class="sys-card">
+            <div class="sys-spread" style="margin-bottom:12px">
+                <div style="display:flex;gap:12px;align-items:center">
+                    <span class="sys-avatar">ПИ</span>
+                    <div>
+                        <div class="sys-b" style="font-size:15.5px">Практика ИИ</div>
+                        <div class="sys-small sys-muted">Студия</div>
+                    </div>
+                </div>
+                <span class="sys-chip">4 из 4 · 100 %</span>
+            </div>
+            <div class="sys-kv"><span class="k">Отрасль</span><span class="v">Оптовая торговля, Дистрибуция</span></div>
+            <div class="sys-kv"><span class="k">Стек</span><span class="v">Обработка текстов, Интеграции с CRM</span></div>
+            <div class="sys-kv"><span class="k">Подтверждённые пилоты</span><span class="v"><strong>4 из 4</strong> · индекс <strong>100 %</strong></span></div>
+            <div class="sys-kv"><span class="k">Пилот</span><span class="v">120 000 ₽ · 2 нед</span></div>
+            <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;margin-top:12px;padding:12px">
+                <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ПРИМЕР КЕЙСА <span class="sys-tag sys-tag-ex">пример</span></div>
+                <div class="sys-small sys-b">ИИ-обработка заявок, оптовик стройматериалов</div>
+                <div class="sys-small sys-muted" style="margin-top:4px">Медиана времени ответа: план <strong>≤ 30 мин</strong> → факт <strong style="color:var(--sys-ok)">24 мин</strong> · подтверждено платформой</div>
+            </div>
+            <div style="margin-top:12px">
+                <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ПОЧЕМУ ПОДОШЁЛ</div>
+                <div class="sys-small">✓ Отрасль совпадает: оптовая торговля стройматериалами</div>
+                <div class="sys-small" style="margin-top:4px">✓ 4 подтверждённых пилота из 4 — все с обработкой текстов</div>
+                <div class="sys-small" style="margin-top:4px">✓ Есть кейс с той же метрикой: медиана времени ответа</div>
+            </div>
+            <div class="sys-actions" style="margin-top:16px">
+                <a class="sys-btn sys-btn-pri" href="/Test/Pilot">Начать пилот →</a>
+                <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Sellers">Профиль</a>
+            </div>
+        </div>
+        <div class="sys-card">
+            <div class="sys-spread" style="margin-bottom:12px">
+                <div style="display:flex;gap:12px;align-items:center">
+                    <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">ИЦ</span>
+                    <div>
+                        <div class="sys-b" style="font-size:15.5px">ИИ-цех</div>
+                        <div class="sys-small sys-muted">Команда «начинающий + наставник»</div>
+                    </div>
+                </div>
+                <span class="sys-chip">7 из 7 · 100 %</span>
+            </div>
+            <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;padding:12px;margin-bottom:12px">
+                <div class="sys-small" style="margin-bottom:6px"><strong>Сергей Ланев</strong> · наставник · 7 из 7 подтверждённых</div>
+                <div class="sys-small sys-muted" style="margin-bottom:10px">Отвечает за результат пилота и принимает работу</div>
+                <div class="sys-small" style="margin-bottom:6px"><strong>Аня Крылова</strong> · начинающий · разметка, промпты</div>
+                <div class="sys-small sys-muted" style="margin-bottom:10px">Выполняет работы под приёмкой наставника</div>
+                <div class="sys-small" style="color:var(--sys-ok);font-weight:600">92 000 ₽ — на 23 % ниже цены студии при тех же KPI <span class="sys-tag sys-tag-ex">пример</span></div>
+            </div>
+            <div class="sys-kv"><span class="k">Отрасль</span><span class="v">Торговля, Услуги</span></div>
+            <div class="sys-kv"><span class="k">Стек</span><span class="v">Обработка текстов</span></div>
+            <div class="sys-kv"><span class="k">Подтверждённые пилоты</span><span class="v"><strong>7 из 7</strong> · индекс <strong>100 %</strong></span></div>
+            <div class="sys-kv"><span class="k">Пилот</span><span class="v">92 000 ₽ · 3 нед</span></div>
+            <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;margin-top:12px;padding:12px">
+                <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ПРИМЕР КЕЙСА <span class="sys-tag sys-tag-ex">пример</span></div>
+                <div class="sys-small sys-b">ИИ-ответы на типовые вопросы, торговля электрикой</div>
+                <div class="sys-small sys-muted" style="margin-top:4px">Доля ошибок: план <strong>≤ 2 %</strong> → факт <strong style="color:var(--sys-ok)">1,2 %</strong> · подтверждено платформой</div>
+            </div>
+            <div class="sys-actions" style="margin-top:16px">
+                <a class="sys-btn sys-btn-pri" href="/Test/Pilot">Начать пилот →</a>
+            </div>
+        </div>
+    </div>
+</section>

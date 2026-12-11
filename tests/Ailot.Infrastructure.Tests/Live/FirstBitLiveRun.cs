@@ -35,6 +35,7 @@ public class FirstBitLiveRun
             Model = Model,
             TimeoutSeconds = 900,
             MaxInputChars = 24_000,
+            ReasoningEffort = "none",
         };
         var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
         var pageOptions = new PageCollectorOptions

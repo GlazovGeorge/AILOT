@@ -1,0 +1,61 @@
+@page
+@{
+    ViewData["Title"] = "Подтверждение KPI — AILOT";
+}
+<section class="sys-wrap" style="max-width:900px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <span class="sys-pill sys-st-amber"><span class="dot"></span>Результат на подтверждении</span>
+            <span class="sys-tag sys-tag-ex">пример</span>
+        </div>
+        <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Pilot">← К пилоту</a>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Подтверждение KPI · факт против порога</h1>
+    <div class="sys-small" style="color:var(--sys-warn);font-weight:600;margin-bottom:16px">Дедлайн KPI: 26.12.2026 — виден заказчику, исполнителю и оператору</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-tscroll" style="border:none">
+            <table class="sys-tbl">
+                <thead><tr><th>Метрика</th><th>Порог (план)</th><th>Факт из базы</th><th>Вердикт</th><th>Как меряли</th></tr></thead>
+                <tbody>
+                    <tr>
+                        <td class="sys-b">Медиана времени ответа</td>
+                        <td>≤ 30 мин</td>
+                        <td class="sys-b">24 мин</td>
+                        <td><span class="sys-pill sys-st-ok">✓ ≤ порога</span></td>
+                        <td class="sys-small sys-muted">Журнал чата + CRM, 14 дней</td>
+                    </tr>
+                    <tr>
+                        <td class="sys-b">Доля ошибок</td>
+                        <td>≤ 2 %</td>
+                        <td class="sys-b">1,4 %</td>
+                        <td><span class="sys-pill sys-st-ok">✓ ≤ порога</span></td>
+                        <td class="sys-small sys-muted">Ручная выборка 50 диалогов</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="sys-small sys-faint" style="margin-top:8px">Фактические значения — из базы замеров, не из слов сторон. Ничего не выдумано <span class="sys-tag sys-tag-ex">пример</span></div>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Приложения к замеру</div>
+        <div class="sys-chips">
+            <a class="sys-chip" href="#">📄 Отчёт по замерам.pdf · 182 КБ</a>
+            <a class="sys-chip" href="#">↗ Скриншот выгрузки CRM.png · 96 КБ</a>
+        </div>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px">
+        <div class="sys-card" style="flex:1;min-width:240px">
+            <div class="sys-b sys-small" style="margin-bottom:8px">Заказчик · ООО «Ромашка»</div>
+            <div class="sys-small sys-muted" style="margin-bottom:12px">Подпись означает: факт сверен с порогом, разногласий нет.</div>
+            <a class="sys-btn sys-btn-ok sys-btn-sm" style="width:100%" href="/Test/Kpi">Подтверждаю результат</a>
+        </div>
+        <div class="sys-card" style="flex:1;min-width:240px">
+            <div class="sys-b sys-small" style="margin-bottom:8px">Исполнитель · Практика ИИ</div>
+            <div class="sys-small sys-muted" style="margin-bottom:12px">Подпись означает: факт сверен с порогом, разногласий нет.</div>
+            <a class="sys-btn sys-btn-ok sys-btn-sm" style="width:100%" href="/Test/Kpi">Подтверждаю результат</a>
+        </div>
+    </div>
+    <div class="sys-actions">
+        <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Pilot">Открыть спор — решает владелец платформы</a>
+    </div>
+</section>

@@ -67,6 +67,20 @@ public class OpenAiCompatibleChatClientTests
         Assert.Equal("система", messages[0].GetProperty("content").GetString());
         Assert.Equal("user", messages[1].GetProperty("role").GetString());
         Assert.Equal("вопрос", messages[1].GetProperty("content").GetString());
+        Assert.False(request.RootElement.TryGetProperty("reasoning_effort", out _));
+    }
+
+    [Fact]
+    public async Task CompleteAsync_ReasoningEffortConfigured_IsSent()
+    {
+        var options = DefaultOptions();
+        options.ReasoningEffort = "none";
+        var (client, handler) = Create((_, _) => Task.FromResult(Answer("ответ")), options);
+
+        await client.CompleteAsync("система", "вопрос", 200, CancellationToken.None);
+
+        using var request = JsonDocument.Parse(handler.Body!);
+        Assert.Equal("none", request.RootElement.GetProperty("reasoning_effort").GetString());
     }
 
     [Theory]

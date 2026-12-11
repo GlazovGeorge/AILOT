@@ -45,6 +45,13 @@ internal sealed class OpenAiCompatibleChatClient(
             ["max_tokens"] = maxOutputTokens,
         };
 
+        if (!string.IsNullOrWhiteSpace(options.Value.ReasoningEffort))
+        {
+            // Provider-specific knob: some gateways let a model spend the whole answer budget on hidden
+            // reasoning and return empty content. It is a setting because gateways differ.
+            payload["reasoning_effort"] = options.Value.ReasoningEffort;
+        }
+
         using var request = new HttpRequestMessage(HttpMethod.Post, BuildCompletionsUri())
         {
             Content = JsonContent.Create(payload),

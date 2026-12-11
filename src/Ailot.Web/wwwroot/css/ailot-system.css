@@ -217,5 +217,12 @@ html[data-theme="dark"] {
 .sys-avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(120deg, var(--sys-primary), var(--sys-accent)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: .85em; flex: none; }
 .sys-crit { margin-top: 34px; border-top: 1px dashed var(--sys-line2); padding: 14px 0 6px; display: flex; gap: 10px; align-items: flex-start; color: var(--sys-muted); font-size: .85em; }
 .sys-input-inline { width: 100%; }
+details.sys-rules { border: 1px solid var(--sys-line); border-radius: var(--sys-radius-s); background: var(--sys-surface2); }
+details.sys-rules summary { padding: 10px 14px; font-weight: 600; font-size: .9em; cursor: pointer; list-style: none; }
+details.sys-rules summary::-webkit-details-marker { display: none; }
+details.sys-rules summary::before { content: '▸ '; color: var(--sys-faint); }
+details.sys-rules[open] summary::before { content: '▾ '; }
+details.sys-rules .rbody { padding: 0 14px 12px; }
+
 
 

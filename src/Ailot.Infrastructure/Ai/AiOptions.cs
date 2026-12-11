@@ -21,4 +21,10 @@ public sealed class AiOptions
 
     /// <summary>Upper bound of the source text sent to the model in one prompt.</summary>
     public int MaxInputChars { get; set; } = 40_000;
+
+    /// <summary>
+    /// Optional reasoning effort passed to the gateway, e.g. <c>none</c> for models whose "thinking"
+    /// consumes the whole answer budget. Empty means "do not send the field": gateways differ.
+    /// </summary>
+    public string ReasoningEffort { get; set; } = string.Empty;
 }

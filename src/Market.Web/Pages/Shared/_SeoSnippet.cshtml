@@ -1,0 +1,17 @@
+@model Market.Web.Seo.SeoSnippetViewModel
+@using Market.Web.Seo
+<section class="seo-snippet" aria-label="Предпросмотр сниппета">
+    <h2>Предпросмотр сниппета</h2>
+    <p class="seo-snippet-title">@Model.Snippet.Title — @Model.BrandName</p>
+    <p class="seo-snippet-description">@Model.Snippet.Description</p>
+    <p class="muted">H1: @Model.Snippet.H1</p>
+    @if (Model.TitleTooLong)
+    {
+        <p class="field-hint" role="alert">Заголовок длиннее @SeoFormulas.VisibleTitleLength знаков (@Model.Snippet.Title.Length) — поисковик обрежет хвост.</p>
+    }
+    @if (Model.DescriptionTooLong)
+    {
+        <p class="field-hint" role="alert">Описание длиннее @SeoFormulas.DescriptionLength знаков (@Model.Snippet.Description.Length) — поисковик обрежет хвост.</p>
+    }
+    <p class="muted">Пустое поле — действует формула страницы.</p>
+</section>

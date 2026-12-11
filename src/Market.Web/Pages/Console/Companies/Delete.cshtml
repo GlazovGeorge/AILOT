@@ -1,0 +1,28 @@
+@page "/console/companies/delete/{id:int}"
+@model Market.Web.Pages.Console.Companies.DeleteModel
+@{
+    ViewData["Title"] = "Удаление юрлица";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Юрлица", "/console/companies"),
+        (Model.CompanyName, $"/console/companies/edit/{Model.Id}"), ("Удаление", null),
+    };
+}
+
+<h1>Удалить юрлицо «@Model.CompanyName»?</h1>
+
+<p>Действие необратимо. Чтобы подтвердить, наберите название юрлица точно как оно есть: <strong>@Model.CompanyName</strong></p>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <partial name="_ErrorState" model="Model.Error" />
+}
+
+<form method="post">
+    <label>
+        Название юрлица
+        <input asp-for="Confirmation" required autocomplete="off" />
+    </label>
+    <button type="submit">Удалить</button>
+    <a href="/console/companies/edit/@Model.Id">Отмена</a>
+</form>

@@ -1,0 +1,146 @@
+@page "/checkout"
+@model CheckoutModel
+@using Microsoft.AspNetCore.Mvc.ModelBinding
+@{
+    ViewData["Title"] = "Оформление заказа";
+    bool HasError(string key) => ViewData.ModelState.GetFieldValidationState(key) == ModelValidationState.Invalid;
+}
+
+<h1>Оформление заказа</h1>
+
+@if (Model.IsBlockedBuyer)
+{
+    <div class="notice" role="alert">
+        <span class="notice-title">Оформление недоступно</span>
+        Ваша учётная запись заблокирована площадкой — оформить заказ под ней нельзя.
+        Корзина сохранена. Если вы считаете это ошибкой, напишите площадке.
+    </div>
+    @* Формы и корзины для заблокированного покупателя нет вовсе — дальше страница не выводится. *@
+    return;
+}
+
+<noscript>
+    <p>Оформление заказа работает только с включённым JavaScript.</p>
+</noscript>
+
+@* Обёртка держит `hidden`, а не сам `.empty-state`: у класса свой `display: flex`,
+   который в CSS перебивает `[hidden] { display: none }` браузера — оба правила
+   одной специфичности, но правило стилей позже в каскаде. *@
+<div id="checkout-empty" hidden>
+    <div class="empty-state">
+        <h2>В корзине нет доступных товаров</h2>
+        <p>Выберите товар в каталоге — он появится здесь.</p>
+        <p><a class="btn btn-primary" asp-page="/Catalog">В каталог</a></p>
+    </div>
+</div>
+
+<div id="checkout-root" hidden>
+    <div class="checkout-page">
+        <div>
+            @if (Model.ChangeNotices.Count > 0)
+            {
+                <div class="notice">
+                    <div>
+                        <div class="notice-title">Состав заказа изменился</div>
+                        <ul>
+                            @foreach (var notice in Model.ChangeNotices)
+                            {
+                                <li>@notice</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            @{ var formErrors = ViewData.ModelState[string.Empty]?.Errors; }
+            @if (formErrors is { Count: > 0 })
+            {
+                <div class="error-state" role="alert">
+                    @foreach (var error in formErrors)
+                    {
+                        <p>@error.ErrorMessage</p>
+                    }
+                </div>
+            }
+
+            <form method="post" class="checkout-form" id="checkout-form">
+                <div class="hp-field" aria-hidden="true">
+                    <label asp-for="Input.Website">Сайт</label>
+                    <input asp-for="Input.Website" tabindex="-1" autocomplete="off" />
+                </div>
+                <input type="hidden" asp-for="Input.Reference" />
+                <input type="hidden" asp-for="Input.Step" id="checkout-step-value" />
+
+                <div id="checkout-step-1">
+                    <h2>Шаг 1 из 2 — контакты</h2>
+                    <div class="field @(HasError("Input.Name") ? "has-error" : "")">
+                        <label asp-for="Input.Name">Имя</label>
+                        <input asp-for="Input.Name" autocomplete="name" />
+                        <span class="field-error" asp-validation-for="Input.Name"></span>
+                    </div>
+                    <div class="field @(HasError("Input.Phone") ? "has-error" : "")">
+                        <label asp-for="Input.Phone">Телефон</label>
+                        <input asp-for="Input.Phone" autocomplete="tel" />
+                        <span class="field-error" asp-validation-for="Input.Phone"></span>
+                    </div>
+                    <div class="field @(HasError("Input.Email") ? "has-error" : "")">
+                        <label asp-for="Input.Email">Почта</label>
+                        @if (Model.IsBuyer)
+                        {
+                            <input asp-for="Input.Email" autocomplete="email" readonly />
+                        }
+                        else
+                        {
+                            <input asp-for="Input.Email" autocomplete="email" />
+                        }
+                        <span class="field-error" asp-validation-for="Input.Email"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="Input.Comment">Комментарий (необязательно)</label>
+                        <textarea asp-for="Input.Comment" rows="3"></textarea>
+                    </div>
+                    <div class="field @(HasError("Input.PromoCode") ? "has-error" : "")">
+                        <label asp-for="Input.PromoCode">Промокод (необязательно)</label>
+                        <input asp-for="Input.PromoCode" autocomplete="off" maxlength="50" />
+                        <span class="field-error" asp-validation-for="Input.PromoCode"></span>
+                        <span class="field-hint">Скидка по промокоду считается при оформлении и действует на товары того продавца, который его выдал.</span>
+                    </div>
+                    @if (Model.IsBuyer)
+                    {
+                        <p class="consent-row">
+                            Согласие на обработку данных дано при регистрации
+                            @(Model.BuyerConsentAtUtc?.ToString("dd.MM.yyyy"))
+                        </p>
+                    }
+                    else
+                    {
+                        <label class="consent-row @(HasError("Input.ConsentAccepted") ? "has-error" : "")">
+                            <input asp-for="Input.ConsentAccepted" type="checkbox" />
+                            @* Рабочая формулировка — окончательный текст согласия ещё предстоит утвердить владельцу. *@
+                            <span>@Model.ConsentText</span>
+                        </label>
+                        <span class="field-error" asp-validation-for="Input.ConsentAccepted"></span>
+                    }
+
+                    <button class="btn btn-primary" type="button" id="checkout-next">Далее — проверить состав</button>
+                </div>
+
+                <div id="checkout-step-2" hidden>
+                    <h2>Шаг 2 из 2 — проверка состава</h2>
+                    <div id="checkout-composition"></div>
+                    <div id="checkout-items"></div>
+
+                    <p class="field-hint">Стоимость доставки рассчитает продавец при подтверждении.</p>
+
+                    <button class="btn btn-secondary" type="button" id="checkout-back">← Назад, изменить контакты</button>
+                    <button class="btn btn-primary" type="submit">Оформить заказ</button>
+                </div>
+            </form>
+        </div>
+        <aside id="checkout-summary" class="cart-summary"></aside>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/checkout.js" asp-append-version="true"></script>
+}

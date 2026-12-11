@@ -1,0 +1,45 @@
+@page "/console/seo"
+@model Market.Web.Pages.Console.Seo.IndexModel
+@using Market.Domain
+@using Market.Web.Seo
+@{
+    ViewData["Title"] = "SEO площадки";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("SEO площадки", null) };
+}
+
+<list-shell title="SEO площадки">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для правки SEO площадки.")" />
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <partial name="_ErrorState" model="Model.ErrorMessage" />
+        }
+
+        <p class="muted">Страницы без своей сущности: главная, каталог, поиск, продавцы. Пустое поле — формула страницы.</p>
+
+        @foreach (var row in Model.Rows)
+        {
+            <section class="seo-route">
+                <h2>@RouteSeo.DefaultTitle(row.Item.Route) <code>@row.Item.Route</code></h2>
+                <form method="post" class="form-row">
+                    <input type="hidden" name="route" value="@row.Item.Route" />
+                    <label>Title
+                        <input name="title" value="@row.Item.Title" maxlength="@SeoFields.MaxTitleLength" />
+                    </label>
+                    <label>H1
+                        <input name="h1" value="@row.Item.H1" maxlength="@SeoFields.MaxH1Length" />
+                    </label>
+                    <label>Description
+                        <input name="description" value="@row.Item.Description" maxlength="@SeoFields.MaxDescriptionLength" />
+                    </label>
+                    <button class="btn btn-primary" type="submit">Сохранить</button>
+                </form>
+                <partial name="_SeoSnippet" model="row.Preview" />
+            </section>
+        }
+    }
+</list-shell>

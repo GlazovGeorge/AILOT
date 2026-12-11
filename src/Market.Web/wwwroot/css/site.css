@@ -1,0 +1,1164 @@
+/* ============================================================================
+   GLAZOV.MARKET2 — дизайн-система витрины
+   Словарь токенов и классов витрины: каркас, шапка, подвал, каталог, карточка
+   товара, поиск, свободный запрос, переключатель темы.
+   Имена — контракт: экраны опираются на них, свои классы рядом не заводятся.
+   Облик — язык glazov.tech — это один набор токенов ниже (светлая и тёмная
+   тема). Литерал облика в правиле запрещён: цвет, шрифт, регистр заголовков,
+   разрядка меток — только через переменную, чтобы облик менялся в одном месте.
+   allow: img/no-photo.svg — картинка не видит переменных страницы; цвета нейтральные, читаемые на фонах обеих тем
+   ============================================================================ */
+
+@import url("/fonts/fonts.css");
+
+/* --- ТОКЕНЫ: одна система имён, два набора значений. ----------------------
+   Светлая — основная: клиент ставит data-theme="light", пока выбора нет.
+   Тёмная  — явным выбором data-theme="dark" ИЛИ системной темой при
+   отсутствии атрибута (явный выбор «Авто»; без JS — честная деградация).
+   Тему на <html> ставит клиент; этот файл темы не переключает. */
+:root {
+  /* Родные элементы (флажки, поля даты, полосы прокрутки) рисуются в цвете темы. */
+  color-scheme: light;
+  --bg: #F3F2EE;
+  --surface: #FAF9F6;
+  --surface-2: #EAE8E2;
+  --ink: #141414;
+  --ink-2: #4A4A46;
+  --line: #C9C7C0;
+  --line-strong: #85827A;
+  --accent: #3D5A4A;        /* маркер: линии, углы, иконки */
+  --accent-ink: #3D5A4A;    /* акцент для текста: в светлой теме тот же цвет — 6.8:1 на фоне */
+  --btn-bg: #3D5A4A;
+  --btn-bg-hover: #141414;  /* наведение уводит кнопку в чёрный, как на glazov.tech */
+  --btn-fg: #F3F2EE;
+  --hover-wash: rgba(61, 90, 74, .06);
+  --danger: #A6362A;        /* отказ и ошибка: проходит порог текста в обеих темах */
+
+  --invert-bg: #141414;     /* тёмная плашка внутри любой темы — подвал */
+  --invert-ink: #F3F2EE;
+  --invert-dim: #A5A39C;
+  --invert-accent: #8DB09D;
+  --invert-line: #2E2E2B;
+
+  --container: 1280px;
+  --gap: 24px;
+  --gap-sm: 12px;
+  --radius: 0;               /* острые углы — характер системы, унаследован из v1 */
+
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-text: 'Inter', system-ui, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* Регистр заголовков, разрядка меток и значок-метка — тоже облик, а не литерал правила. */
+  --display-case: none;
+  --display-tracking-shift: -.035em;
+  --label-spread: 1.7;
+  --tag-bg: #E8EDE9;
+  --tag-ink: #3D5A4A;
+  --tag-line: #E8EDE9;
+
+  /* Главная: миллиметровка первого экрана, круг «живой» точки, колонка номера раздела. */
+  --grid-line: rgba(61, 90, 74, .08);
+  --grid-step: 80px;
+  --live-ping: rgba(61, 90, 74, .35);
+  --label-col: 150px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --grid-line: rgba(237, 236, 230, .05); --live-ping: rgba(157, 192, 172, .35);
+    --bg: #121211; --surface: #1A1A18; --surface-2: #24241F;
+    --ink: #EDECE6; --ink-2: #A8A69E;
+    --line: #2F2F2B; --line-strong: #77756D;
+    --accent: #6E9580; --accent-ink: #9DC0AC;
+    --btn-bg: #3D5A4A; --btn-bg-hover: #4B6D5A; --btn-fg: #EDECE6;
+    --hover-wash: rgba(237, 236, 230, .06);
+    --danger: #E8907A;
+    --invert-bg: #1E1E1B; --invert-ink: #EDECE6; --invert-dim: #A8A69E;
+    --invert-accent: #9DC0AC; --invert-line: #33332F;
+    --tag-bg: #24302A; --tag-ink: #9DC0AC; --tag-line: #24302A;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --grid-line: rgba(237, 236, 230, .05); --live-ping: rgba(157, 192, 172, .35);
+  --bg: #121211; --surface: #1A1A18; --surface-2: #24241F;
+  --ink: #EDECE6; --ink-2: #A8A69E;
+  --line: #2F2F2B; --line-strong: #77756D;
+  --accent: #6E9580; --accent-ink: #9DC0AC;
+  --btn-bg: #3D5A4A; --btn-bg-hover: #4B6D5A; --btn-fg: #EDECE6;
+  --hover-wash: rgba(237, 236, 230, .06);
+  --danger: #E8907A;
+  --invert-bg: #1E1E1B; --invert-ink: #EDECE6; --invert-dim: #A8A69E;
+  --invert-accent: #9DC0AC; --invert-line: #33332F;
+  --tag-bg: #24302A; --tag-ink: #9DC0AC; --tag-line: #24302A;
+}
+
+/* --- БАЗА -------------------------------------------------------------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 15px;
+  line-height: 1.55;
+}
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3, h4, p, ul { margin: 0; }
+ul { padding: 0; list-style: none; }
+
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.vh {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* Ловушка-honeypot формы саморегистрации: скрыта визуально, но не display:none —
+   так её видят простые боты, а не люди. */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.skip-link {
+  position: absolute; left: -9999px; top: 0; z-index: 100;
+  background: var(--ink); color: var(--bg);
+  padding: 12px 18px; text-decoration: none;
+}
+.skip-link:focus { left: var(--gap); top: var(--gap); }
+
+.container { max-width: var(--container); margin: 0 auto; padding: 0 var(--gap); }
+.mono { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: calc(.08em * var(--label-spread)); }
+
+/* --- ИКОНКИ ---------------------------------------------------------------
+   Одна система: спрайт /img/icons.svg, контур 24×24, цвет — currentColor (иконка
+   всегда цвета своего текста и сама живёт в обеих темах). Emoji и шрифты-иконки
+   не используются. Иконка сопровождает слово, а не заменяет его. Исключение —
+   места на одну иконку, где смысл ясен по соседству: меню и корзина шапки на узком
+   экране, кнопка поиска в поле, голосовой ввод в поле запроса; слово у них остаётся
+   для экранного чтения (.vh, .header-label или aria-label). Декоративная иконка
+   рядом со словом — aria-hidden="true". */
+.icon { display: inline-block; flex: 0 0 auto; width: 18px; height: 18px; vertical-align: -4px; }
+
+/* --- ШАПКА И НАВИГАЦИЯ ---------------------------------------------------
+   До 900px — сетка: логотип · «Меню» · корзина; раскрытая панель (разделы и тема);
+   поиск строкой. От 900px — одна строка: логотип, разделы, тема, поиск, корзина. */
+.site-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.site-header .container {
+  display: grid; grid-template-columns: 1fr auto auto; align-items: center;
+  column-gap: var(--gap-sm); row-gap: 10px; padding-top: 10px; padding-bottom: 10px;
+}
+.logo-link {
+  font-family: var(--font-display); font-weight: 600; font-size: 20px;
+  letter-spacing: calc(.02em + var(--display-tracking-shift)); text-transform: var(--display-case); text-decoration: none; color: var(--ink);
+  min-height: 40px; display: inline-flex; align-items: center;
+}
+/* Точка после названия площадки — подпись glazov.tech; в подвале — своим цветом. */
+.brand-dot { color: var(--accent); }
+.site-footer .brand-dot { color: var(--invert-accent); }
+.nav-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--line-strong); background: transparent;
+  color: var(--ink); cursor: pointer; font-family: var(--font-mono); font-size: 11px;
+  letter-spacing: calc(.08em * var(--label-spread)); text-transform: uppercase;
+}
+.nav-toggle[aria-expanded="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+/* Раскрытое меню показывает крестик: та же кнопка его и закрывает. */
+.nav-toggle .icon-close, .nav-toggle[aria-expanded="true"] .icon-open { display: none; }
+.nav-toggle[aria-expanded="true"] .icon-close { display: inline-block; }
+.header-cart {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-width: 44px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line); font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.08em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink); text-decoration: none; white-space: nowrap;
+}
+.header-cart:hover, .header-cart[aria-current="page"] { border-color: var(--accent); color: var(--accent-ink); }
+/* Число позиций — плашкой цвета текста; пустая корзина плашки не показывает. */
+.header-cart-count {
+  min-width: 18px; padding: 0 5px; background: var(--ink); color: var(--bg);
+  font-size: 11px; line-height: 18px; letter-spacing: 0; text-align: center;
+}
+.header-cart-count:empty { display: none; }
+/* Узкий экран: у меню и корзины видна только иконка, слово — для экранного чтения. */
+@media (max-width: 899px) {
+  .header-label {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+.header-panel { grid-column: 1 / -1; display: grid; gap: var(--gap-sm); padding: 6px 0 4px; border-top: 1px solid var(--line); }
+html.js .header-panel:not(.is-open) { display: none; }
+.site-header .search-bar { grid-column: 1 / -1; }
+.main-nav { display: grid; }
+.main-nav a {
+  display: flex; align-items: center; min-height: 44px;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: calc(.08em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2); text-decoration: none;
+}
+.main-nav a:hover, .main-nav a[aria-current="page"] { color: var(--accent-ink); }
+@media (min-width: 900px) {
+  .site-header .container {
+    display: flex; align-items: center; gap: var(--gap); min-height: 72px; padding-top: 12px; padding-bottom: 12px;
+  }
+  .nav-toggle { display: none; }
+  html.js .header-panel:not(.is-open), .header-panel {
+    display: flex; align-items: center; gap: var(--gap); margin-left: auto; padding: 0; border: 0;
+  }
+  .main-nav { display: flex; flex-wrap: wrap; gap: 12px; }
+  .main-nav a { min-height: 0; font-size: 11px; }
+  /* Поиск сжимается первым: меню при подписях облика не переносится на вторую строку. */
+  .site-header .search-bar { flex: 0 100 210px; min-width: 180px; }
+  .header-cart { order: 10; }
+}
+
+/* Место под переключатель темы (Авто/День/Ночь) — разметка и логика
+   подключаются отдельно; здесь только зона размером с кнопку. */
+.theme-slot { min-width: 32px; min-height: 32px; }
+
+/* --- ПОДВАЛ (тёмная плашка в любой теме) --------------------------------
+   Колонка названия площадки со слоганом из настроек и колонки ссылок; подвал
+   один на все страницы. */
+.site-footer { background: var(--invert-bg); color: var(--invert-ink); border-top: 1px solid var(--invert-line); }
+.footer-cols {
+  display: grid; grid-template-columns: 1fr; gap: var(--gap);
+  padding: 40px 0;
+}
+.footer-col-title {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.08em * var(--label-spread)); text-transform: uppercase;
+  color: var(--invert-accent); margin-bottom: 12px;
+}
+.footer-cols p + p { margin-top: 6px; }
+.footer-cols a { color: var(--invert-dim); text-decoration: none; }
+.footer-cols a:hover { color: var(--invert-accent); }
+.footer-brand-name {
+  font-family: var(--font-display); font-weight: 500; font-size: 30px; line-height: 1;
+  letter-spacing: calc(-.01em + var(--display-tracking-shift)); color: var(--invert-ink);
+}
+.footer-brand-tag { color: var(--invert-dim); font-size: 14px; max-width: 34ch; }
+.footer-cols .footer-brand-tag { margin-top: 14px; } /* перебивает отступ «p + p» колонок */
+.footer-legal {
+  border-top: 1px solid var(--invert-line); padding: 16px 0;
+  font-size: 12px; color: var(--invert-dim);
+}
+.site-footer a:focus-visible { outline-color: var(--invert-ink); }
+
+@media (min-width: 768px) {
+  .footer-cols { display: flex; flex-wrap: wrap; gap: 32px 40px; padding: 56px 0 48px; }
+  .footer-cols > div { flex: 1 1 160px; }
+  .footer-cols > .footer-brand { flex: 2 1 280px; }
+}
+
+/* --- КНОПКИ -------------------------------------------------------------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px; border: 1px solid transparent; border-radius: var(--radius);
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: calc(.06em * var(--label-spread)); text-transform: uppercase;
+  text-decoration: none; cursor: pointer; background: none;
+}
+.btn-primary { background: var(--btn-bg); color: var(--btn-fg); }
+.btn-primary:hover { background: var(--btn-bg-hover); }
+.btn-primary:disabled, .btn-primary[aria-disabled="true"] {
+  background: var(--line); color: var(--ink-2); cursor: not-allowed;
+}
+.btn-secondary { color: var(--ink); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: var(--ink); background: var(--hover-wash); }
+.btn-secondary:disabled, .btn-secondary[aria-disabled="true"] {
+  color: var(--ink-2); border-color: var(--line); cursor: not-allowed;
+}
+
+/* --- ПОЛЯ ВВОДА И ПОИСК --------------------------------------------------- */
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2);
+}
+.field input, .field select, .field textarea {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius); background: var(--surface); color: var(--ink);
+  font-family: var(--font-text); font-size: 15px;
+}
+.field input::placeholder, .field textarea::placeholder { color: var(--ink-2); }
+
+/* Поиск в шапке */
+.search-bar { position: relative; display: flex; align-items: stretch; border: 1px solid var(--line-strong); }
+.search-bar input {
+  flex: 1; min-width: 0; border: 0; background: var(--surface); color: var(--ink);
+  padding: 0 14px; min-height: 44px; font-family: var(--font-text); font-size: 14px;
+}
+.search-bar button {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; background: var(--btn-bg); color: var(--btn-fg);
+  min-width: 44px; min-height: 44px; cursor: pointer;
+}
+.search-bar button:hover { background: var(--btn-bg-hover); }
+
+/* Подсказки поиска */
+.suggest[hidden] { display: none; }
+.suggest {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 150;
+  background: var(--surface); border: 1px solid var(--line-strong); border-top: 0;
+  max-height: 60vh; overflow-y: auto;
+}
+.suggest-group + .suggest-group { border-top: 1px solid var(--line); }
+.suggest-group-title {
+  padding: 8px 14px 4px; font-family: var(--font-mono); font-size: 10px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2);
+}
+.suggest-item {
+  display: block; padding: 8px 14px; color: var(--ink); text-decoration: none; font-size: 14px;
+}
+.suggest-item:hover, .suggest-item.is-active { background: var(--hover-wash); }
+
+/* Свободный запрос на главной («опишите, для чего нужно устройство») —
+   поле + место под кнопку микрофона (голосовой ввод уже работает). */
+.prompt-field {
+  display: flex; align-items: stretch; border: 1px solid var(--line-strong);
+  background: var(--surface); max-width: 640px;
+}
+.prompt-field textarea {
+  flex: 1; border: 0; background: transparent; color: var(--ink); resize: none;
+  padding: 14px 16px; font-family: var(--font-text); font-size: 15px; min-height: 56px;
+}
+.voice-slot { display: flex; }
+.prompt-field .mic-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0; border-left: 1px solid var(--line); background: transparent;
+  color: var(--ink-2); width: 56px; cursor: pointer;
+}
+.prompt-field .mic-btn .icon { width: 22px; height: 22px; }
+.prompt-field .mic-btn:hover { color: var(--accent-ink); }
+/* Идёт запись: кнопка залита — состояние видно и без строки «Слушаю» рядом. */
+.prompt-field .mic-btn[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-fg); }
+
+/* --- КАРТОЧКА ТОВАРА И СЕТКА СПИСКА --------------------------------------- */
+.product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-sm); }
+@media (min-width: 768px) { .product-grid { grid-template-columns: repeat(3, 1fr); gap: var(--gap); } }
+@media (min-width: 1100px) { .product-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.product-card {
+  display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line);
+  background: var(--surface); text-decoration: none; color: inherit; padding: 12px;
+}
+.product-card:hover { border-color: var(--line-strong); }
+.product-card-media {
+  aspect-ratio: 1 / 1; width: 100%; height: auto; background: var(--surface);
+  object-fit: contain;
+}
+/* height: auto обязателен: у <img> стоят атрибуты width/height настоящего кадра, и без
+   него аспект-соотношение не действует — высокий кадр растягивал карточку в столб. */
+.product-card-title {
+  font-size: 14px; color: var(--ink); margin-top: 10px; min-height: 2.6em; overflow-wrap: anywhere;
+}
+.product-card-seller {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2); margin-top: 6px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.product-card-manufacturer {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2); margin-top: 4px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.product-card-badges { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.badge {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: calc(.04em * var(--label-spread)); text-transform: uppercase;
+  color: var(--tag-ink); background: var(--tag-bg); border: 1px solid var(--tag-line); padding: 2px 6px;
+}
+.product-card-price { font-family: var(--font-mono); font-size: 16px; color: var(--ink); margin-top: 8px; }
+/* Строка наличия: знак различает три состояния (в наличии ✓, под заказ — часы,
+   нет — минус), цвет только усиливает: доступное — акцентом, недоступное — тише. */
+.product-card-availability, .product-availability {
+  display: flex; align-items: flex-start; gap: 6px; font-size: 13px; color: var(--ink-2); margin-top: 6px;
+}
+.product-card-availability .icon { width: 16px; height: 16px; margin-top: 2px; }
+.product-availability .icon { margin-top: 3px; }
+.product-card-availability.is-orderable .icon, .product-availability.is-orderable .icon { color: var(--accent-ink); }
+.product-availability { font-size: 15px; }
+.product-card:hover .product-card-price { color: var(--accent-ink); }
+
+/* --- ПЛИТКИ: КАТЕГОРИЯ, ПРОДАВЕЦ ------------------------------------------ */
+.category-tile, .seller-tile {
+  display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line);
+  text-decoration: none; color: inherit; background: var(--surface); padding: 16px;
+}
+.category-tile:hover, .seller-tile:hover { border-color: var(--line-strong); }
+.category-tile-name, .seller-tile-name {
+  font-family: var(--font-display); font-size: 15px; text-transform: var(--display-case); color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.category-tile-count {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); margin-top: 6px;
+}
+.seller-tile-desc { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+.seller-tile-logo { width: 64px; height: 64px; object-fit: contain; background: var(--surface-2); }
+.seller-tile-logo-fallback {
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 24px; text-transform: var(--display-case); color: var(--ink-2);
+}
+.seller-tile-cta { align-self: flex-start; margin-top: 12px; }
+
+.seller-page-header { display: flex; align-items: center; gap: 16px; }
+.seller-page-logo { width: 96px; height: 96px; object-fit: contain; background: var(--surface-2); flex: 0 0 auto; }
+.seller-page-header .seller-tile-logo-fallback { font-size: 32px; }
+.seller-page-header h1 { margin: 0; }
+
+/* --- КАРТОЧКА ТОВАРА: галерея и общие части (остальное — блок «КАРТОЧКА ТОВАРА: язык glazov.tech» ниже) */
+.gallery-main { width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: contain; background: var(--surface); border: 1px solid var(--line); }
+.gallery-thumbs { display: flex; gap: 8px; margin-top: 10px; padding-bottom: 2px; overflow-x: auto; }
+.gallery-thumbs button {
+  flex: 0 0 auto; width: 72px; height: 72px; padding: 0;
+  border: 1px solid var(--line); background: var(--surface); cursor: pointer;
+}
+.gallery-thumbs button:hover { border-color: var(--line-strong); }
+.gallery-thumbs button[aria-current="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.gallery-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+
+.price { font-family: var(--font-mono); font-size: 28px; color: var(--ink); }
+
+.price-old { font-family: var(--font-mono); text-decoration: line-through; color: var(--ink-2); margin-right: 8px; }
+.price-new { font-family: var(--font-mono); color: var(--accent-ink); font-weight: 600; }
+.cart-line-price .price-old { font-size: 14px; }
+.cart-line-price .price-new { font-size: inherit; }
+
+.variant-list { display: flex; flex-wrap: wrap; gap: 8px; }
+.variant-option {
+  min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
+  background: var(--surface); color: var(--ink); cursor: pointer; font-family: var(--font-text);
+}
+.variant-option[aria-pressed="true"] { border-color: var(--accent); background: var(--hover-wash); }
+.variant-option:disabled {
+  color: var(--ink-2); border-color: var(--line); cursor: not-allowed; text-decoration: line-through;
+}
+
+.seller-block { border: 1px solid var(--line); padding: 16px; background: var(--surface); }
+.seller-block-name {
+  font-family: var(--font-display); font-size: 16px; color: var(--ink); overflow-wrap: anywhere;
+}
+
+/* --- ПУСТОЕ СОСТОЯНИЕ И 404 ------------------------------------------------ */
+.empty-state, .error-page {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 64px var(--gap); color: var(--ink-2);
+}
+.empty-state h2, .error-page h1 {
+  font-family: var(--font-display); color: var(--ink); text-transform: var(--display-case);
+}
+.error-page .error-code { font-family: var(--font-mono); font-size: 64px; color: var(--accent-ink); }
+
+/* --- ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ ---------------------------------------------------
+   Вид трёхпозиционного переключателя (Авто / День / Ночь). Разметку и логику
+   ставит страница; здесь только вид. Выбранное положение — aria-pressed. */
+.theme-switch { display: inline-flex; border: 1px solid var(--line); background: var(--surface); }
+.theme-option {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 10px;
+  border: 0; background: transparent; color: var(--ink-2); cursor: pointer;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: calc(.06em * var(--label-spread));
+}
+.theme-option + .theme-option { border-left: 1px solid var(--line); }
+.theme-option:hover { background: var(--hover-wash); color: var(--ink); }
+.theme-option[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+
+/* --- ГЛАВНАЯ: заголовок и подзаголовок, кнопки первого экрана, разделы ----
+   Композиция главной — в блоке «ГЛАВНАЯ: язык glazov.tech» ниже; здесь словарь,
+   которым пользуются и другие экраны (заголовок, метка, кнопки, раздел с номером). */
+.hero-title {
+  font-family: var(--font-display); font-weight: 600; text-transform: var(--display-case);
+  font-size: 36px; line-height: 1.05; letter-spacing: calc(.01em + var(--display-tracking-shift));
+}
+@media (min-width: 900px) { .hero-title { font-size: 52px; } }
+.hero-sub {
+  font-family: var(--font-mono); font-size: 12px; text-transform: uppercase;
+  letter-spacing: calc(.1em * var(--label-spread)); color: var(--accent-ink); margin-top: 10px;
+}
+.hero-lead { color: var(--ink-2); font-size: 16px; margin-top: 16px; max-width: 54ch; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--gap-sm); margin-top: 20px; }
+.hero-visual { border: 1px solid var(--line); background: var(--surface-2); }
+
+.promo-banners { display: grid; gap: var(--gap); grid-template-columns: 1fr; margin-top: var(--gap); }
+@media (min-width: 700px) { .promo-banners { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); } }
+.promo-banner {
+  display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--surface);
+  text-decoration: none; color: inherit; overflow: hidden;
+}
+.promo-banner-media { width: 100%; height: auto; display: block; }
+.promo-banner-body { padding: 16px; }
+.promo-banner-title { font-family: var(--font-display); text-transform: var(--display-case); font-size: 16px; }
+.promo-banner-subtitle { color: var(--ink-2); font-size: 13px; margin-top: 6px; }
+
+.prompt-block { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 20px; }
+.prompt-label { font-family: var(--font-display); text-transform: var(--display-case); font-size: 18px; }
+.prompt-note { color: var(--ink-2); font-size: 13px; margin-top: 8px; max-width: 62ch; }
+
+.section { padding: 44px 0; border-top: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: var(--gap); }
+.section-num { font-family: var(--font-mono); font-size: 13px; color: var(--accent-ink); }
+.section-slash { color: var(--line-strong); }
+.section-title { font-family: var(--font-display); font-weight: 500; font-size: 26px; line-height: 1.15; }
+.section-more {
+  margin-left: auto; font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.08em * var(--label-spread)); color: var(--accent-ink); text-decoration: none; white-space: nowrap;
+}
+.section-more:hover { text-decoration: underline; }
+
+.tile-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--gap-sm); }
+@media (min-width: 768px) { .tile-grid { grid-template-columns: repeat(3, 1fr); gap: var(--gap); } }
+@media (min-width: 1100px) { .tile-grid { grid-template-columns: repeat(4, 1fr); } }
+
+.banner {
+  background: var(--invert-bg); color: var(--invert-ink); border: 1px solid var(--invert-line);
+  display: grid; gap: var(--gap-sm); padding: 28px var(--gap);
+}
+@media (min-width: 768px) { .banner { grid-template-columns: 1fr auto; align-items: center; padding: 36px; } }
+.banner-t { font-family: var(--font-display); text-transform: var(--display-case); font-size: 26px; }
+.banner-d { color: var(--invert-dim); max-width: 62ch; }
+.banner-link {
+  justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 22px;
+  border: 1px solid var(--invert-accent); color: var(--invert-ink); text-decoration: none;
+  font-family: var(--font-mono); font-size: 12px; text-transform: uppercase; letter-spacing: calc(.08em * var(--label-spread));
+}
+.banner-link:hover { background: rgba(255, 255, 255, .07); }
+.banner-link:focus-visible { outline-color: var(--invert-ink); }
+
+/* --- УВЕДОМЛЕНИЕ-ВНИМАНИЕ (не ошибка) -------------------------------------
+   «Два продавца — два заказа», «состав заказа изменился», «подбор недоступен».
+   Акцент — только маркером слева, текст его не несёт. */
+.notice {
+  border: 1px solid var(--line-strong); border-left: 3px solid var(--accent);
+  background: var(--surface); color: var(--ink); padding: 14px 16px;
+}
+.notice-title {
+  display: block; font-family: var(--font-display); text-transform: var(--display-case);
+  font-size: 15px; margin-bottom: 4px;
+}
+.notice ul { display: grid; gap: 4px; margin-top: 8px; color: var(--ink-2); }
+
+/* --- СОГЛАСИЕ И УЗКАЯ ФОРМА ВХОДА ------------------------------------------
+   Строка согласия: чекбокс и текст со ссылкой на документ; ошибка — словом,
+   цвет только усиливает. Узкая колонка — вход, регистрация, подтверждение
+   почты: одна задача на экран, читаемая длина строки. */
+.consent-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  font-size: 13px; color: var(--ink-2);
+}
+.consent-row input { margin-top: 3px; width: auto; min-height: 0; }
+.consent-row.has-error { color: var(--danger); }
+
+.auth-shell { max-width: 460px; margin: var(--gap) auto; }
+
+/* --- ГЛАВНАЯ: галерея первого экрана и подбор по запросу ---------------------
+   Порядок блоков: первый экран объясняет площадку, товар виден рано, подбор
+   по запросу — отдельный спокойный блок ниже. */
+.hero-gallery {
+  display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1fr 1fr;
+  gap: var(--gap-sm); align-self: stretch;
+}
+.hero-gallery-item {
+  display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--line);
+  background: var(--surface); text-decoration: none; color: inherit; padding: 10px;
+}
+.hero-gallery-item:first-child { grid-row: 1 / span 2; }
+.hero-gallery-item:hover { border-color: var(--line-strong); }
+.hero-gallery-item img {
+  flex: 1; width: 100%; height: auto; min-height: 0; object-fit: contain; aspect-ratio: 4 / 3;
+}
+.hero-gallery-item:first-child img { aspect-ratio: auto; }
+.hero-gallery-caption {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: calc(.06em * var(--label-spread)); text-transform: uppercase;
+  color: var(--ink-2); margin-top: 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 599px) {
+  .hero-gallery { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+  .hero-gallery-item:first-child { grid-row: auto; grid-column: 1 / span 2; }
+}
+
+/* Подбор по запросу — второй инструмент, не первый экран: текст слева, поле справа. */
+.advice-block { display: grid; gap: var(--gap); }
+@media (min-width: 900px) { .advice-block { grid-template-columns: .9fr 1.1fr; align-items: start; } }
+.advice-title { font-family: var(--font-display); font-weight: 500; font-size: 26px; line-height: 1.15; }
+.advice-text { color: var(--ink-2); margin-top: 10px; max-width: 54ch; }
+.advice-form .prompt-field { max-width: none; }
+.advice-form .hero-actions { margin-top: var(--gap-sm); }
+.advice-form .prompt-note { max-width: none; }
+
+/* --- ГЛАВНАЯ: язык glazov.tech ----------------------------------------------
+   Миллиметровка первого экрана, строка состояния, колонка номера раздела,
+   табло каталога, ячейки с акцентной чертой, строки продавцов, тёмные полосы на
+   всю ширину. Только токены; страница ставит себе класс page-home на <body>. */
+/* --- Первый экран -------------------------------------------------------- */
+.home-hero { position: relative; isolation: isolate; padding: 22px 0 40px; border-bottom: 1px solid var(--line); }
+@media (min-width: 900px) { .home-hero { padding: 28px 0 64px; } }
+/* Миллиметровка — фон, не картинка: две линейные градиенты шагом --grid-step, к краям
+   растворяется маской, поэтому не требует выхода за контейнер и горизонтальной прокрутки. */
+.home-hero::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--gap) * -1);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: var(--grid-step) var(--grid-step);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+          mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.home-status {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 8px 24px; margin-bottom: 28px;
+}
+@media (min-width: 900px) { .home-status { margin-bottom: 56px; } }
+.home-status .hero-sub { display: inline-flex; align-items: center; gap: 12px; margin: 0; }
+.home-status-host {
+  font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: calc(.08em * var(--label-spread)); color: var(--ink-2);
+}
+/* Точка состояния: «каталог живой» — акцент с расходящимся кругом; пусто — тихая, без движения.
+   Круглая — это знак, а не угол коробки: радиус системы (0) не меняется. */
+.live-dot { width: 7px; height: 7px; border-radius: 50%; flex: none; background: var(--line-strong); }
+.live-dot.is-live { background: var(--accent); box-shadow: 0 0 0 4px var(--tag-bg); }
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot.is-live { animation: live-ping 2.2s infinite; }
+}
+@keyframes live-ping {
+  0% { box-shadow: 0 0 0 0 var(--live-ping); }
+  100% { box-shadow: 0 0 0 9px transparent; }
+}
+
+.home-hero-grid { display: grid; gap: 24px; }
+.home-label {
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.1em * var(--label-spread)); color: var(--accent-ink);
+}
+@media (min-width: 900px) {
+  .home-hero-grid { grid-template-columns: minmax(0, 1fr) 360px; column-gap: 40px; row-gap: 16px; align-items: start; }
+  .home-label { grid-column: 1 / -1; }
+}
+@media (min-width: 1200px) {
+  .home-hero-grid { grid-template-columns: var(--label-col) minmax(0, 1fr) 380px; }
+  .home-label { grid-column: auto; padding-top: 18px; }
+}
+.home-hero .hero-title { font-weight: 500; font-size: 34px; line-height: 1.06; max-width: 18ch; }
+@media (min-width: 900px) { .home-hero .hero-title { font-size: 48px; } }
+@media (min-width: 1200px) { .home-hero .hero-title { font-size: 56px; } }
+/* Акцентная черта под заголовком — как под «GLAZOV.»; без лишней разметки. */
+.home-hero .hero-title::after { content: ""; display: block; width: 120px; height: 2px; margin-top: 22px; background: var(--accent); }
+.home-hero .hero-lead { font-size: 16px; margin-top: 20px; max-width: 56ch; }
+@media (min-width: 900px) { .home-hero .hero-lead { font-size: 17px; } }
+.home-hero .hero-actions { margin-top: 28px; }
+/* Телефон: товар — на первом экране. Табло встаёт сразу под заголовок, подзаголовок и кнопки —
+   под табло (колонка раскрывается в сетку display: contents); метка и адрес площадки на узком
+   экране не показываются — заголовок уже начинается словом «Маркетплейс». */
+@media (max-width: 899px) {
+  .home-hero-main { display: contents; }
+  .home-hero .hero-title { order: 1; }
+  .home-board { order: 2; }
+  .home-hero .hero-lead { order: 3; margin-top: 0; }
+  .home-hero .hero-actions { order: 4; margin-top: -8px; }
+  .home-label, .home-status-host { display: none; }
+}
+
+/* Табло каталога — место «табло статусов» glazov.tech: живые фото товаров и цифры площадки
+   (бывшая полоса .stats). Пустой каталог — честная пустота с призывом к продавцу. */
+.home-board { border: 1px solid var(--line); background: var(--surface); padding: 16px; }
+@media (min-width: 900px) { .home-board { padding: 18px; } }
+.home-board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.home-board-title {
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.08em * var(--label-spread)); color: var(--ink-2);
+}
+.home-board .section-more { margin-left: 0; }
+.home-board .hero-gallery { min-height: 300px; }
+.home-board-empty { padding: 6px 0 2px; }
+.home-board-empty-title { font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 1.15; letter-spacing: var(--display-tracking-shift); }
+.home-board-empty p { color: var(--ink-2); font-size: 14px; margin-top: 8px; }
+.home-board-facts {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px;
+  margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line);
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread));
+}
+.home-board-facts dt { color: var(--ink-2); }
+.home-board-facts dd { margin: 0; color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+/* --- Разделы главной: номер в своей колонке, крупный заголовок ------------- */
+.page-home .section { padding: 56px 0; }
+@media (min-width: 900px) { .page-home .section { padding: 80px 0; } }
+.page-home .section-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: 8px 24px; margin-bottom: 28px;
+}
+.page-home .section-num {
+  grid-column: 1 / -1; font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.1em * var(--label-spread));
+}
+.page-home .section-title {
+  font-size: 30px; line-height: 1.1; letter-spacing: calc(-.005em + var(--display-tracking-shift));
+  overflow-wrap: anywhere; /* длинное имя продавца в заголовке не выходит из своей колонки */
+}
+/* Узкий экран: ссылка тёмной полосы («Все товары продавца →») переносится по словам, чтобы
+   заголовку осталась ширина; без этого слово заголовка наезжает на ссылку. */
+@media (max-width: 599px) {
+  .home-band .section-head .section-more { white-space: normal; max-width: 11ch; text-align: right; }
+}
+@media (min-width: 900px) { .page-home .section-title { font-size: 36px; } }
+@media (min-width: 1200px) {
+  .page-home .section-head { grid-template-columns: var(--label-col) minmax(0, 1fr) auto; column-gap: 40px; margin-bottom: 40px; }
+  .page-home .section-num { grid-column: auto; }
+  .page-home .section-title { font-size: 42px; }
+}
+
+/* --- Ячейки (категории, «почему здесь») — «направления» glazov.tech ---------
+   Сетка без зазоров: линии — рамки ячеек. Ссылка-ячейка при наведении получает
+   светло-зелёную заливку и растущую акцентную черту сверху; текстовая ячейка
+   наведения не имеет — она не нажимается. */
+.cell-grid {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line); border-left: 1px solid var(--line);
+}
+@media (min-width: 768px) { .cell-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1100px) { .cell-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cell-grid.is-text { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 600px) { .cell-grid.is-text { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { .cell-grid.is-text { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.cell {
+  position: relative; display: flex; flex-direction: column; gap: 8px; min-width: 0; min-height: 120px;
+  padding: 18px 16px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  color: inherit; text-decoration: none; transition: background-color .4s ease;
+}
+@media (min-width: 900px) { .cell { min-height: 148px; padding: 24px; } }
+.cell::before {
+  content: ""; position: absolute; top: -1px; left: -1px; width: 0; height: 2px;
+  background: var(--accent); transition: width .6s cubic-bezier(.2, .7, .2, 1);
+}
+a.cell:hover { background: var(--tag-bg); }
+a.cell:hover::before { width: calc(100% + 1px); }
+a.cell:focus-visible { outline-offset: -2px; }
+.cell-num {
+  font-family: var(--font-mono); font-size: 11px; color: var(--accent-ink);
+  letter-spacing: calc(.08em * var(--label-spread));
+}
+.cell-title {
+  font-family: var(--font-display); font-weight: 500; font-size: 18px; line-height: 1.2;
+  letter-spacing: var(--display-tracking-shift); color: var(--ink); overflow-wrap: anywhere;
+}
+.cell-text { color: var(--ink-2); font-size: 14px; }
+.cell-meta {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-top: auto;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread)); color: var(--ink-2);
+}
+.cell-arrow { color: var(--accent-ink); transition: transform .4s cubic-bezier(.2, .7, .2, 1); }
+a.cell:hover .cell-arrow, .seller-row:hover .cell-arrow { transform: translateX(4px); }
+
+/* --- Продавцы строками — «исследования» glazov.tech ------------------------ */
+.seller-list { border-top: 1px solid var(--line); }
+.seller-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 24px; align-items: baseline;
+  padding: 18px 4px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none;
+  transition: background-color .4s ease, padding-left .4s ease;
+}
+.seller-row:hover { background: var(--tag-bg); padding-left: 16px; }
+.seller-row:focus-visible { outline-offset: -2px; }
+.seller-row-name {
+  font-family: var(--font-display); font-weight: 500; font-size: 20px; line-height: 1.2;
+  letter-spacing: var(--display-tracking-shift); color: var(--ink); overflow-wrap: anywhere;
+}
+.seller-row-desc { grid-column: 1; grid-row: 2; color: var(--ink-2); font-size: 14px; max-width: 70ch; }
+.seller-row .cell-arrow { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+@media (min-width: 900px) {
+  .seller-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) auto; padding: 24px 4px; }
+  .seller-row-desc { grid-column: 2; grid-row: 1; }
+  .seller-row .cell-arrow { grid-column: 3; grid-row: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cell, .cell::before, .cell-arrow, .seller-row { transition: none; }
+}
+
+/* --- Тёмная полоса на всю ширину — «Производство», призыв продавцам -------
+   Фон выходит за контейнер тенью (box-shadow не создаёт прокрутки) и обрезается
+   по вертикали clip-path: полоса во всю ширину окна без правок каркаса. */
+.page-home .section.home-band {
+  background: var(--invert-bg); color: var(--invert-ink); border-top: 0;
+  box-shadow: 0 0 0 100vmax var(--invert-bg); clip-path: inset(0 -100vmax);
+}
+.home-band .section-num { color: var(--invert-accent); }
+.home-band .section-title { color: var(--invert-ink); }
+.home-band .section-more { color: var(--invert-accent); }
+.home-band .own-production-text { color: var(--invert-dim); max-width: 62ch; margin: -12px 0 32px; }
+@media (min-width: 1200px) { .home-band .own-production-text { margin-left: calc(var(--label-col) + 40px); margin-top: -20px; } }
+.home-band .product-card { border-color: var(--invert-line); }
+.home-band .product-card:hover { border-color: var(--invert-accent); }
+.home-band .banner { background: none; border: 0; padding: 0; gap: 20px; }
+.home-band .banner-t { font-weight: 500; font-size: 32px; line-height: 1.1; letter-spacing: calc(-.005em + var(--display-tracking-shift)); }
+@media (min-width: 900px) { .home-band .banner-t { font-size: 44px; } }
+.home-band .banner-d { margin-top: 12px; }
+
+/* --- КАРТОЧКА ТОВАРА: язык glazov.tech ---------------------------------------
+   Моно-метки, табло покупки, номер раздела в своей колонке, таблица характеристик
+   с волосяными линиями, документы строками. У электроники и ПО вес — на
+   характеристиках и документах: ключевые стоят рядом с ценой, полная таблица —
+   первым разделом. Страница ставит себе класс page-product на <body>. */
+
+/* --- Хлебные крошки: где товар лежит в каталоге ---------------------------
+   Данные уже есть (категория товара — их же отдаёт разметка BreadcrumbList). */
+.crumbs {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 18px 0 0;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread)); color: var(--ink-2);
+}
+.crumbs a { color: var(--ink-2); text-decoration: none; }
+.crumbs a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.crumbs-sep { color: var(--line-strong); }
+.crumbs [aria-current="page"] { color: var(--ink); overflow-wrap: anywhere; }
+
+/* --- Верх карточки: галерея | сведения и покупка ---------------------------- */
+.product-hero { display: grid; gap: 24px; padding: 18px 0 48px; }
+@media (min-width: 1000px) {
+  .product-hero { grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); gap: 48px; padding: 28px 0 72px; align-items: start; }
+  /* Галерея держится у верха, пока справа листаются сведения. */
+  .product-gallery { position: sticky; top: 24px; }
+}
+/* min-width: 0 — иначе ряд миниатюр распирает колонку сетки шире экрана телефона. */
+.product-gallery { min-width: 0; }
+
+.product-info { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.product-meta {
+  display: flex; flex-wrap: wrap; gap: 4px 16px;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread)); color: var(--ink-2);
+}
+.product-meta b { font-weight: 400; color: var(--ink); }
+.product-title {
+  font-family: var(--font-display); font-weight: 500; font-size: 30px; line-height: 1.1;
+  letter-spacing: calc(-.005em + var(--display-tracking-shift)); overflow-wrap: anywhere;
+}
+@media (min-width: 900px) { .product-title { font-size: 38px; } }
+.product-info .product-card-badges { margin-top: -6px; }
+.product-lead { color: var(--ink-2); font-size: 16px; max-width: 60ch; }
+
+/* Табло покупки — место «табло статусов» glazov.tech: цена, наличие, вариант,
+   кнопка и условия продавца в одной рамке; всё, что нужно для решения «беру». */
+.buy-board { border: 1px solid var(--line); background: var(--surface); }
+.buy-board-main { display: grid; gap: 14px; padding: 18px; }
+@media (min-width: 900px) { .buy-board-main { padding: 22px; } }
+.buy-board .price { font-size: 30px; line-height: 1.1; }
+.buy-board .price-old { font-size: 18px; }
+.buy-board .product-availability { margin: 0; }
+.buy-board-label {
+  display: block; margin-bottom: 8px;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.08em * var(--label-spread)); color: var(--ink-2);
+}
+.buy-board-cta { width: 100%; min-height: 52px; }
+.buy-board .seller-block { border: 0; border-top: 1px solid var(--line); background: none; padding: 16px 18px 18px; }
+@media (min-width: 900px) { .buy-board .seller-block { padding: 18px 22px 22px; } }
+.buy-board .seller-block-name { font-size: 18px; font-weight: 500; letter-spacing: var(--display-tracking-shift); }
+.buy-board .seller-block-name a { color: var(--ink); text-decoration: none; }
+.buy-board .seller-block-name a:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+.seller-terms { display: grid; gap: 10px; margin: 12px 0 0; }
+.seller-terms dt {
+  font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread)); color: var(--ink-2);
+}
+.seller-terms dd { margin: 2px 0 0; font-size: 14px; color: var(--ink); }
+.seller-terms dd + dt { margin-top: 6px; }
+.seller-terms-empty { margin-top: 10px; font-size: 14px; color: var(--ink-2); }
+
+/* Ключевые характеристики рядом с ценой — первые пять строк той же таблицы. */
+.spec-peek .specs-table { font-size: 14px; }
+.spec-peek .section-more { display: inline-block; margin: 12px 0 0; }
+
+/* --- Навигация по разделам карточки — якоря, число отзывов и вопросов ------- */
+.page-anchors {
+  display: flex; flex-wrap: wrap; gap: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.page-anchors a {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 0; margin-right: 18px;
+  font-family: var(--font-mono); font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.08em * var(--label-spread)); color: var(--ink-2); text-decoration: none;
+}
+.page-anchors a:hover { color: var(--accent-ink); }
+.page-anchors .count { color: var(--accent-ink); }
+
+/* --- Разделы карточки: номер в своей колонке, как на главной ----------------
+   Те же правила, что у .page-home .section-head, со своими отступами и размерами. */
+.page-product .section { padding: 48px 0; }
+@media (min-width: 900px) { .page-product .section { padding: 64px 0; } }
+.page-product .section-head {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline;
+  gap: 8px 24px; margin-bottom: 24px;
+}
+.page-product .section-num {
+  grid-column: 1 / -1; font-size: 11px; text-transform: uppercase;
+  letter-spacing: calc(.1em * var(--label-spread));
+}
+.page-product .section-title { font-size: 28px; line-height: 1.1; letter-spacing: calc(-.005em + var(--display-tracking-shift)); }
+@media (min-width: 900px) { .page-product .section-title { font-size: 34px; } }
+@media (min-width: 1200px) {
+  .page-product .section-head { grid-template-columns: var(--label-col) minmax(0, 1fr) auto; column-gap: 40px; margin-bottom: 32px; }
+  .page-product .section-num { grid-column: auto; }
+  .section-body { margin-left: calc(var(--label-col) + 40px); }
+}
+.section-body { max-width: 900px; }
+
+/* --- Характеристики: подпись — значение, волосяные линии, значения моно ---- */
+.specs-table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line); }
+.specs-table th, .specs-table td { padding: 11px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.specs-table th { width: 46%; padding-right: 24px; font-weight: 400; color: var(--ink-2); font-size: 14px; }
+.specs-table td { font-family: var(--font-mono); font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.specs-table tr:hover th, .specs-table tr:hover td { background: var(--hover-wash); }
+@media (max-width: 599px) {
+  .specs-table tr { display: grid; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .specs-table th, .specs-table td { width: auto; padding: 0; border: 0; }
+  .specs-table th { font-size: 13px; }
+  .specs-table td { margin-top: 2px; }
+}
+
+/* --- Документы строками: метка формата, название, размер, стрелка ---------- */
+.document-list { border-top: 1px solid var(--line); }
+.document-list a {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: baseline; gap: 4px 16px;
+  padding: 16px 4px; border-bottom: 1px solid var(--line); color: var(--ink); text-decoration: none;
+  transition: background-color .4s ease, padding-left .4s ease;
+}
+.document-list a:hover { background: var(--tag-bg); padding-left: 14px; }
+.document-list a:focus-visible { outline-offset: -2px; }
+.document-title { font-size: 15px; overflow-wrap: anywhere; }
+.document-size { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.document-list .cell-arrow { align-self: center; }
+@media (prefers-reduced-motion: reduce) { .document-list a { transition: none; } }
+
+/* --- Описание продавца: его HTML, читаемая мера строки ---------------------- */
+.prose { max-width: 72ch; color: var(--ink); font-size: 15px; line-height: 1.65; }
+.prose > * + * { margin-top: 12px; }
+.prose h3, .prose h4 { font-family: var(--font-display); font-weight: 500; font-size: 18px; margin-top: 24px; letter-spacing: var(--display-tracking-shift); }
+.prose ul, .prose ol { padding-left: 22px; }
+.prose ul { list-style: square; }
+.prose ol { list-style: decimal; }
+.prose li + li { margin-top: 4px; }
+.prose li::marker { color: var(--accent); }
+.prose strong, .prose b { font-weight: 600; }
+.prose a { color: var(--accent-ink); text-underline-offset: 3px; }
+
+/* --- Отзывы и вопросы: лента записей, ответ продавца — с акцентной чертой -- */
+.review-list { border-top: 1px solid var(--line); }
+.review-item { padding: 18px 0; border-bottom: 1px solid var(--line); }
+.review-item-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; }
+.review-author { font-weight: 600; font-size: 14px; color: var(--ink); }
+.review-date { font-family: var(--font-mono); font-size: 11px; color: var(--ink-2); letter-spacing: calc(.04em * var(--label-spread)); }
+.review-text { margin-top: 8px; max-width: 72ch; color: var(--ink); }
+.review-answer {
+  margin-top: 12px; max-width: 72ch; padding: 10px 14px; border-left: 2px solid var(--accent);
+  background: var(--tag-bg); color: var(--ink);
+}
+.review-answer-label {
+  display: block; margin-bottom: 4px;
+  font-family: var(--font-mono); font-size: 10.5px; text-transform: uppercase;
+  letter-spacing: calc(.06em * var(--label-spread)); color: var(--tag-ink);
+}
+.list-empty { color: var(--ink-2); padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+/* Форма отзыва и вопроса — поля словаря .field, кнопка .btn; ловушка ботов — .vh. */
+.qa-form { display: grid; gap: 14px; max-width: 640px; margin-top: 24px; }
+.qa-form .field textarea { min-height: 112px; padding: 12px 14px; resize: vertical; }
+.qa-form-row { display: grid; gap: 14px; }
+@media (min-width: 600px) { .qa-form-row { grid-template-columns: 1fr 1fr; } }
+.field-hint { font-size: 12.5px; color: var(--ink-2); }
+.qa-form[hidden] { display: none; }
+.qa-form .btn { justify-self: start; }
+.qa-login { margin-top: 18px; }
+
+/* --- КОРЗИНА, ОФОРМЛЕНИЕ, «ЗАКАЗ ПРИНЯТ» ----------------------------------------
+   Словарь экранов покупки: группы продавцов и строки корзины, счётчик количества,
+   сводка, форма оформления, ошибка поля и формы, подтверждение заказа. Корзину
+   и сводку рисует скрипт — имена классов тот же контракт, что у остальных. */
+.cart-page { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+@media (min-width: 900px) { .cart-page { grid-template-columns: 1.7fr 1fr; align-items: start; } }
+
+.cart-seller-group { border: 1px solid var(--line); background: var(--surface); margin-bottom: var(--gap-sm); }
+.cart-seller-group-header {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface-2);
+}
+.cart-seller-group-name {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2);
+}
+.cart-seller-group-note { font-size: 12px; color: var(--ink-2); }
+.cart-seller-group-total { font-family: var(--font-mono); font-size: 14px; color: var(--ink); }
+
+.cart-line { display: flex; gap: 14px; padding: 14px 16px; border-bottom: 1px solid var(--line); align-items: flex-start; }
+.cart-line:last-child { border-bottom: 0; }
+.cart-line-media { width: 64px; height: 64px; flex: 0 0 auto; background: var(--surface-2); }
+.cart-line-body { flex: 1; min-width: 0; }
+.cart-line-title { font-size: 14px; color: var(--ink); overflow-wrap: anywhere; }
+.cart-line-variant { font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+.cart-line-price { font-family: var(--font-mono); font-size: 14px; color: var(--ink); margin-top: 8px; }
+.cart-line-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+.qty-stepper { display: inline-flex; align-items: stretch; border: 1px solid var(--line-strong); }
+.qty-stepper button { width: 32px; border: 0; background: transparent; color: var(--ink); cursor: pointer; font-family: var(--font-mono); }
+.qty-stepper button:hover { background: var(--hover-wash); }
+.qty-stepper input {
+  width: 40px; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  text-align: center; font-family: var(--font-mono); background: var(--surface); color: var(--ink);
+}
+.cart-line.is-unavailable { opacity: .8; }
+.cart-line.is-unavailable .cart-line-media {
+  background: repeating-linear-gradient(45deg, var(--line) 0 1px, transparent 1px 8px), var(--surface-2);
+}
+.cart-line-reason { font-size: 12.5px; color: var(--danger); margin-top: 6px; }
+.cart-line-removed {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); font-size: 13.5px;
+}
+.cart-line-removed:last-child { border-bottom: 0; }
+.undo-link {
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.06em * var(--label-spread)); text-transform: uppercase;
+  color: var(--accent-ink); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+
+.cart-summary { border: 1px solid var(--line); background: var(--surface); padding: 16px; position: sticky; top: var(--gap); }
+.cart-summary-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink-2); padding: 6px 0; }
+.cart-summary-total {
+  display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 18px; color: var(--ink);
+  border-top: 1px solid var(--line); margin-top: 8px; padding-top: 12px;
+}
+.cart-summary .btn { width: 100%; margin-top: 16px; }
+
+/* Скрипт корзины прячет блоки атрибутом hidden; правила display выше перебили бы его
+   (одна специфичность, позже в каскаде) — поэтому для скрываемых блоков он назван явно. */
+.cart-page[hidden], .cart-line-removed[hidden], .cart-summary-row[hidden], .cart-summary .btn[hidden] { display: none; }
+
+.checkout-page { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+@media (min-width: 900px) { .checkout-page { grid-template-columns: 1.3fr 1fr; align-items: start; } }
+.checkout-form { display: flex; flex-direction: column; gap: 16px; border: 1px solid var(--line); background: var(--surface); padding: 20px; }
+
+/* Ошибка поля: рамка толще и красная, а главное — текст ошибки рядом с полем:
+   цвет только усиливает, смысл несёт слово. */
+.field.has-error input, .field.has-error select, .field.has-error textarea { border-color: var(--danger); border-width: 2px; }
+.field-error { color: var(--danger); font-size: 12.5px; margin-top: 2px; }
+/* Ошибка формы целиком — полоса слева и слова. */
+.error-state {
+  border: 1px solid var(--danger); border-left-width: 4px; background: var(--surface);
+  padding: 12px 14px; margin: 0 0 16px; font-size: 13px; color: var(--ink);
+}
+
+.order-confirmation { display: flex; flex-direction: column; gap: var(--gap-sm); max-width: 720px; margin: 0 auto; }
+.order-confirmation-item { border: 1px solid var(--line); background: var(--surface); padding: 18px; }
+.order-confirmation-number { font-family: var(--font-mono); font-size: 18px; color: var(--accent-ink); }
+.order-confirmation-seller { font-family: var(--font-display); font-size: 15px; color: var(--ink); margin-top: 4px; }
+.order-confirmation-sum { font-family: var(--font-mono); font-size: 14px; color: var(--ink); margin-top: 6px; }
+.order-confirmation-terms { font-size: 13px; color: var(--ink-2); margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+
+/* --- КАТАЛОГ: панель фильтров и результаты ----------------------------------
+   Форма GET на ту же страницу; на узком экране панель свёрнута в <details>
+   (скрипт снимает open), на широком — колонка слева, summary скрыт. */
+.catalog-layout { display: grid; gap: var(--gap); margin-top: var(--gap); }
+@media (min-width: 900px) { .catalog-layout { grid-template-columns: 260px minmax(0, 1fr); align-items: start; } }
+.catalog-results { min-width: 0; }
+.catalog-results > h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin-bottom: var(--gap-sm); }
+.catalog-filters { border: 1px solid var(--line); background: var(--surface); }
+.catalog-filters-summary {
+  display: flex; align-items: center; justify-content: space-between; gap: var(--gap-sm);
+  min-height: 44px; padding: 0 16px; cursor: pointer; list-style: none;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: calc(.06em * var(--label-spread)); text-transform: uppercase; color: var(--ink);
+}
+.catalog-filters-summary::-webkit-details-marker { display: none; }
+.catalog-filters-summary::after { content: "+"; font-size: 18px; color: var(--ink-2); }
+.catalog-filters[open] > .catalog-filters-summary::after { content: "−"; }
+.catalog-filters-count { color: var(--ink-2); text-transform: none; letter-spacing: 0; font-family: var(--font-text); font-size: 13px; }
+.catalog-filters-body { display: grid; gap: 14px; padding: 16px; border-top: 1px solid var(--line); }
+.catalog-filters-hint { color: var(--ink-2); text-transform: none; letter-spacing: 0; font-family: var(--font-text); font-size: 12px; }
+.catalog-filters-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.catalog-filters-range input { min-width: 0; }
+.catalog-filters-check { font-size: 14px; color: var(--ink); align-items: center; }
+.catalog-filters-characteristic { border: 0; margin: 0; padding: 0; gap: 6px; }
+.catalog-filters-characteristic legend {
+  padding: 0; font-family: var(--font-mono); font-size: 11px; letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase; color: var(--ink-2);
+}
+.catalog-filters-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.catalog-filters .btn { min-height: 40px; padding: 0 16px; }
+@media (min-width: 900px) {
+  .catalog-filters-summary { cursor: default; }
+  .catalog-filters-summary::after { content: none; }
+  .catalog-filters[open] > .catalog-filters-summary::after { content: none; }
+}
+
+/* --- ИНФОРМАЦИОННАЯ СТРАНИЦА ---------------------------------------------
+   Читаемая длина строки, заголовки системы, аккордеон FAQ на <details>. */
+.info-page { max-width: 76ch; padding: 24px 0 48px; }
+.info-page h1 { font-family: var(--font-display); font-weight: 500; font-size: 32px; line-height: 1.1; margin-bottom: 20px; }
+.info-page-body > * + * { margin-top: 12px; }
+.info-page-body h2 { font-family: var(--font-display); font-weight: 500; font-size: 22px; margin-top: 28px; }
+.info-page-body h3 { font-family: var(--font-display); font-weight: 500; font-size: 18px; margin-top: 20px; }
+.info-page-body ul, .info-page-body ol { padding-left: 22px; list-style: disc; display: grid; gap: 6px; }
+.info-page-body ol { list-style: decimal; }
+.info-page-body a { color: var(--accent-ink); }
+.info-page-body table { border-collapse: collapse; width: 100%; }
+.info-page-body td, .info-page-body th { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.info-page-body details { border: 1px solid var(--line); background: var(--surface); }
+.info-page-body details + details { margin-top: 6px; }
+.info-page-body summary {
+  cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px;
+}
+.info-page-body summary::-webkit-details-marker { display: none; }
+.info-page-body summary::after { content: "+"; color: var(--ink-2); flex: 0 0 auto; }
+.info-page-body details[open] > summary::after { content: "−"; }
+.info-page-body details > *:not(summary) { padding: 0 16px 14px; }
+/* Кнопка «Подать заявку» на странице «Продавцам»: санитайзер классы не пропускает, поэтому — по адресу. */
+.info-page-body a[href="/account/register"] {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; margin-top: 8px;
+  background: var(--btn-bg); color: var(--btn-fg); text-decoration: none;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: calc(.06em * var(--label-spread)); text-transform: uppercase;
+}
+
+/* --- ПЛАШКА О КУКАХ --------------------------------------------------------
+   Внизу окна на витрине, пока посетитель не нажал «Понятно»; закрытие помнит
+   браузер (localStorage), метку cookie-ok на <html> ставит скрипт до отрисовки.
+   Стоит последней в странице и липнет к нижнему краю окна (sticky): в конце страницы
+   занимает своё место и не закрывает подвал и кнопки. Без скрипта видна, кнопки нет. */
+.cookie-notice {
+  position: sticky; bottom: 0; z-index: 90;
+  background: var(--surface); border-top: 1px solid var(--line-strong);
+}
+.cookie-notice .container {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px var(--gap); padding-top: 14px; padding-bottom: 14px;
+}
+.cookie-notice p { flex: 1 1 320px; max-width: 80ch; font-size: 14px; color: var(--ink); }
+.cookie-notice a { color: var(--accent-ink); }
+.cookie-notice .btn { min-height: 40px; }
+html.cookie-ok .cookie-notice, html:not(.js) .cookie-notice .btn { display: none; }
+
+/* --- УВЕДОМЛЕНИЕ «ТОВАР ДОБАВЛЕН В КОРЗИНУ» ------------------------------ */
+.toast[hidden] { display: none; }
+.toast {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 200;
+  display: flex; align-items: center; gap: 14px; max-width: calc(100vw - 32px);
+  background: var(--invert-bg); color: var(--invert-ink); padding: 12px 16px;
+  border: 1px solid var(--invert-line);
+}
+.toast-text { font-size: 14px; }
+.toast-link {
+  color: var(--invert-accent); text-decoration: underline; white-space: nowrap;
+  font-family: var(--font-mono); font-size: 12px; letter-spacing: calc(.04em * var(--label-spread)); text-transform: uppercase;
+}
+.toast-close {
+  background: none; border: none; color: var(--invert-dim); cursor: pointer; font-size: 16px;
+  line-height: 1; padding: 4px; min-height: 0;
+}
+.toast-close:hover { color: var(--invert-ink); }
+@media (max-width: 480px) {
+  .toast { left: 12px; right: 12px; bottom: 12px; transform: none; max-width: none; flex-wrap: wrap; }
+}
+

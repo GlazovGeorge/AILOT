@@ -1,0 +1,45 @@
+@page "/console/categories/new"
+@model Market.Web.Pages.Console.Categories.NewModel
+@using Market.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новая категория";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Категории", "/console/categories"), ("Новая категория", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее") };
+}
+
+<h1>Новая категория</h1>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => "?tab=general")">
+        <label class="required-label">
+            Название
+            <input asp-for="Input.Name" required maxlength="200" />
+        </label>
+        <label>
+            Адрес (необязательно — без него вырабатывается из названия)
+            <input asp-for="Input.Slug" maxlength="200" />
+        </label>
+        <label class="required-label">
+            Порядок показа
+            <input asp-for="Input.DisplayOrder" type="number" min="0" required />
+        </label>
+        <label>
+            Родитель
+            <select asp-for="Input.ParentId">
+                <option value="">— корень —</option>
+                @foreach (var node in Model.ParentOptions)
+                {
+                    <option value="@node.Category.Id">@(new string('—', node.Depth)) @node.Category.Name</option>
+                }
+            </select>
+        </label>
+    </card-shell>
+</form>

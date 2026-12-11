@@ -1,0 +1,55 @@
+@page "/console/sellers/all/{id:int}"
+@model Market.Web.Pages.Console.Sellers.DetailsModel
+@using Market.Domain
+@using Market.Web.ConsoleShell
+@{
+    ViewData["Title"] = Model.Seller?.Name ?? "Продавец";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Продавцы", "/console/sellers/all"), (Model.Seller?.Name ?? "", null),
+    };
+}
+
+@if (!Model.HasAccess)
+{
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра продавцов.")" />
+}
+else if (Model.Seller is not null)
+{
+    var seller = Model.Seller;
+    <h1>@seller.Name</h1>
+    <dl>
+        <dt>Состояние</dt>
+        <dd>@SellerStateLabels.Get(seller.State)</dd>
+        <dt>Почта</dt>
+        <dd>@seller.Email</dd>
+        <dt>Зарегистрирован</dt>
+        <dd>@seller.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</dd>
+        <dt>Описание</dt>
+        <dd>@seller.Description</dd>
+        <dt>Условия оплаты</dt>
+        <dd>@seller.PaymentTerms</dd>
+        <dt>Условия доставки</dt>
+        <dd>@seller.DeliveryTerms</dd>
+        <dt>Товаров</dt>
+        <dd>@seller.ProductCount</dd>
+        <dt>Заказов</dt>
+        <dd>@seller.OrderCount</dd>
+    </dl>
+
+    @if (seller.State == SellerState.Active)
+    {
+        <p><a href="/seller/@seller.Slug">Страница на витрине →</a></p>
+        <p><a href="/console/sellers/all/@seller.Id/block">Заблокировать</a></p>
+    }
+    else if (seller.State == SellerState.Blocked)
+    {
+        <p><a href="/console/sellers/all/@seller.Id/unblock">Разблокировать</a></p>
+    }
+    else
+    {
+        <p>Решение по заявке принимается на странице <a href="/console/sellers">«Заявки»</a>.</p>
+    }
+
+    <p><a href="/console/sellers/all">← К списку продавцов</a></p>
+}

@@ -1,0 +1,69 @@
+@page "/console/roles/edit/{id:int}"
+@model Market.Web.Pages.Console.Roles.EditModel
+@using Market.Web.ConsoleShell
+@using Market.Web.TagHelpers
+@{
+    ViewData["Title"] = Model.RoleName;
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Роли", "/console/roles"), (Model.RoleName, null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее") };
+}
+
+<h1>@Model.RoleName</h1>
+
+@if (Model.IsProtected)
+{
+    <p>Защищённая роль — нельзя переименовать и нельзя лишить права «Команда и права».</p>
+}
+
+@if (Model.IsConflict)
+{
+    <div class="conflict-banner" role="alert">Запись изменена другим пользователем — проверьте значения ниже и сохраните ещё раз.</div>
+}
+else if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => $"/console/roles/edit/{Model.Input.Id}?tab=general")"
+                delete-url="@(Model.IsProtected ? null : $"/console/roles/delete/{Model.Input.Id}")">
+        <input type="hidden" asp-for="Input.Id" />
+        <input type="hidden" asp-for="Input.RowVersion" />
+        <label class="required-label">
+            Название
+            <input asp-for="Input.Name" required maxlength="200" />
+        </label>
+
+        <fieldset>
+            <legend>
+                <label>
+                    <input type="checkbox" data-select-all="all" />
+                    Выбрать всё
+                </label>
+            </legend>
+            @foreach (var permissionSection in ConsolePermissionCatalog.Sections)
+            {
+                <fieldset>
+                    <legend>
+                        <label>
+                            <input type="checkbox" data-select-all="@permissionSection.Key" />
+                            @permissionSection.Label
+                        </label>
+                    </legend>
+                    @foreach (var permission in permissionSection.Permissions)
+                    {
+                        <label>
+                            <input type="checkbox" name="Input.PermissionKeys" value="@permission.Key"
+                                   data-select-all-group="@permissionSection.Key"
+                                   checked="@(Model.CheckedKeys.Contains(permission.Key))" />
+                            @permission.Label
+                        </label>
+                    }
+                </fieldset>
+            }
+        </fieldset>
+    </card-shell>
+</form>

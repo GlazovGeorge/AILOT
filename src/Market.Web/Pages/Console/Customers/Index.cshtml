@@ -1,0 +1,71 @@
+@page "/console/customers"
+@model Market.Web.Pages.Console.Customers.IndexModel
+@using Market.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Клиенты";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Клиенты", null) };
+    var columns = new List<TableColumn>
+    {
+        new("Имя", "name"),
+        new("Почта"),
+        new("Телефон"),
+        new("Заказов", "orders"),
+        new("Регистрация", "created"),
+        new("Статус", "status"),
+    };
+}
+
+<list-shell title="Клиенты">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра клиентов.")" />
+    }
+    else
+    {
+        <form method="get" class="list-search" role="search">
+            <label>
+                Поиск
+                <input type="text" name="search" value="@Model.Search" placeholder="Имя, почта или телефон" />
+            </label>
+            <label>
+                Статус
+                <select name="status">
+                    <option value="">Все</option>
+                    <option value="Active" selected="@(Model.Status == "Active")">Активен</option>
+                    <option value="Blocked" selected="@(Model.Status == "Blocked")">Заблокирован</option>
+                    <option value="Archived" selected="@(Model.Status == "Archived")">В архиве</option>
+                </select>
+            </label>
+            <button type="submit">Найти</button>
+            @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.Status))
+            {
+                <a href="?">Сбросить</a>
+            }
+            <a href="/console/customers/new">Добавить клиента</a>
+        </form>
+        <partial name="_FilterChips" model="Model.Chips" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Клиентов не найдено.")" />
+        }
+        else
+        {
+            <data-table columns="columns" sort-key="Model.Sort" sort-direction="Model.Dir" build-sort-url="Model.BuildSortUrl">
+                @foreach (var customer in Model.Rows)
+                {
+                    <tr>
+                        <td><a href="/console/customers/edit/@customer.Id">@customer.Name</a></td>
+                        <td>@customer.Email</td>
+                        <td>@customer.Phone</td>
+                        <td>@customer.OrderCount</td>
+                        <td>@customer.CreatedAtUtc.ToString("dd.MM.yyyy")</td>
+                        <td>@Market.Web.ConsoleShell.CustomerStatusLabels.Get(customer.Status)</td>
+                    </tr>
+                }
+            </data-table>
+
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    }
+</list-shell>

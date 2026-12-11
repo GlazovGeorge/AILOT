@@ -1,0 +1,99 @@
+@page "/cabinet/products/{id:int}/variants"
+@model Market.Web.Pages.Cabinet.Products.VariantsModel
+@{
+    ViewData["Title"] = "Варианты товара — кабинет продавца";
+}
+
+<p><a href="/cabinet/products/@Model.Id">← Товар</a> · <a href="/cabinet/products">Товары</a></p>
+
+<h1>Варианты — @Model.View.ProductName</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <partial name="_ErrorState" model="@Model.ErrorMessage" />
+}
+
+@if (Model.View.Variants.Count == 0)
+{
+    <partial name="_EmptyState" model="@("Вариантов пока нет.")" />
+}
+else
+{
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Код</th>
+                    <th>Название</th>
+                    <th>Цена</th>
+                    <th>Остаток</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+@foreach (var variant in Model.View.Variants)
+{
+    if (Model.EditId == variant.Id)
+    {
+        <tr>
+            <td class="cell-id">@variant.Code</td>
+            <td colspan="4">
+                <form method="post" asp-page-handler="Update" class="form-row">
+                    <input type="hidden" asp-for="EditInput.Id" />
+                    <label class="required-label">Название
+                        <input asp-for="EditInput.Name" />
+                    </label>
+                    <label class="required-label">Цена, ₽
+                        <input asp-for="EditInput.Price" />
+                    </label>
+                    <label class="required-label">Остаток
+                        <input asp-for="EditInput.StockQuantity" type="number" min="0" />
+                    </label>
+                    <div class="row-actions">
+                        <button class="btn btn-primary" type="submit">Сохранить</button>
+                        <a class="btn btn-secondary" href="/cabinet/products/@Model.Id/variants">Отмена</a>
+                    </div>
+                </form>
+            </td>
+        </tr>
+    }
+    else
+    {
+        <tr>
+            <td class="cell-id">@variant.Code</td>
+            <td class="cell-wide">@variant.Name</td>
+            <td class="cell-num">@((variant.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+            <td class="cell-num">@variant.StockQuantity</td>
+            <td>
+                <div class="row-actions">
+                    <a class="btn btn-secondary" href="/cabinet/products/@Model.Id/variants?editId=@variant.Id">Изменить</a>
+                    <form method="post" asp-page-handler="Delete">
+                        <input type="hidden" name="variantId" value="@variant.Id" />
+                        <button class="btn btn-danger" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </td>
+        </tr>
+    }
+}
+            </tbody>
+        </table>
+    </div>
+}
+
+<h2>Новый вариант</h2>
+<form method="post" asp-page-handler="Create" class="form-row">
+    <label class="required-label">Код
+        <input asp-for="CreateInput.Code" />
+    </label>
+    <label class="required-label">Название
+        <input asp-for="CreateInput.Name" />
+    </label>
+    <label class="required-label">Цена, ₽
+        <input asp-for="CreateInput.Price" />
+    </label>
+    <label class="required-label">Остаток
+        <input asp-for="CreateInput.StockQuantity" type="number" min="0" />
+    </label>
+    <button class="btn btn-primary" type="submit">Добавить</button>
+</form>

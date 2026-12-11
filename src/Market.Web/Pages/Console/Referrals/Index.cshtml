@@ -1,0 +1,53 @@
+@page "/console/referrals"
+@model Market.Web.Pages.Console.Referrals.IndexModel
+@using Market.Web.Formatting
+@{
+    ViewData["Title"] = "Реферальные программы";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Реферальные программы", null) };
+}
+
+<list-shell title="Реферальные программы" action-text="Новая программа" action-url="/console/referrals/new">
+    <p>
+        Учёт привода по ссылке: переходы, регистрации покупателей и заявки продавцов. Вознаграждения
+        за привод площадка не начисляет.
+    </p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Реферальных программ пока нет.")" />
+    }
+    else
+    {
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Период</th>
+                    <th>Состояние</th>
+                    <th>Переходы</th>
+                    <th>Уникальные</th>
+                    <th>Покупатели</th>
+                    <th>Продавцы</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var program in Model.Rows)
+            {
+                <tr>
+                    <td><a href="/console/referrals/@program.Id">@program.Name</a></td>
+                    <td>
+                        @(program.FromUtc?.ToProjectTime().ToString("dd.MM.yyyy") ?? "без начала")
+                        —
+                        @(program.ToUtc?.ToProjectTime().ToString("dd.MM.yyyy") ?? "без конца")
+                    </td>
+                    <td>@(program.IsActive ? "включена" : "выключена")</td>
+                    <td>@program.Visits</td>
+                    <td>@program.UniqueVisitors</td>
+                    <td>@program.BuyerRegistrations</td>
+                    <td>@program.SellerApplications</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</list-shell>

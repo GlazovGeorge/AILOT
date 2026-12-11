@@ -1,0 +1,36 @@
+@page "/console/roles"
+@model Market.Web.Pages.Console.Roles.IndexModel
+@using Market.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Роли";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Роли", null) };
+    var columns = new List<TableColumn> { new("Название"), new("Прав"), new("Людей") };
+}
+
+<list-shell title="Роли">
+    <p><a href="/console/roles/new">Добавить роль</a></p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Ролей нет.")" />
+    }
+    else
+    {
+        <data-table columns="columns" build-sort-url="@((k, d) => "/console/roles")">
+            @foreach (var role in Model.Rows)
+            {
+                <tr>
+                    <td>
+                        <a href="/console/roles/edit/@role.Id">@role.Name</a>
+                        @if (role.IsProtected)
+                        {
+                            <span> (защищённая)</span>
+                        }
+                    </td>
+                    <td>@role.PermissionCount</td>
+                    <td>@role.PeopleCount</td>
+                </tr>
+            }
+        </data-table>
+    }
+</list-shell>

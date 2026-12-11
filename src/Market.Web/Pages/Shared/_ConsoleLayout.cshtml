@@ -1,0 +1,132 @@
+@using System.Security.Claims
+@using Market.Application
+@using Market.Web.ConsoleShell
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Identity
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<SiteOptions> SiteOptionsAccessor
+@inject IConsoleAccess ConsoleAccessAccessor
+@inject IBackgroundJobs BackgroundJobsAccessor
+@{
+    var site = SiteOptionsAccessor.Value;
+    var currentPath = Context.Request.Path.Value ?? string.Empty;
+    var breadcrumbs = ViewData["Breadcrumbs"] as IReadOnlyList<(string Text, string? Url)>;
+    var currentUserId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var menuGroups = currentUserId is null
+        ? []
+        : await ConsoleMenu.VisibleGroupsAsync(ConsoleAccessAccessor, currentUserId, Context.RequestAborted);
+
+    // Верхняя панель (задача 080) — своя персональная величина на каждый запрос, консоль не
+    // кэшируется, поэтому это безопасно (не годилось бы для страниц под OutputCache).
+    var activeJobCount = currentUserId is null
+        ? 0
+        : await BackgroundJobsAccessor.GetActiveCountForUserAsync(currentUserId, Context.RequestAborted);
+    var roleName = currentUserId is null
+        ? "—"
+        : await ConsoleAccessAccessor.GetRoleNameAsync(currentUserId, Context.RequestAborted);
+    var sessionTicket = await Context.AuthenticateAsync(IdentityConstants.ApplicationScheme);
+    var sessionExpiresAtUtc = sessionTicket.Properties?.ExpiresUtc;
+    // 5 минут до конца — порог предупреждения из карточки задачи, не выдуманное число.
+    var sessionExpiresSoon = sessionExpiresAtUtc is { } expires && expires - DateTimeOffset.UtcNow < TimeSpan.FromMinutes(5);
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <partial name="_ThemeBootScript" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — консоль — @site.BrandName</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Market.Web.styles.css" asp-append-version="true" />
+</head>
+<body class="console">
+    <div class="console-shell">
+        <nav class="console-menu" aria-label="Меню консоли">
+            <a class="console-brand" href="/console">@site.BrandShortName — консоль</a>
+            <partial name="_ThemeSwitcher" />
+            @foreach (var group in menuGroups)
+            {
+                if (group.Items.Count == 0)
+                {
+                    var isActive = currentPath == group.Url;
+                    <a href="@group.Url" class="console-menu-link@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@group.Text</a>
+                }
+                else
+                {
+                    var groupIsActive = group.Items.Any(i => currentPath.StartsWith(i.Url, StringComparison.Ordinal));
+                    <details class="console-menu-group" data-console-group="@group.Text" open>
+                        <summary>@group.Text</summary>
+                        <div>
+                            @foreach (var item in group.Items)
+                            {
+                                var itemIsActive = currentPath.StartsWith(item.Url, StringComparison.Ordinal);
+                                <a href="@item.Url" class="console-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
+                            }
+                        </div>
+                    </details>
+                }
+            }
+            <a class="console-menu-exit" href="/">← Вернуться на витрину</a>
+        </nav>
+        <div class="console-content">
+            @if (currentUserId is not null)
+            {
+                <header class="console-topbar">
+                    <a class="console-topbar-jobs" href="/console/jobs">
+                        Фоновые операции
+                        @if (activeJobCount > 0)
+                        {
+                            <span class="console-topbar-badge">@activeJobCount</span>
+                        }
+                    </a>
+                    <a class="console-topbar-link" href="/console/orders">Заказы</a>
+                    <details class="console-topbar-profile">
+                        <summary>@(Context.User.Identity?.Name ?? "Профиль")</summary>
+                        <div class="console-topbar-profile-body">
+                            <p>Роль: @roleName</p>
+                            @if (sessionExpiresAtUtc is { } expires)
+                            {
+                                <p class="@(sessionExpiresSoon ? "console-topbar-session-warning" : null)">
+                                    Сессия до @expires.ToLocalTime().ToString("HH:mm")
+                                </p>
+                            }
+                            <form method="post" asp-page="/Account/Logout">
+                                <button type="submit" class="btn btn-secondary">Выйти</button>
+                            </form>
+                        </div>
+                    </details>
+                </header>
+            }
+            @if (breadcrumbs is { Count: > 0 })
+            {
+                <nav aria-label="Хлебные крошки" class="console-breadcrumbs">
+                    @for (var i = 0; i < breadcrumbs.Count; i++)
+                    {
+                        var (text, url) = breadcrumbs[i];
+                        if (i > 0)
+                        {
+                            <span> / </span>
+                        }
+                        if (url is null || i == breadcrumbs.Count - 1)
+                        {
+                            <span>@text</span>
+                        }
+                        else
+                        {
+                            <a href="@url">@text</a>
+                        }
+                    }
+                </nav>
+            }
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/console.js" asp-append-version="true"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

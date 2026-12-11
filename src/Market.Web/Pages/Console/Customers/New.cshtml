@@ -1,0 +1,43 @@
+@page "/console/customers/new"
+@model Market.Web.Pages.Console.Customers.NewModel
+@using Market.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новый клиент";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Клиенты", "/console/customers"), ("Новый клиент", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Основные") };
+}
+
+<h1>Новый клиент</h1>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => "?tab=general")">
+        <label class="required-label">
+            Имя
+            <input asp-for="Input.Name" required maxlength="200" />
+        </label>
+        <label>
+            Почта
+            <input asp-for="Input.Email" type="email" maxlength="200" />
+        </label>
+        <label>
+            Телефон
+            <input asp-for="Input.Phone" maxlength="50" />
+        </label>
+        <label>
+            Комментарий
+            <textarea asp-for="Input.Comment"></textarea>
+        </label>
+        <label>
+            Основание согласия на обработку данных (необязательно — без основания согласие не проставляется)
+            <input asp-for="Input.ConsentBasis" maxlength="200" placeholder="Например: согласие на бумаге, лично" />
+        </label>
+    </card-shell>
+</form>

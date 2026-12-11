@@ -1,0 +1,41 @@
+@model Market.Domain.Banner
+
+@if (string.IsNullOrEmpty(Model.LinkUrl))
+{
+    <div class="promo-banner">
+        <img class="promo-banner-media" src="/i/@Model.ImagePath" alt="@Model.Alt" />
+        <div class="promo-banner-body">
+            <div class="promo-banner-title">@Model.Title</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <div class="promo-banner-subtitle">@Model.Subtitle</div>
+            }
+        </div>
+    </div>
+}
+else if (Model.IsExternal)
+{
+    <a class="promo-banner" href="@Model.LinkUrl" rel="noopener noreferrer" target="_blank">
+        <img class="promo-banner-media" src="/i/@Model.ImagePath" alt="@Model.Alt" />
+        <div class="promo-banner-body">
+            <div class="promo-banner-title">@Model.Title</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <div class="promo-banner-subtitle">@Model.Subtitle</div>
+            }
+        </div>
+    </a>
+}
+else
+{
+    <a class="promo-banner" href="@Model.LinkUrl">
+        <img class="promo-banner-media" src="/i/@Model.ImagePath" alt="@Model.Alt" />
+        <div class="promo-banner-body">
+            <div class="promo-banner-title">@Model.Title</div>
+            @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+            {
+                <div class="promo-banner-subtitle">@Model.Subtitle</div>
+            }
+        </div>
+    </a>
+}

@@ -1,0 +1,46 @@
+@page "/cabinet/products/{id:int}/seo"
+@model Market.Web.Pages.Cabinet.Products.SeoModel
+@using Market.Domain
+@{
+    ViewData["Title"] = "SEO товара — кабинет продавца";
+}
+
+<p><a href="/cabinet/products/@Model.Id">← Товар</a> · <a href="/cabinet/products">Товары</a></p>
+
+<h1>SEO — @Model.ProductName</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error-state" role="alert">
+        <ul>
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <li>@error.ErrorMessage</li>
+        }
+        </ul>
+    </div>
+}
+
+@if (Model.IsConflict)
+{
+    <div class="conflict-banner" role="alert">Запись изменена другим пользователем — проверьте значения ниже и сохраните ещё раз.</div>
+}
+
+<form method="post">
+    <input type="hidden" asp-for="Input.RowVersion" />
+    <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — формула «Товар — Продавец»)
+        <input asp-for="Input.Title" maxlength="@SeoFields.MaxTitleLength" />
+    </label>
+    <label>H1 (до @SeoFields.MaxH1Length знаков; пусто — название товара)
+        <input asp-for="Input.H1" maxlength="@SeoFields.MaxH1Length" />
+    </label>
+    <label>Description (до @SeoFields.MaxDescriptionLength знаков; пусто — формула из краткого описания и цены)
+        <textarea asp-for="Input.Description" maxlength="@SeoFields.MaxDescriptionLength" rows="3"></textarea>
+    </label>
+    <p><button class="btn btn-primary" type="submit">Сохранить</button></p>
+</form>
+
+@if (Model.Preview is not null)
+{
+    <partial name="_SeoSnippet" model="Model.Preview" />
+}

@@ -1,0 +1,20 @@
+@page
+@model ErrorModel
+@{
+    ViewData["Title"] = "Ошибка";
+}
+
+<div class="error-page">
+    <p class="error-code">500</p>
+    <h1>Ошибка</h1>
+    <p>При обработке запроса произошла ошибка.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p>
+            <strong>Request ID:</strong> <code>@Model.RequestId</code>
+        </p>
+    }
+
+    <p><a class="btn btn-secondary" asp-page="/Index">На главную</a></p>
+</div>

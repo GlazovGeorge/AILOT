@@ -1,0 +1,33 @@
+@page "/console/sellers/all/{id:int}/block"
+@model Market.Web.Pages.Console.Sellers.BlockModel
+@{
+    ViewData["Title"] = "Блокировка продавца";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Продавцы", "/console/sellers/all"),
+        (Model.SellerName, $"/console/sellers/all/{Model.Id}"), ("Блокировка", null),
+    };
+}
+
+<h1>Заблокировать продавца «@Model.SellerName»?</h1>
+
+<p>Его товары немедленно исчезнут с витрины, а он сам при следующем запросе попадёт на экран
+    состояния. Действие обратимо — разблокировка вернёт всё как было.</p>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <partial name="_ErrorState" model="Model.Error" />
+}
+
+<form method="post">
+    <label>
+        Причина блокировки (обязательно, попадёт в письмо продавцу)
+        <textarea asp-for="Reason" required></textarea>
+    </label>
+    <label>
+        Чтобы подтвердить, наберите название продавца точно как оно есть: <strong>@Model.SellerName</strong>
+        <input asp-for="Confirmation" required autocomplete="off" />
+    </label>
+    <button type="submit">Заблокировать</button>
+    <a href="/console/sellers/all/@Model.Id">Отмена</a>
+</form>

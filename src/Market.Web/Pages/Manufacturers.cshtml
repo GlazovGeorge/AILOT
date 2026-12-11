@@ -1,0 +1,24 @@
+@page "/manufacturers"
+@model ManufacturersModel
+
+<h1>@Model.H1</h1>
+
+@if (Model.Manufacturers.Count == 0)
+{
+    <div class="empty-state">
+        <h2>Производителей пока нет</h2>
+        <p>Продавцы ещё не указали производителя ни у одного товара.</p>
+    </div>
+}
+else
+{
+    <div class="tile-grid">
+        @foreach (var manufacturer in Model.Manufacturers)
+        {
+            <a class="seller-tile" href="/catalog?manufacturer=@Uri.EscapeDataString(manufacturer.Name)">
+                <span class="seller-tile-name">@manufacturer.Name</span>
+                <span>Товаров: @manufacturer.Count</span>
+            </a>
+        }
+    </div>
+}

@@ -1,0 +1,37 @@
+@page "/console/customers/edit/{id:int}/block"
+@model Market.Web.Pages.Console.Customers.BlockModel
+@{
+    ViewData["Title"] = "Блокировка клиента";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Клиенты", "/console/customers"),
+        (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Блокировка", null),
+    };
+}
+
+<h1>Заблокировать клиента «@Model.CustomerName»?</h1>
+
+<p>
+    Покупатель не сможет войти в свою учётную запись и оформить заказ под ней. Гостевое оформление
+    на ту же почту не блокируется — совпадение почты не доказывает, что это тот же человек.
+    Действие обратимо — разблокировка вернёт вход и оформление.
+</p>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <partial name="_ErrorState" model="Model.Error" />
+}
+
+<form method="post">
+    <input type="hidden" asp-for="RowVersion" />
+    <label>
+        Причина блокировки (обязательно, видна в карточке клиента)
+        <textarea asp-for="Reason" required maxlength="@Market.Domain.Customer.BlockReasonMaxLength"></textarea>
+    </label>
+    <label>
+        Чтобы подтвердить, наберите имя клиента точно как оно есть: <strong>@Model.CustomerName</strong>
+        <input asp-for="Confirmation" required autocomplete="off" />
+    </label>
+    <button type="submit">Заблокировать</button>
+    <a href="/console/customers/edit/@Model.Id">Отмена</a>
+</form>

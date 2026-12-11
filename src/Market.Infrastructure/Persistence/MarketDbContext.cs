@@ -1,0 +1,118 @@
+using Market.Domain;
+using Market.Infrastructure.ConsoleAdmin;
+using Market.Infrastructure.Identity;
+using Market.Infrastructure.Jobs;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace Market.Infrastructure.Persistence;
+
+/// <summary>Контекст базы данных ядра каталога и учётных записей (ASP.NET Core Identity).</summary>
+public sealed class MarketDbContext(DbContextOptions<MarketDbContext> options)
+    : IdentityDbContext<ApplicationUser>(options)
+{
+    /// <summary>Продавцы.</summary>
+    public DbSet<Seller> Sellers => Set<Seller>();
+
+    /// <summary>Категории.</summary>
+    public DbSet<Category> Categories => Set<Category>();
+
+    /// <summary>Товары.</summary>
+    public DbSet<Product> Products => Set<Product>();
+
+    /// <summary>Варианты товаров.</summary>
+    public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+
+    /// <summary>Фотографии товаров.</summary>
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+
+    /// <summary>Документы товаров (инструкция, паспорт, сертификат).</summary>
+    public DbSet<ProductDocument> ProductDocuments => Set<ProductDocument>();
+
+    /// <summary>Заказы.</summary>
+    public DbSet<Order> Orders => Set<Order>();
+
+    /// <summary>Строки заказов.</summary>
+    public DbSet<OrderLine> OrderLines => Set<OrderLine>();
+
+    /// <summary>История смены статусов заказов.</summary>
+    public DbSet<OrderStatusHistory> OrderStatusHistory => Set<OrderStatusHistory>();
+
+    /// <summary>Клиенты платформы.</summary>
+    public DbSet<Customer> Customers => Set<Customer>();
+
+    /// <summary>Юрлица клиентов.</summary>
+    public DbSet<CustomerCompany> CustomerCompanies => Set<CustomerCompany>();
+
+    /// <summary>Информационные страницы.</summary>
+    public DbSet<InfoPage> InfoPages => Set<InfoPage>();
+
+    /// <summary>Роли команды консоли.</summary>
+    public DbSet<ConsoleRole> ConsoleRoles => Set<ConsoleRole>();
+
+    /// <summary>Права, выданные ролям консоли.</summary>
+    public DbSet<ConsoleRolePermission> ConsoleRolePermissions => Set<ConsoleRolePermission>();
+
+    /// <summary>Назначения ролей консоли учётным записям.</summary>
+    public DbSet<ConsoleRoleAssignment> ConsoleRoleAssignments => Set<ConsoleRoleAssignment>();
+
+    /// <summary>Журнал действий консоли и кабинета.</summary>
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
+    /// <summary>Настройки платформы.</summary>
+    public DbSet<Setting> Settings => Set<Setting>();
+
+    /// <summary>Отзывы о товарах.</summary>
+    public DbSet<Review> Reviews => Set<Review>();
+
+    /// <summary>Вопросы покупателей о товаре и ответы продавца.</summary>
+    public DbSet<ProductQuestion> ProductQuestions => Set<ProductQuestion>();
+
+    /// <summary>Словари значений, которыми распоряжается владелец площадки.</summary>
+    public DbSet<Dictionary> Dictionaries => Set<Dictionary>();
+
+    /// <summary>Значения словарей.</summary>
+    public DbSet<DictionaryValue> DictionaryValues => Set<DictionaryValue>();
+
+    /// <summary>Параметры (характеристики) товаров.</summary>
+    public DbSet<ProductParameter> ProductParameters => Set<ProductParameter>();
+
+    /// <summary>Баннеры главной страницы.</summary>
+    public DbSet<Banner> Banners => Set<Banner>();
+
+    /// <summary>Подборки товаров.</summary>
+    public DbSet<Collection> Collections => Set<Collection>();
+
+    public DbSet<ReferralProgram> ReferralPrograms => Set<ReferralProgram>();
+
+    public DbSet<ReferralVisit> ReferralVisits => Set<ReferralVisit>();
+
+    /// <summary>Товары подборок.</summary>
+    public DbSet<CollectionProduct> CollectionProducts => Set<CollectionProduct>();
+
+    /// <summary>Акции продавцов.</summary>
+    public DbSet<Promotion> Promotions => Set<Promotion>();
+
+    /// <summary>Товары акций.</summary>
+    public DbSet<PromotionProduct> PromotionProducts => Set<PromotionProduct>();
+
+    /// <summary>Очередь фоновых операций.</summary>
+    public DbSet<BackgroundJob> BackgroundJobs => Set<BackgroundJob>();
+
+    /// <summary>SEO-поля служебных маршрутов витрины.</summary>
+    public DbSet<SeoRoute> SeoRoutes => Set<SeoRoute>();
+
+    /// <summary>Промокоды продавцов.</summary>
+    public DbSet<PromoCode> PromoCodes => Set<PromoCode>();
+
+    /// <inheritdoc/>
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        base.OnModelCreating(modelBuilder);
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(MarketDbContext).Assembly);
+
+        // Номер заказа («ЗК-1000») форматируется из значения этой последовательности —
+        // выдаётся внутри той же транзакции, что и сам заказ.
+        modelBuilder.HasSequence<long>("order_number_seq").StartsAt(1000).IncrementsBy(1);
+    }
+}

@@ -1,0 +1,139 @@
+@page "/console/categories"
+@model Market.Web.Pages.Console.Categories.IndexModel
+@{
+    ViewData["Title"] = "Категории";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Категории", null) };
+}
+
+<list-shell title="Категории" action-text="Новая категория" action-url="/console/categories/new">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    <form method="get" class="list-search" role="search">
+        <label>
+            Поиск
+            <input type="text" name="q" value="@Model.Q" placeholder="Поиск по названию" />
+        </label>
+        <button type="submit">Найти</button>
+        @if (Model.IsSearching)
+        {
+            <a href="?">Сбросить и показать дерево</a>
+        }
+    </form>
+
+    @if (Model.IsSearching)
+    {
+        @if (Model.FilteredFlat.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Категорий не найдено.")" />
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Адрес</th>
+                        <th>Товаров</th>
+                        <th>Состояние</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var category in Model.FilteredFlat)
+                {
+                    <tr>
+                        <td><a href="/console/categories/edit/@category.Id">@category.Name</a></td>
+                        <td>@category.Slug</td>
+                        <td>@category.ProductCount</td>
+                        <td>@(category.IsActive ? "видна" : "скрыта")</td>
+                        <td>
+                            @if (category.IsActive)
+                            {
+                                <form method="post" asp-page-handler="Deactivate" style="display:inline">
+                                    <input type="hidden" name="id" value="@category.Id" />
+                                    <button type="submit">Скрыть</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Activate" style="display:inline">
+                                    <input type="hidden" name="id" value="@category.Id" />
+                                    <button type="submit">Показать</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    }
+    else if (Model.Tree.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Категорий пока нет.")" />
+    }
+    else
+    {
+        <table class="data-table category-tree">
+            <thead>
+                <tr>
+                    <th>Название</th>
+                    <th>Адрес</th>
+                    <th>Товаров</th>
+                    <th>Состояние</th>
+                    <th>Порядок</th>
+                    <th>Действия</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var node in Model.Tree)
+            {
+                var category = node.Category;
+                <tr>
+                    <td style="padding-left: @(node.Depth * 1.5)em">
+                        @(node.Depth > 0 ? "— " : "")<a href="/console/categories/edit/@category.Id">@category.Name</a>
+                    </td>
+                    <td>@category.Slug</td>
+                    <td>@category.ProductCount</td>
+                    <td>@(category.IsActive ? "видна" : "скрыта")</td>
+                    <td>
+                        @if (!node.IsFirstSibling)
+                        {
+                            <form method="post" asp-page-handler="MoveUp" style="display:inline">
+                                <input type="hidden" name="id" value="@category.Id" />
+                                <button type="submit" title="Выше">↑</button>
+                            </form>
+                        }
+                        @if (!node.IsLastSibling)
+                        {
+                            <form method="post" asp-page-handler="MoveDown" style="display:inline">
+                                <input type="hidden" name="id" value="@category.Id" />
+                                <button type="submit" title="Ниже">↓</button>
+                            </form>
+                        }
+                    </td>
+                    <td>
+                        @if (category.IsActive)
+                        {
+                            <form method="post" asp-page-handler="Deactivate" style="display:inline">
+                                <input type="hidden" name="id" value="@category.Id" />
+                                <button type="submit">Скрыть</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Activate" style="display:inline">
+                                <input type="hidden" name="id" value="@category.Id" />
+                                <button type="submit">Показать</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</list-shell>

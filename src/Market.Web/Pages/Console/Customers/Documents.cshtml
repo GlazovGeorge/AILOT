@@ -1,0 +1,37 @@
+@page "/console/customers/edit/{id:int}/documents"
+@model Market.Web.Pages.Console.Customers.DocumentsModel
+@using Market.Web.Formatting
+@{
+    ViewData["Title"] = "Проверка документов";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Консоль", "/console"), ("Клиенты", "/console/customers"),
+        (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Проверка документов", null),
+    };
+}
+
+<h1>Проверка документов клиента «@Model.CustomerName»</h1>
+
+<p>
+    Отметьте, какой документ вы проверили. Дата и ваше имя проставятся сами. Сами документы сюда
+    не загружаются и не хранятся — это только отметка о проверке.
+</p>
+@if (Model.CurrentAtUtc is not null)
+{
+    <p>Сейчас отмечено: @Model.CurrentType — @Model.CurrentAtUtc.Value.ToProjectTime().ToString("dd.MM.yyyy HH:mm"), @Model.CurrentByUserName. Новая отметка заменит эту.</p>
+}
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <partial name="_ErrorState" model="Model.Error" />
+}
+
+<form method="post">
+    <input type="hidden" asp-for="RowVersion" />
+    <label>
+        Проверенный документ (например, паспорт или выписка ЕГРЮЛ)
+        <input asp-for="DocumentType" required maxlength="@Market.Domain.Customer.DocumentCheckTypeMaxLength" autocomplete="off" />
+    </label>
+    <button type="submit">Отметить проверку</button>
+    <a href="/console/customers/edit/@Model.Id">Отмена</a>
+</form>

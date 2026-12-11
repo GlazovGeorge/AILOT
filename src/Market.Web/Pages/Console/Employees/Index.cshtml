@@ -1,0 +1,38 @@
+@page "/console/employees"
+@model Market.Web.Pages.Console.Employees.IndexModel
+@using Market.Application
+@using Market.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Сотрудники";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Сотрудники", null) };
+    var columns = new List<TableColumn> { new("Почта"), new("Роль"), new("Статус") };
+}
+
+<list-shell title="Сотрудники">
+    <p><a href="/console/employees/new">Добавить сотрудника</a></p>
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Сотрудников нет.")" />
+    }
+    else
+    {
+        <data-table columns="columns" build-sort-url="@((k, d) => "/console/employees")">
+            @foreach (var employee in Model.Rows)
+            {
+                <tr>
+                    <td><a href="/console/employees/edit/@employee.UserId">@employee.Email</a></td>
+                    <td>@employee.RoleName</td>
+                    <td>
+                        @(employee.Status switch
+                        {
+                            ConsoleEmployeeStatus.Active => "активен",
+                            ConsoleEmployeeStatus.Blocked => "заблокирован",
+                            _ => "деактивирован",
+                        })
+                    </td>
+                </tr>
+            }
+        </data-table>
+    }
+</list-shell>

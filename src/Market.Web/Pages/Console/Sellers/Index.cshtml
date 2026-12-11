@@ -1,0 +1,69 @@
+@page "/console/sellers"
+@model Market.Web.Pages.Console.Sellers.IndexModel
+@using Market.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Заявки продавцов";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Заявки", null) };
+    var pendingColumns = new List<TableColumn> { new("Название"), new("Почта"), new("Описание"), new("Подана"), new("Решение") };
+    var approvedColumns = new List<TableColumn> { new("Название"), new("Почта"), new("Описание") };
+}
+
+<list-shell title="Заявки продавцов">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    <h2>Ожидают решения</h2>
+    @if (Model.Pending.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Заявок нет.")" />
+    }
+    else
+    {
+        <data-table columns="pendingColumns" build-sort-url="@((k, d) => "?")">
+            @foreach (var application in Model.Pending)
+            {
+                <tr>
+                    <td>@application.Name</td>
+                    <td>@application.Email</td>
+                    <td>@application.Description</td>
+                    <td>@application.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>
+                        <form method="post" asp-page-handler="Approve" style="display:inline">
+                            <input type="hidden" name="id" value="@application.Id" />
+                            <button type="submit">Одобрить</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reject" style="display:inline">
+                            <input type="hidden" name="id" value="@application.Id" />
+                            <label>
+                                Причина (необязательно)
+                                <input name="reason" />
+                            </label>
+                            <button type="submit">Отклонить</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </data-table>
+    }
+
+    <h2>Уже на площадке</h2>
+    @if (Model.Approved.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Одобренных продавцов пока нет.")" />
+    }
+    else
+    {
+        <data-table columns="approvedColumns" build-sort-url="@((k, d) => "?")">
+            @foreach (var seller in Model.Approved)
+            {
+                <tr>
+                    <td>@seller.Name</td>
+                    <td>@seller.Email</td>
+                    <td>@seller.Description</td>
+                </tr>
+            }
+        </data-table>
+    }
+</list-shell>

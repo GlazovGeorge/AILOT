@@ -1,0 +1,80 @@
+@page
+@{
+    ViewData["Title"] = "Кабинет начинающего — AILOT";
+    var tasks = new (string Title, string Status, string Css, int Price, int Days)[]
+    {
+        ("Разметить 300 типовых вопросов клиентов", "Свободна", "sys-st-gray", 6000, 3),
+        ("Собрать базу ответов по наличию и доставке", "В работе", "sys-st-run", 8000, 4),
+        ("Проверить качество ответов ИИ на 50 диалогах", "На приёмке", "sys-st-amber", 5000, 2),
+        ("Описать сценарии эскалации менеджеру", "Принята", "sys-st-ok", 4000, 2),
+        ("Нормализовать справочник товаров", "Возвращена", "sys-st-bad", 7000, 3)
+    };
+    var skills = new (string Name, int Level)[]
+    {
+        ("Разметка данных", 3), ("Промпты и сценарии", 2), ("Проверка качества", 1), ("Интеграции", 1)
+    };
+    var accepted = tasks.Count(t => t.Status == "Принята");
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-violet"><span class="dot"></span>Кабинет начинающего</span>
+        <span class="sys-chip">Аня Крылова</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start" class="sys-2col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:12px">Путь к первому подтверждённому кейсу</div>
+                <div class="sys-tstep done"><span class="td">✓</span><div><div class="sys-b sys-small">Микрозадачи с приёмкой наставника</div><div class="sys-small sys-muted">принято @accepted из 3 · каждая — с критериями приёмки</div></div></div>
+                <div class="sys-tstep active"><span class="td">•</span><div><div class="sys-b sys-small">Пилот в команде «начинающий + наставник»</div><div class="sys-small sys-muted">пилот с ООО «Ромашка» · идёт</div></div></div>
+                <div class="sys-tstep"><span class="td">3</span><div><div class="sys-b sys-small">KPI подтверждён → кейс в профиль</div><div class="sys-small sys-muted">запись с планом/фактом и подписью платформы</div></div></div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Микрозадачи</div>
+                    <span class="sys-chip">Все</span>
+                </div>
+                @foreach (var t in tasks)
+                {
+                    <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;padding:13px;margin-bottom:12px">
+                        <div class="sys-spread">
+                            <div style="min-width:0">
+                                <div class="sys-b sys-small">@t.Title</div>
+                                <div class="sys-small sys-muted" style="margin-top:4px">срок @t.Days дн · <span class="sys-money">@t.Price.ToString("N0") ₽</span> · приёмка наставником</div>
+                            </div>
+                            <div class="sys-actions">
+                                <span class="sys-pill @t.Css"><span class="dot"></span>@t.Status</span>
+                                <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Microtask">Открыть</a>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Подтверждённые кейсы</div>
+                <p class="sys-small sys-muted" style="margin:0"><em>Подтверждённых кейсов пока нет.</em> Первый появится после пилота с наставником и подтверждённого KPI — не после отзыва или теста.</p>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Наставник</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">СЛ</span>
+                    <div class="sys-small"><strong>Сергей Ланев</strong><div class="sys-muted">7 из 7 подтверждённых пилотов</div></div>
+                </div>
+                <div class="sys-small sys-muted" style="margin-top:12px">Принимает микрозадачи и отвечает за результат пилота. Возврат работы — с комментарием, что исправить.</div>
+                <a class="sys-btn sys-btn-ghost sys-btn-sm" style="margin-top:8px" href="/Test/Mentor">Взгляд наставника →</a>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:12px">Навыки · растут из принятых работ</div>
+                @foreach (var s in skills)
+                {
+                    <div style="margin-bottom:12px">
+                        <div class="sys-spread sys-small"><span>@s.Name</span><span>@s.Level/5</span></div>
+                        <div class="sys-prog" style="margin-top:4px;height:6px"><div class="fill" style="width:@(s.Level * 20)%"></div></div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -45,15 +45,13 @@ public static class CatalogDemoSeeder
             Create(neuro, automation, "chatbotpro", "ChatBotPro", "NFL-102", "Чат-бот для сайта и мессенджеров", 4_500_000),
             Create(neuro, automation, "emailpilot", "EmailPilot", "NFL-103", "Персонализация рассылок", 6_200_000),
             Create(neuro, analytics, "pipelineai", "PipelineAI", "NFL-104", "Прогноз сделок в CRM", 7_800_000),
+            Create(neuro, automation, "socialpilot", "SocialPilot", "NFL-105", "Публикации в соцсетях", 5_600_000),
 
             Create(data, analytics, "insightboard", "InsightBoard", "DCR-201", "Дашборд показателей", 6_700_000),
             Create(data, analytics, "forecastai", "ForecastAI", "DCR-202", "Прогноз спроса", 8_400_000),
             Create(data, development, "docparser", "DocParser", "DCR-203", "Разбор документов", 5_300_000),
-            Create(data, analytics, "reportgen", "ReportGen", "DCR-204", "Генерация отчётов", 4_900_000),
 
             Create(talent, development, "hireassist", "HireAssist", "TLB-301", "Скрининг кандидатов", 6_100_000),
-            Create(talent, analytics, "skillmap", "SkillMap", "TLB-302", "Карта навыков команды", 5_400_000),
-            Create(talent, automation, "onboardingai", "OnboardingAI", "TLB-303", "Адаптация сотрудников", 5_800_000),
             Create(talent, automation, "mentorbot", "MentorBot", "TLB-304", "Наставник в чате", 4_700_000));
 
         await db.SaveChangesAsync(cancellationToken);

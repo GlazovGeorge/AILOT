@@ -267,6 +267,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Deals brought by the partners.</summary>
     public DbSet<PartnerDeal> PartnerDeals => Set<PartnerDeal>();
 
+    /// <summary>Visits of the landing pages with the UTM parameters.</summary>
+    public DbSet<AttributionVisit> AttributionVisits => Set<AttributionVisit>();
+
+    /// <summary>Deals attributed to the visits.</summary>
+    public DbSet<AttributionDeal> AttributionDeals => Set<AttributionDeal>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

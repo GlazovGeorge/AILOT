@@ -1,0 +1,84 @@
+@page
+@model Ailot.Web.Pages.Test.AttributionModel
+@{
+    ViewData["Title"] = "Сквозная аналитика — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Сквозная аналитика</span>
+        <span class="sys-tag sys-tag-ex">UTM → оплата</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Источник виден до оплаты</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">UTM-метки фиксируются на первом визите, сделка привязывается к визиту — отчёт показывает переходы, сделки и выручку по каждому источнику.</div>
+    @if (Model.VisitRecorded)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>Визит засчитан: источник @Model.VisitSource. Метки UTM сохранены в визите.</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Проверить источник: открыть ссылку с метками</div>
+        <div class="sys-small sys-muted" style="margin-bottom:8px">Пример: <code>/Test/Attribution?utm_source=google&amp;utm_medium=cpc&amp;utm_campaign=brand</code></div>
+        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Attribution?utm_source=google&utm_medium=cpc&utm_campaign=brand">Открыть с UTM google/cpc</a>
+        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Attribution?utm_source=telegram&utm_medium=social&utm_campaign=ai-digest">Открыть с UTM telegram/social</a>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Привязать сделку к визиту</div>
+        <form method="post" asp-page-handler="RegisterDeal" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:320px">
+                <label class="sys-b sys-small">Визит</label>
+                <select asp-for="SelectedVisitId" class="sys-input">
+                    @foreach (var visit in Model.RecentVisits)
+                    {
+                        <option value="@visit.Id">@visit.Source · @visit.Medium · @visit.CreatedAtUtc.ToLocalTime().ToString("dd.MM HH:mm")</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:160px">
+                <label class="sys-b sys-small">Сумма сделки, ₽</label>
+                <input asp-for="DealAmountInput" class="sys-input" placeholder="180000" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Привязать сделку</button>
+        </form>
+    </div>
+    <div class="sys-card">
+        <div class="sys-spread" style="margin-bottom:8px">
+            <div class="sys-sub" style="margin:0">Отчёт источник → оплата</div>
+            <span class="sys-chip">переходов: @Model.TotalVisits · сделок: @Model.TotalDeals · выручка: @((Model.TotalRevenueKopecks / 100).ToString("N0")) ₽</span>
+        </div>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Источник</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Каналы</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Переходы</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Сделки</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Выручка</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Конверсия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Report)
+                    {
+                        <tr>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)"><strong>@row.Source</strong></td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@(row.Mediums.Length == 0 ? "—" : row.Mediums)</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@row.Visits</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@row.Deals</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@((row.RevenueKopecks / 100).ToString("N0")) ₽</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@row.Conversion %</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">Метрика и GA4 не подключены: параметры UTM и привязка сделки фиксируются на площадке. В рабочей версии визиты уходят в Метрику/GA4, а сделка закрывает источник до оплаты.</div>
+</section>

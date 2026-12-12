@@ -1,0 +1,42 @@
+@page
+@model Ailot.Web.Pages.Test.BenchmarksModel
+@{
+    ViewData["Title"] = "Бенчмарки по рынку — AILOT";
+    var priceDelta = Ailot.Infrastructure.Catalog.BenchmarkCalculator.DeltaPercent(Model.Price.Value, Model.MarketPriceRubles);
+    var daysDelta = Ailot.Infrastructure.Catalog.BenchmarkCalculator.DeltaPercent(Model.PilotDays.Value, Model.MarketPilotDays);
+    var shareDelta = Ailot.Infrastructure.Catalog.BenchmarkCalculator.DeltaPercent(Model.ConfirmedShare.Value, Model.MarketConfirmedShare);
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Бенчмарки</span>
+        <span class="sys-tag sys-tag-ex">анонимные агрегаты</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Цены, сроки и KPI против рынка</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Агрегаты площадки по карточкам и подтверждённым пилотам: медианы цены, срока и доля подтверждений. Группы меньше @Model.MinSample сделок скрыты, имена заказчиков не показываются.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Отрасль</label>
+                <select name="industry" class="sys-input">
+                    <option value="">Все отрасли</option>
+                    @foreach (var industry in Model.Industries)
+                    {
+                        <option value="@industry" selected="@(Model.Industry == industry)">@industry</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Показать</button>
+            <span class="sys-small sys-muted">мин. выборка: @Model.MinSample</span>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Площадка против рынка</div>
+        <div class="sys-kv"><span class="k">@Model.Price.Title (площадка)</span><span class="v">@(Model.Price.Suppressed ? "скрыто: малая выборка" : $"{Model.Price.Value.ToString("N0")} ₽ · выборка {Model.Price.Sample}")</span></div>
+        <div class="sys-kv"><span class="k">Рынок, медианная цена</span><span class="v">@Model.MarketPriceRubles.ToString("N0") ₽@(Model.Price.Suppressed ? string.Empty : $" · отклонение {priceDelta:+#;-#;0} %")</span></div>
+        <div class="sys-kv"><span class="k">@Model.PilotDays.Title (площадка)</span><span class="v">@(Model.PilotDays.Suppressed ? "скрыто: малая выборка" : $"{Model.PilotDays.Value.ToString("N0")} дней · выборка {Model.PilotDays.Sample}")</span></div>
+        <div class="sys-kv"><span class="k">Рынок, срок пилота</span><span class="v">@Model.MarketPilotDays.ToString("N0") дней@(Model.PilotDays.Suppressed ? string.Empty : $" · отклонение {daysDelta:+#;-#;0} %")</span></div>
+        <div class="sys-kv"><span class="k">@Model.ConfirmedShare.Title (площадка)</span><span class="v">@(Model.ConfirmedShare.Suppressed ? "скрыто: малая выборка" : $"{Model.ConfirmedShare.Value.ToString("N0")} % · выборка {Model.ConfirmedShare.Sample}")</span></div>
+        <div class="sys-kv"><span class="k">Рынок, доля подтверждений</span><span class="v">@Model.MarketConfirmedShare.ToString("N0") %@(Model.ConfirmedShare.Suppressed ? string.Empty : $" · отклонение {shareDelta:+#;-#;0} п.п.")</span></div>
+    </div>
+    <div class="sys-small sys-faint">Бенчмарк считается по данным площадки, рыночные значения — настройки кабинета. Анонимность: агрегаты без имён и сделок, группы меньше минимальной выборки скрываются.</div>
+</section>

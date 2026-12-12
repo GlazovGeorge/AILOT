@@ -206,7 +206,7 @@
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
                         <div style="min-width:0">
                             <div class="sys-small"><strong>@DocumentKindLabel(document.Kind) № @document.Number</strong></div>
-                            <div class="sys-small sys-muted">@((document.AmountKopecks / 100).ToString("N0")) ₽ · @DocumentStatusLabel(document.Status) · @document.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
+                            <div class="sys-small sys-muted">@((document.AmountKopecks / 100).ToString("N0")) ₽ · @DocumentStatusLabel(document.Status) · @EdoStatusLabel(document.EdoStatus) · @document.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
                         </div>
                         <div class="sys-actions">
                             <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@document.Id">Скачать</a>
@@ -224,6 +224,20 @@
                                     <input type="hidden" name="documentId" value="@document.Id" />
                                     <input type="hidden" name="side" value="executor" />
                                     <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                </form>
+                            }
+                            @if (document.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.None && (document.SignedCustomerAtUtc is not null || document.SignedExecutorAtUtc is not null))
+                            {
+                                <form method="post" asp-page-handler="SendToEdo">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отправить в ЭДО</button>
+                                </form>
+                            }
+                            @if (document.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.Sent)
+                            {
+                                <form method="post" asp-page-handler="ConfirmEdo">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Получить из ЭДО</button>
                                 </form>
                             }
                         </div>
@@ -287,7 +301,7 @@
                         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
                             <div style="min-width:0">
                                 <div class="sys-small"><strong>@DocumentKindLabel(contract.Kind) № @contract.Number</strong> · версия @contract.Version</div>
-                                <div class="sys-small sys-muted">@DocumentStatusLabel(contract.Status) · @contract.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                                <div class="sys-small sys-muted">@DocumentStatusLabel(contract.Status) · @EdoStatusLabel(contract.EdoStatus) · @contract.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
                             </div>
                             <div class="sys-actions">
                                 <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@contract.Id">Скачать</a>
@@ -305,6 +319,20 @@
                                         <input type="hidden" name="documentId" value="@contract.Id" />
                                         <input type="hidden" name="side" value="executor" />
                                         <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                    </form>
+                                }
+                                @if (contract.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.None && (contract.SignedCustomerAtUtc is not null || contract.SignedExecutorAtUtc is not null))
+                                {
+                                    <form method="post" asp-page-handler="SendToEdo">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отправить в ЭДО</button>
+                                    </form>
+                                }
+                                @if (contract.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.Sent)
+                                {
+                                    <form method="post" asp-page-handler="ConfirmEdo">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Получить из ЭДО</button>
                                     </form>
                                 }
                                 @if (contract.Status != Ailot.Domain.PilotDocumentStatus.Signed)
@@ -368,5 +396,12 @@
         Ailot.Domain.PilotDocumentStatus.Issued => "выставлен",
         Ailot.Domain.PilotDocumentStatus.Signed => "подписан",
         _ => string.Empty,
+    };
+
+    static string EdoStatusLabel(Ailot.Domain.PilotDocumentEdoStatus status) => status switch
+    {
+        Ailot.Domain.PilotDocumentEdoStatus.Sent => "ЭДО: отправлен",
+        Ailot.Domain.PilotDocumentEdoStatus.Delivered => "ЭДО: подписан в ЭДО",
+        _ => "ЭДО: не отправлялся",
     };
 }

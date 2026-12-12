@@ -21,6 +21,7 @@ public static class PilotDocumentHtml
         string executorName,
         string operatorName,
         string operatorInn,
+        string edoProviderName,
         DateTime nowUtc)
     {
         var title = Title(document.Kind);
@@ -103,8 +104,18 @@ public static class PilotDocumentHtml
             html.Append("</p>");
         }
 
-        html.Append("<div class=\"sign\"><div>Заказчик<div class=\"line\"></div>");
-        html.Append(Signature(document.SignedCustomerAtUtc, document.CustomerSignatureCertificate));
+        html.Append($"<p class=\"muted\">Электронный документооборот ({E(edoProviderName)}): ");
+        html.Append(document.EdoStatus switch
+        {
+            PilotDocumentEdoStatus.Sent =>
+                $"отправлен {document.EdoSentAtUtc?.ToLocalTime():dd.MM.yyyy HH:mm}, ждёт подписи второй стороны.",
+            PilotDocumentEdoStatus.Delivered =>
+                $"возвращён подписанным {document.EdoDeliveredAtUtc?.ToLocalTime():dd.MM.yyyy HH:mm}.",
+            _ => "документ не отправлялся.",
+        });
+        html.Append("</p>");
+
+        html.Append("<div class=\"sign\"><div>Заказчик<div class=\"line\"></div>");        html.Append(Signature(document.SignedCustomerAtUtc, document.CustomerSignatureCertificate));
         html.Append("</div><div>Исполнитель<div class=\"line\"></div>");
         html.Append(Signature(document.SignedExecutorAtUtc, document.ExecutorSignatureCertificate));
         html.Append("</div></div>");

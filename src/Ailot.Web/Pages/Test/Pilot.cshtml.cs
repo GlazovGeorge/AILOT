@@ -136,6 +136,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             executorName,
             configuration.GetValue("Platform:Documents:OperatorName", "AILOT"),
             configuration.GetValue("Platform:Documents:OperatorInn", string.Empty),
+            configuration.GetValue("Platform:Documents:EdoProviderName", "Демо-ЭДО"),
             DateTime.UtcNow);
 
         return File(Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", PilotDocumentHtml.FileName(document));
@@ -192,6 +193,50 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         db.PilotDocuments.Add(next);
         await db.SaveChangesAsync(cancellationToken);
 
+        return RedirectToPage();
+    }
+
+    /// <summary>Sends the signed document to the electronic exchange (ЭДО); no real provider is connected.</summary>
+    public async Task<IActionResult> OnPostSendToEdoAsync(Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await db.PilotDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null || document.Status == PilotDocumentStatus.Draft
+            || document.EdoStatus != PilotDocumentEdoStatus.None
+            || (document.SignedCustomerAtUtc is null && document.SignedExecutorAtUtc is null))
+        {
+            return RedirectToPage();
+        }
+
+        document.SendToEdo(DateTime.UtcNow);
+        await db.SaveChangesAsync(cancellationToken);
+        return RedirectToPage();
+    }
+
+    /// <summary>
+    /// The document comes back from the electronic exchange signed: the missing side is signed with the
+    /// exchange certificate. The provider is simulated, the platform does not talk to a real ЭДО yet.
+    /// </summary>
+    public async Task<IActionResult> OnPostConfirmEdoAsync(Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await db.PilotDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null || document.EdoStatus != PilotDocumentEdoStatus.Sent)
+        {
+            return RedirectToPage();
+        }
+
+        var now = DateTime.UtcNow;
+        if (document.SignedCustomerAtUtc is null)
+        {
+            document.SignByCustomer(now, $"AILOT-EDO-CUST-{now:yyyyMMddHHmmss}");
+        }
+
+        if (document.SignedExecutorAtUtc is null)
+        {
+            document.SignByExecutor(now, $"AILOT-EDO-EXEC-{now:yyyyMMddHHmmss}");
+        }
+
+        document.ConfirmEdo(now);
+        await db.SaveChangesAsync(cancellationToken);
         return RedirectToPage();
     }
 

@@ -639,6 +639,21 @@ public static class DemoContentSeeder
                 pilot.AttachCustomer(customer);
                 await db.SaveChangesAsync(cancellationToken);
             }
+
+            // Эскроу заказчика, ещё не привязанный к пилоту, связываем с этим же пилотом:
+            // иначе кабинет показывает две несвязанные строки — «пилот» и «оплата» — и
+            // сделка выглядит разорванной. Связь возможна только для денег, которые ещё
+            // не двигались (None/Held); оплаченный эскроу остаётся как есть, это честно.
+            var escrow = await db.Escrows
+                .Where(e => e.CustomerId == customer.Id && e.PilotId == null
+                    && (e.Status == EscrowStatus.None || e.Status == EscrowStatus.Held))
+                .OrderBy(e => e.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+            if (escrow is not null)
+            {
+                escrow.LinkPilot(pilot.Id);
+                await db.SaveChangesAsync(cancellationToken);
+            }
         }
     }
 

@@ -68,6 +68,9 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Documents of the pilot deal.</summary>
     public IReadOnlyList<PilotDocument> Documents { get; private set; } = [];
 
+    /// <summary>Cash receipts of the pilot payment.</summary>
+    public IReadOnlyList<PaymentReceipt> Receipts { get; private set; } = [];
+
     /// <summary>Name of the executor shown in the documents.</summary>
     public string ExecutorName { get; private set; } = "Исполнитель AILOT";
 
@@ -399,6 +402,10 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
                 .Where(d => d.PilotId == Pilot.Id)
                 .OrderByDescending(d => d.CreatedAtUtc)
                 .ToListAsync(cancellationToken);
+            Receipts = await db.PaymentReceipts
+                .Where(receipt => receipt.PilotId == Pilot.Id)
+                .OrderByDescending(receipt => receipt.RegisteredAtUtc)
+                .ToListAsync(cancellationToken);
             ExecutorName = await LoadExecutorNameAsync(cancellationToken);
             ContractTemplates = LoadContractTemplates();
             ContractDefaultDays = LoadContractDefaultDays();
@@ -434,28 +441,45 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>
     /// The customer pays for the pilot: the platform is the merchant (decision D-007), the money is
     /// received by the platform and held in escrow until both sides confirm the KPI. The pilot starts
-    /// after the payment. No real provider is connected in the prototype: the payment is simulated.
+    /// after the payment. No real provider is connected in the prototype: the payment is simulated and
+    /// the cash receipt carries demo fiscal data.
     /// </summary>
-    public async Task<IActionResult> OnPostPayAsync(Guid id, CancellationToken cancellationToken)
+    public async Task<IActionResult> OnPostPayAsync(Guid id, string? method, CancellationToken cancellationToken)
     {
         var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (pilot is not null && pilot.Status == PilotStatus.Draft)
         {
+            var paymentMethod = Enum.TryParse<PaymentMethod>(method, ignoreCase: true, out var parsed)
+                ? parsed
+                : PaymentMethod.Invoice;
+            var now = DateTime.UtcNow;
             var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == id, cancellationToken);
             if (escrow is null)
             {
-                escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, DateTime.UtcNow);
+                escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, now);
                 db.Escrows.Add(escrow);
             }
 
-            escrow.Hold(DateTime.UtcNow);
+            escrow.Hold(now, paymentMethod);
             if (!escrow.HasMilestones)
             {
                 var created = escrow.PlanMilestones(EscrowMilestoneSettings.Read(configuration));
                 db.EscrowMilestones.AddRange(created);
             }
 
-            pilot.Start(DateTime.UtcNow);
+            pilot.Start(now);
+
+            var receiptSequence = await db.PaymentReceipts.CountAsync(cancellationToken) + 1;
+            var receiptPrefix = configuration.GetValue("Platform:Payments:ReceiptPrefix", "AILOT");
+            db.PaymentReceipts.Add(new PaymentReceipt(
+                escrow.Id,
+                id,
+                escrow.AmountKopecks,
+                paymentMethod,
+                PaymentReceiptNumbering.Format(receiptPrefix, now.Year, receiptSequence),
+                DemoFiscalData.For(receiptSequence),
+                now));
+
             await db.SaveChangesAsync(cancellationToken);
         }
 

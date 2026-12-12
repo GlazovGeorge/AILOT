@@ -16,6 +16,7 @@ public static class PilotSeeder
         var db = services.GetRequiredService<AilotDbContext>();
         if (await db.Pilots.AnyAsync(cancellationToken))
         {
+            await EnsureDraftPilotAsync(db, cancellationToken);
             return;
         }
 
@@ -37,6 +38,26 @@ public static class PilotSeeder
         db.ConfirmedCases.AddRange(
             new ConfirmedCase("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", "3 недели", userId, now),
             new ConfirmedCase("ИИ-ассистент поддержки", "Время ответа −40 %", "2 недели", userId, now));
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Keeps one draft pilot in the demo data: without it the payment screen has nothing to pay for.
+    /// </summary>
+    private static async Task EnsureDraftPilotAsync(AilotDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.Pilots.AnyAsync(p => p.Status == PilotStatus.Draft, cancellationToken))
+        {
+            return;
+        }
+
+        var userId = await db.Users.Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
+        if (userId is null)
+        {
+            return;
+        }
+
+        db.Pilots.Add(new Pilot("ИИ-отчётность для главбуха", "Закрытие месяца быстрее на 40 %", userId, DateTime.UtcNow));
         await db.SaveChangesAsync(cancellationToken);
     }
 }

@@ -196,11 +196,17 @@ public sealed class Escrow
     /// <summary>Moment the money was paid out or returned, UTC.</summary>
     public DateTime? MovedAtUtc { get; private set; }
 
+    /// <summary>How the customer paid, once the money is held.</summary>
+    public PaymentMethod PaymentMethod { get; private set; }
     /// <summary>The customer paid; the money is held by the platform.</summary>
-    public void Hold(DateTime updatedAtUtc)
+    public void Hold(DateTime updatedAtUtc) => Hold(updatedAtUtc, PaymentMethod.Invoice);
+
+    /// <summary>The customer paid by the given method; the money is held by the platform.</summary>
+    public void Hold(DateTime updatedAtUtc, PaymentMethod method)
     {
         Status = EscrowStatus.Held;
         PaidAtUtc = updatedAtUtc;
+        PaymentMethod = method;
     }
 
     /// <summary>Both sides confirmed the KPI; the executor is paid minus the commission.</summary>

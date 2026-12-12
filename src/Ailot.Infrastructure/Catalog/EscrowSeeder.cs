@@ -22,7 +22,7 @@ public static class EscrowSeeder
         if (!await db.Escrows.AnyAsync(cancellationToken))
         {
             var held = new Escrow(null, "ООО «Ромашка»", 120_000_00, now.AddDays(-2));
-            held.Hold(now.AddDays(-2));
+            held.Hold(now.AddDays(-2), PaymentMethod.Sbp);
 
             var paid = new Escrow(null, "ООО «Контур-Трейд»", 150_000_00, now.AddDays(-24));
             paid.Hold(now.AddDays(-24));

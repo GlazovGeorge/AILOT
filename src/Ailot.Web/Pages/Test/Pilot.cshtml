@@ -52,8 +52,13 @@
                 <div class="sys-actions">
                     @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
                     {
-                        <form method="post" asp-page-handler="Pay">
+                        <form method="post" asp-page-handler="Pay" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                             <input type="hidden" name="id" value="@pilot.Id" />
+                            <select name="method" class="sys-input" style="max-width:170px">
+                                <option value="Sbp">СБП</option>
+                                <option value="Card">Картой</option>
+                                <option value="Invoice">По счёту</option>
+                            </select>
                             <button class="sys-btn sys-btn-pri" type="submit">Оплатить и запустить пилот →</button>
                         </form>
                     }
@@ -140,12 +145,15 @@
             {
                 <div class="sys-small sys-muted">Деньги на эскроу ещё не внесены: разбейте оплату на вехи после оплаты пилота.</div>
             }
-            else if (escrow.Status != Ailot.Domain.EscrowStatus.Held)
+            else
             {
-                <div class="sys-small sys-muted">Эскроу в состоянии «@EscrowStatusLabel(escrow.Status)»: вехи не разблокируются.</div>
-            }
-            else if (!escrow.HasMilestones)
-            {
+                <div class="sys-kv"><span class="k">Способ оплаты</span><span class="v">@PaymentMethodLabel(escrow.PaymentMethod)</span></div>
+                if (escrow.Status != Ailot.Domain.EscrowStatus.Held)
+                {
+                    <div class="sys-small sys-muted">Эскроу в состоянии «@EscrowStatusLabel(escrow.Status)»: вехи не разблокируются.</div>
+                }
+                else if (!escrow.HasMilestones)
+                {
                 <div class="sys-small sys-muted" style="margin-bottom:8px">
                     План по умолчанию: @string.Join(" · ", Model.MilestonePlan.Select(m => $"{m.Title} {m.Percent}%")).
                     Каждая веха разблокируется и выплачивается отдельно.
@@ -183,6 +191,29 @@
                     </div>
                 }
                 <div class="sys-small sys-faint" style="margin-top:8px">Комиссия удерживается при выплате последней вехи; при провале пилота деньги возвращаются заказчику.</div>
+                }
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Чеки 54-ФЗ</div>
+                <span class="sys-small sys-faint">чек фиксируется по факту оплаты</span>
+            </div>
+            @if (Model.Receipts.Count == 0)
+            {
+                <div class="sys-small sys-muted">Чеков пока нет: чек появляется после оплаты пилота.</div>
+            }
+            else
+            {
+                @foreach (var receipt in Model.Receipts)
+                {
+                    <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div class="sys-small"><strong>Чек № @receipt.Number</strong> · @PaymentMethodLabel(receipt.Method)</div>
+                        <div class="sys-small sys-muted">@((receipt.AmountKopecks / 100).ToString("N0")) ₽ · @receipt.RegisteredAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                        <div class="sys-small sys-faint">@receipt.FiscalData</div>
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Чеки демонстрационные: фискальный регистратор не подключён, данные ФН/ФД/ФПД тестовые.</div>
             }
         </div>
         <div class="sys-card" style="margin-top:16px">
@@ -403,5 +434,12 @@
         Ailot.Domain.PilotDocumentEdoStatus.Sent => "ЭДО: отправлен",
         Ailot.Domain.PilotDocumentEdoStatus.Delivered => "ЭДО: подписан в ЭДО",
         _ => "ЭДО: не отправлялся",
+    };
+
+    static string PaymentMethodLabel(Ailot.Domain.PaymentMethod method) => method switch
+    {
+        Ailot.Domain.PaymentMethod.Sbp => "СБП",
+        Ailot.Domain.PaymentMethod.Card => "банковская карта",
+        _ => "по счёту",
     };
 }

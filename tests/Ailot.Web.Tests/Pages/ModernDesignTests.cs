@@ -85,6 +85,25 @@ public sealed class ModernDesignTests
         Assert.Contains("/js/home-next.js", page);
     }
 
+    [Theory]
+    [InlineData("intro")]
+    [InlineData("task")]
+    [InlineData("loading")]
+    [InlineData("review")]
+    [InlineData("clarify")]
+    [InlineData("recommendations")]
+    public void AnalystFunnel_HasSeparateSlidesAndBackNavigation(string slide)
+    {
+        var markup = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
+        var script = ReadSource("wwwroot", "js", "home-next.js");
+        Assert.Contains($"data-analyst-slide=\"{slide}\"", markup);
+        Assert.Contains("data-analyst-back", markup);
+        Assert.Contains("slides.forEach(slide => { slide.hidden = slide !== active; })", script);
+        Assert.Contains("stack.push(current)", script);
+        Assert.Contains("showFrame(stack.pop())", script);
+        Assert.Contains("activeRequest.abort()", script);
+    }
+
     private static string ReadSource(params string[] path)
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)

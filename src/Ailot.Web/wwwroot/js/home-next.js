@@ -1,22 +1,28 @@
 (function () {
     'use strict';
 
-    const form = document.getElementById('hn-analysis-form');
     const dialog = document.getElementById('ai-analyst');
+    const form = document.getElementById('hn-analysis-form');
     if (!form || !dialog || typeof dialog.showModal !== 'function') return;
-    const intro = dialog.querySelector('[data-analyst-intro]');
-    const diagnostic = dialog.querySelector('[data-analyst-diagnostic]');
+    const stage = dialog.querySelector('[data-analyst-stage]');
+    const slides = Array.from(dialog.querySelectorAll('[data-analyst-slide]'));
+    const backButton = dialog.querySelector('[data-analyst-back]');
+    const progress = dialog.querySelectorAll('[data-analyst-progress]');
+    const stepCount = dialog.querySelector('[data-analyst-step-count]');
     const ownerLink = dialog.querySelector('[data-analyst-owner]');
     const company = document.getElementById('hn-company');
     const problem = document.getElementById('hn-problem');
     const status = document.getElementById('hn-analysis-status');
-    const results = document.getElementById('hn-results');
-    const submit = form.querySelector('button[type="submit"]');
-    let lastPayload = null;
-    let busy = false;
+    const clarifyForm = document.getElementById('hn-clarify-form');
+    const clarificationInput = document.getElementById('hn-clarification');
+    const clarifyStatus = document.getElementById('hn-clarify-status');
+    const visitKey = 'ailot-analyst-intro-v1';
+    const stepNumbers = { intro: 1, task: 2, loading: 3, review: 3, clarify: 3, recommendations: 4 };
+    const stack = [];
+    let current = { step: 'intro' };
     let opener = null;
     let tokenRequest = null;
-    const visitKey = 'ailot-analyst-intro-v1';
+    let activeRequest = null;
 
     function hasSeenIntro() {
         try { if (localStorage.getItem(visitKey) === '1') return true; } catch { /* storage may be disabled */ }
@@ -45,54 +51,6 @@
         return tokenRequest;
     }
 
-    function showStep(analyzeStep) {
-        intro.hidden = analyzeStep;
-        diagnostic.hidden = !analyzeStep;
-        dialog.setAttribute('aria-labelledby', analyzeStep ? 'diagnostic-title' : 'analyst-title');
-        dialog.scrollTop = 0;
-        if (analyzeStep) {
-            document.getElementById('diagnostic-title').focus();
-            requestToken().catch(() => { /* submit retries the uncached request */ });
-        } else {
-            dialog.querySelector('[data-analyst-start]').focus();
-        }
-    }
-
-    function openAnalyst(source, analyzeStep) {
-        if (dialog.open) return;
-        opener = source;
-        dialog.showModal();
-        document.documentElement.classList.add('analyst-open');
-        markSeen();
-        showStep(analyzeStep);
-    }
-
-    document.addEventListener('click', event => {
-        const target = event.target.closest('[data-analyst-open]');
-        if (!target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        openAnalyst(target, true);
-    });
-    dialog.querySelector('[data-analyst-start]').addEventListener('click', () => showStep(true));
-    dialog.querySelector('[data-analyst-back]').addEventListener('click', () => showStep(false));
-    dialog.querySelectorAll('[data-analyst-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
-    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
-    dialog.addEventListener('close', () => {
-        document.documentElement.classList.remove('analyst-open');
-        if (opener && opener.isConnected) opener.focus();
-        opener = null;
-    });
-
-    const parameters = new URLSearchParams(location.search);
-    if (parameters.get('analyst') === 'open' || location.hash === '#diagnostic') {
-        openAnalyst(null, true);
-        parameters.delete('analyst');
-        const query = parameters.toString();
-        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + (location.hash === '#diagnostic' ? '' : location.hash));
-    } else if (document.querySelector('[data-analyst-first-visit]') && !hasSeenIntro()) {
-        window.setTimeout(() => { if (!hasSeenIntro() && !dialog.open) openAnalyst(null, false); }, 850);
-    }
-
     function node(tag, text, className) {
         const element = document.createElement(tag);
         if (text) element.textContent = text;
@@ -100,103 +58,156 @@
         return element;
     }
 
-    function message(text, error = false) {
-        status.textContent = text;
-        status.classList.toggle('hn-error', error);
+    function message(element, text, error = false) {
+        element.textContent = text;
+        element.classList.toggle('hn-error', error);
     }
 
-    function render(data) {
-        results.replaceChildren(node('h3', 'Предварительный анализ'), node('p', data.understanding));
-        if (Array.isArray(data.problems) && data.problems.length) {
-            const list = node('ul');
-            data.problems.forEach(item => {
-                const line = node('li');
-                line.append(node('strong', item.title), document.createTextNode(item.description ? ' — ' + item.description : ''));
-                list.append(line);
-            });
-            results.append(list);
-        }
-
-        results.append(node('h3', 'Рекомендации'));
-        const solutions = Array.isArray(data.solutions) ? data.solutions : [];
-        let count = 0;
-        solutions.forEach(item => {
-            if (typeof item.url !== 'string' || !/^\/product\/[^/\\?#]+$/.test(item.url)) return;
-            const card = node('a', '', 'hn-result-card');
-            card.href = item.url;
-            const title = node('div');
-            title.append(node('strong', item.name), node('p', item.seller));
-            card.append(title, node('span', item.priceLabel || 'Подробнее →'));
-            results.append(card);
-            count++;
+    function renderReview(data) {
+        document.getElementById('hn-understanding').textContent = data.understanding || '';
+        const problems = document.getElementById('hn-problems');
+        problems.replaceChildren();
+        (Array.isArray(data.problems) ? data.problems : []).forEach((item, index) => {
+            const card = node('article', '', 'analyst-problem');
+            card.append(node('span', '0' + (index + 1), 'analyst-card-number'), node('h3', item.title), node('p', item.description));
+            problems.append(card);
         });
-        if (count === 0) {
-            results.append(node('p', 'Подходящих решений пока нет. Уточните задачу или изучите каталог.'));
-        }
+        document.getElementById('hn-review-note').textContent = data.demoNote || '';
+    }
 
-        if (data.clarifyQuestion) {
-            const refine = node('div', '', 'hn-refine');
-            const label = node('label', data.clarifyQuestion);
-            label.htmlFor = 'hn-clarification';
-            const input = node('input');
-            input.id = 'hn-clarification';
-            input.maxLength = 4000;
-            input.placeholder = 'Напишите уточнение';
-            const button = node('button', 'Уточнить анализ →', 'hn-button hn-button-secondary');
-            button.type = 'button';
-            button.addEventListener('click', () => {
-                const clarification = input.value.trim();
-                if (!clarification) {
-                    input.focus();
-                    return;
-                }
-                if (lastPayload) analyze({ ...lastPayload, clarification });
-            });
-            refine.append(label, input, button);
-            results.append(refine);
+    function renderRecommendations(data) {
+        const results = document.getElementById('hn-results');
+        results.replaceChildren();
+        (Array.isArray(data.solutions) ? data.solutions : []).forEach((item, index) => {
+            if (typeof item.url !== 'string' || !/^\/product\/[^/\\?#]+$/.test(item.url)) return;
+            const card = node('a', '', 'analyst-solution');
+            card.href = item.url;
+            card.append(node('span', 'РЕШЕНИЕ 0' + (index + 1), 'analyst-card-number'),
+                node('h3', item.name), node('p', item.seller), node('span', item.problemTitle || item.industry, 'analyst-solution-context'));
+            const bottom = node('div', '', 'analyst-solution-bottom');
+            bottom.append(node('strong', item.priceLabel || 'Подробнее'), node('span', 'Смотреть решение ↗'));
+            card.append(bottom);
+            results.append(card);
+        });
+        if (!results.children.length) {
+            results.append(node('p', 'Пока не нашли подходящих предложений. Уточните задачу или посмотрите весь каталог.', 'analyst-empty'));
         }
-        if (data.demoNote) results.append(node('p', data.demoNote, 'hn-results-note'));
-        const profileLink = node('a', 'Зарегистрироваться и открыть личный кабинет →', 'hn-text-link');
-        profileLink.href = '/account/signup';
-        results.append(profileLink);
-        results.hidden = false;
+        document.getElementById('hn-results-note').textContent = data.demoNote || '';
+    }
+
+    function showFrame(frame) {
+        current = frame;
+        const active = slides.find(slide => slide.dataset.analystSlide === frame.step);
+        if (frame.step === 'review') renderReview(frame.data);
+        if (frame.step === 'recommendations') renderRecommendations(frame.data);
+        if (frame.step === 'clarify') {
+            document.getElementById('hn-clarify-question').textContent = frame.data.clarifyQuestion || 'Что ещё важно учесть?';
+            clarificationInput.value = frame.draft || '';
+            message(clarifyStatus, frame.error || '', !!frame.error);
+        }
+        if (frame.step === 'task') {
+            message(status, frame.error || '', !!frame.error);
+            requestToken().catch(() => { /* submit retries the uncached request */ });
+        }
+        slides.forEach(slide => { slide.hidden = slide !== active; });
+        const number = stepNumbers[frame.step];
+        progress.forEach(item => {
+            const itemNumber = Number(item.dataset.analystProgress);
+            item.classList.toggle('is-done', itemNumber < number);
+            if (itemNumber === number) item.setAttribute('aria-current', 'step');
+            else item.removeAttribute('aria-current');
+        });
+        stepCount.textContent = 'Шаг ' + number + ' из 4';
+        backButton.hidden = !stack.length;
+        dialog.setAttribute('aria-labelledby', active.getAttribute('aria-labelledby'));
+        stage.scrollTop = 0;
+        if (dialog.open) document.getElementById(active.getAttribute('aria-labelledby')).focus({ preventScroll: true });
+    }
+
+    function advance(frame) {
+        stack.push(current);
+        showFrame(frame);
+    }
+
+    function goBack() {
+        if (!stack.length) return;
+        if (activeRequest) {
+            activeRequest.abort();
+            activeRequest = null;
+        }
+        showFrame(stack.pop());
+    }
+
+    function openAnalyst(source) {
+        if (dialog.open) return;
+        opener = source;
+        dialog.showModal();
+        document.documentElement.classList.add('analyst-open');
+        markSeen();
+        showFrame(current);
+    }
+
+    document.addEventListener('click', event => {
+        const target = event.target.closest('[data-analyst-open]');
+        if (!target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openAnalyst(target);
+    });
+
+    dialog.querySelector('[data-analyst-start]').addEventListener('click', () => advance({ step: 'task' }));
+    backButton.addEventListener('click', goBack);
+    dialog.querySelector('[data-analyst-recommend]').addEventListener('click', () =>
+        advance({ step: 'recommendations', data: current.data, payload: current.payload }));
+    dialog.querySelectorAll('[data-analyst-refine]').forEach(button => button.addEventListener('click', () =>
+        advance({ step: 'clarify', data: current.data, payload: current.payload, draft: '' })));
+    clarificationInput.addEventListener('input', () => { if (current.step === 'clarify') current.draft = clarificationInput.value; });
+    dialog.querySelectorAll('[data-analyst-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+        if (current.step === 'loading') goBack();
+        document.documentElement.classList.remove('analyst-open');
+        if (opener && opener.isConnected) opener.focus();
+        opener = null;
+    });
+
+    const parameters = new URLSearchParams(location.search);
+    if (parameters.get('analyst') === 'open' || location.hash === '#diagnostic') {
+        openAnalyst(null);
+        parameters.delete('analyst');
+        const query = parameters.toString();
+        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + (location.hash === '#diagnostic' ? '' : location.hash));
+    } else if (document.querySelector('[data-analyst-first-visit]') && !hasSeenIntro()) {
+        window.setTimeout(() => { if (!hasSeenIntro() && !dialog.open) openAnalyst(null); }, 850);
     }
 
     async function analyze(payload) {
-        if (busy) return;
-        busy = true;
-        submit.disabled = true;
-        results.querySelectorAll('button').forEach(button => { button.disabled = true; });
-        form.setAttribute('aria-busy', 'true');
-        message('Анализируем задачу и подбираем направления…');
+        if (activeRequest) return;
+        const controller = new AbortController();
+        activeRequest = controller;
+        current.error = '';
+        advance({ step: 'loading' });
         try {
             const token = await requestToken();
+            if (controller.signal.aborted) return;
             const response = await fetch('/?handler=Analyze', {
-                method: 'POST',
-                credentials: 'same-origin', cache: 'no-store',
+                method: 'POST', credentials: 'same-origin', cache: 'no-store', signal: controller.signal,
                 headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
                 body: JSON.stringify(payload)
             });
             const data = await response.json().catch(() => null);
+            if (controller.signal.aborted) return;
             if (!response.ok || !data || data.error) {
                 throw new Error(data?.error || 'Не удалось получить анализ. Попробуйте ещё раз.');
             }
-            lastPayload = payload;
-            render(data);
-            message('Анализ готов.');
-            if (dialog.open && !diagnostic.hidden) {
-                const heading = results.querySelector('h3');
-                heading.tabIndex = -1;
-                heading.focus({ preventScroll: true });
-                results.scrollIntoView({ block: 'start' });
-            }
+            if (activeRequest !== controller) return;
+            showFrame({ step: 'review', data, payload });
         } catch (error) {
-            message(error.message || 'Не удалось получить анализ. Попробуйте ещё раз.', true);
+            if (controller.signal.aborted || activeRequest !== controller) return;
+            const previous = stack.pop();
+            previous.error = error.message || 'Не удалось получить анализ. Попробуйте ещё раз.';
+            showFrame(previous);
         } finally {
-            busy = false;
-            submit.disabled = false;
-            results.querySelectorAll('button').forEach(button => { button.disabled = false; });
-            form.removeAttribute('aria-busy');
+            if (activeRequest === controller) activeRequest = null;
         }
     }
 
@@ -204,10 +215,22 @@
         event.preventDefault();
         const payload = { site: company.value.trim(), text: problem.value.trim(), clarification: '' };
         if (!payload.site && !payload.text) {
-            message('Укажите компанию или опишите задачу.', true);
+            message(status, 'Укажите компанию или опишите задачу.', true);
             company.focus();
             return;
         }
         analyze(payload);
+    });
+
+    clarifyForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const clarification = clarificationInput.value.trim();
+        if (!clarification) {
+            message(clarifyStatus, 'Напишите уточнение, чтобы обновить анализ.', true);
+            clarificationInput.focus();
+            return;
+        }
+        current.draft = clarificationInput.value;
+        analyze({ ...current.payload, clarification });
     });
 })();

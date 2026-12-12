@@ -150,6 +150,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Verification of executors: legal form, requisites and the account owner.</summary>
     public DbSet<ExecutorVerification> ExecutorVerifications => Set<ExecutorVerification>();
 
+    /// <summary>Paid express audits of solutions.</summary>
+    public DbSet<SolutionAudit> SolutionAudits => Set<SolutionAudit>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

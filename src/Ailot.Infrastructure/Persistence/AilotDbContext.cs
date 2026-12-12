@@ -189,6 +189,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Commercial proposals of the RFP requests.</summary>
     public DbSet<RfpProposal> RfpProposals => Set<RfpProposal>();
 
+    /// <summary>Candidates of the blind matching.</summary>
+    public DbSet<BlindCandidate> BlindCandidates => Set<BlindCandidate>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

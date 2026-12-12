@@ -151,6 +151,47 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("Banners");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.BlindCandidate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ConfirmedCases")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Industries")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SellerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("ShortlistedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Stack")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Order")
+                        .IsUnique();
+
+                    b.ToTable("BlindCandidates", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Category", b =>
                 {
                     b.Property<int>("Id")

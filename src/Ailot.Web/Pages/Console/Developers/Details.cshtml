@@ -54,6 +54,10 @@ else if (Model.Seller is { } seller)
             {
                 <a class="badge" href="/seller/@seller.Slug">Страница на витрине →</a>
             }
+            @if (Model.CanManage)
+            {
+                <a class="badge" href="/console/developers/@seller.Id/edit">Редактировать →</a>
+            }
         </div>
     </div>
 
@@ -281,6 +285,13 @@ else if (Model.Seller is { } seller)
                                 <p class="cs-action-note">Отметка проверки — доверительный маркер площадки, не состояние регистрации.</p>
                             </form>
                         }
+
+                        <div class="cs-action cs-action-danger">
+                            <span class="cs-action-label">Удаление</span>
+                            <a class="btn btn-danger" href="/console/developers/@seller.Id/delete">Удалить разработчика</a>
+                            <p class="cs-action-note">Удаление возможно, только пока у разработчика нет решений и заявок.
+                                Иначе профиль блокируют — история площадки сохраняется.</p>
+                        </div>
                     </div>
                 </section>
             }

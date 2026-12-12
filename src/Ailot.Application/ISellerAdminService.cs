@@ -62,6 +62,29 @@ public interface ISellerAdminService
     /// </summary>
     Task<SellerVerificationResult> SetVerifiedAsync(
         int sellerId, bool verified, string actingUserId, string actingUserName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Заводит разработчика вручную, вместе с учётной записью: Identity-пользователь, роль
+    /// <c>Seller</c>, подтверждённая почта. Новый разработчик сразу активен — консоль не заводит
+    /// заявки, которые ей же и рассматривать.
+    /// </summary>
+    Task<SellerConsoleOperationResult> CreateAsync(
+        SellerCreateInput input, string actingUserId, string actingUserName, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Правит профиль разработчика (название, описание, отрасли, стек, условия). <paramref name="rowVersion"/> —
+    /// токен параллельного редактирования, снятый при открытии формы: изменённая запись — конфликт.
+    /// </summary>
+    Task<SellerConsoleOperationResult> UpdateAsync(
+        int sellerId, SellerUpdateInput input, uint rowVersion, string actingUserId, string actingUserName,
+        CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Удаляет разработчика насовсем, вместе с его учётной записью. Отказ, если у него остались
+    /// решения или заявки: история площадки не стирается, для таких случаев есть блокировка.
+    /// </summary>
+    Task<SellerConsoleOperationResult> DeleteAsync(
+        int sellerId, string actingUserId, string actingUserName, CancellationToken cancellationToken);
 }
 
 /// <summary>Строка списка «Продавцы» консоли — все состояния, со счётчиками.</summary>
@@ -136,4 +159,44 @@ public sealed record SellerVerificationResult(bool Succeeded, IReadOnlyList<stri
     public static SellerVerificationResult Success() => new(true, []);
 
     public static SellerVerificationResult Failure(string error) => new(false, [error]);
+}
+
+/// <summary>
+/// Поля создания разработчика консолью. <see cref="Slug"/> пустой — адрес вырабатывается из
+/// названия; <see cref="Password"/> задаёт владелец, вход — по <see cref="Email"/>.
+/// </summary>
+public sealed record SellerCreateInput(
+    string Name, string Slug, string Email, string Password, string Description,
+    string? Industries, string? Stack, string PaymentTerms, string DeliveryTerms);
+
+/// <summary>Поля правки профиля разработчика. Адрес и учётная запись здесь не меняются.</summary>
+public sealed record SellerUpdateInput(
+    string Name, string Description, string? Industries, string? Stack, string PaymentTerms, string DeliveryTerms);
+
+/// <summary>Итог операции над карточкой разработчика.</summary>
+public enum SellerConsoleOperationOutcome
+{
+    Success,
+    NotFound,
+    ValidationFailed,
+    Conflict,
+}
+
+/// <summary>
+/// Результат операции над разработчиком. <see cref="Errors"/> — понятные человеку сообщения
+/// (занятый адрес, почта уже занята, остались решения), не текст исключения.
+/// </summary>
+public sealed record SellerConsoleOperationResult(
+    SellerConsoleOperationOutcome Outcome, int SellerId, IReadOnlyList<string> Errors)
+{
+    public static SellerConsoleOperationResult SuccessResult(int sellerId) =>
+        new(SellerConsoleOperationOutcome.Success, sellerId, []);
+
+    public static SellerConsoleOperationResult NotFound() => new(SellerConsoleOperationOutcome.NotFound, 0, []);
+
+    public static SellerConsoleOperationResult Failure(string error) =>
+        new(SellerConsoleOperationOutcome.ValidationFailed, 0, [error]);
+
+    public static SellerConsoleOperationResult ConflictResult() =>
+        new(SellerConsoleOperationOutcome.Conflict, 0, ["Запись изменена другим пользователем — проверьте и сохраните ещё раз."]);
 }

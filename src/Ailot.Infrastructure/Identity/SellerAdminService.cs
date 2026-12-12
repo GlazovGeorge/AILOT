@@ -1,12 +1,15 @@
 using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
 namespace Ailot.Infrastructure.Identity;
 
 /// <inheritdoc cref="ISellerAdminService"/>
-internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalidator cacheInvalidator, IAuditLog auditLog)
+internal sealed class SellerAdminService(
+    AilotDbContext db, ICatalogCacheInvalidator cacheInvalidator, IAuditLog auditLog,
+    UserManager<ApplicationUser> userManager)
     : ISellerAdminService
 {
     public async Task<IReadOnlyList<SellerApplicationItem>> ListPendingAsync(CancellationToken cancellationToken) =>
@@ -301,6 +304,217 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
             cancellationToken);
         return SellerVerificationResult.Success();
     }
+
+    public async Task<SellerConsoleOperationResult> CreateAsync(
+        SellerCreateInput input, string actingUserId, string actingUserName, CancellationToken cancellationToken)
+    {
+        var name = (input.Name ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            return SellerConsoleOperationResult.Failure("Название разработчика не может быть пустым.");
+        }
+
+        var email = (input.Email ?? string.Empty).Trim();
+        if (email.Length == 0)
+        {
+            return SellerConsoleOperationResult.Failure("Почта обязательна — по ней разработчик входит в кабинет.");
+        }
+
+        if (string.IsNullOrWhiteSpace(input.Password))
+        {
+            return SellerConsoleOperationResult.Failure("Пароль обязателен — без него разработчик не войдёт в кабинет.");
+        }
+
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            return SellerConsoleOperationResult.Failure($"Учётная запись с почтой «{email}» уже существует.");
+        }
+
+        Slug slug;
+        var requestedSlug = (input.Slug ?? string.Empty).Trim();
+        if (requestedSlug.Length == 0)
+        {
+            slug = await SellerSlugGenerator.GenerateUniqueAsync(db, name, cancellationToken);
+        }
+        else
+        {
+            try
+            {
+                slug = Slug.Create(requestedSlug);
+            }
+            catch (ArgumentException ex)
+            {
+                return SellerConsoleOperationResult.Failure(ex.Message);
+            }
+
+            if (await db.Sellers.AsNoTracking().AnyAsync(s => s.Slug == slug, cancellationToken))
+            {
+                return SellerConsoleOperationResult.Failure($"Адрес «{slug.Value}» уже занят другим разработчиком.");
+            }
+        }
+
+        // Учётная запись и профиль — одна операция: без одного из двух разработчик не войдёт
+        // в кабинет, поэтому и создавать их надо вместе либо не создавать вовсе.
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+
+        var user = new ApplicationUser { UserName = email, Email = email, EmailConfirmed = true };
+        var created = await userManager.CreateAsync(user, input.Password);
+        if (!created.Succeeded)
+        {
+            return SellerConsoleOperationResult.Failure(DescribeIdentityErrors(created.Errors));
+        }
+
+        var roleAssigned = await userManager.AddToRoleAsync(user, IdentityRoles.Seller);
+        if (!roleAssigned.Succeeded)
+        {
+            return SellerConsoleOperationResult.Failure(DescribeIdentityErrors(roleAssigned.Errors));
+        }
+
+        Seller seller;
+        try
+        {
+            seller = new Seller(slug, name, input.Description ?? string.Empty, input.PaymentTerms ?? string.Empty, input.DeliveryTerms ?? string.Empty);
+            seller.AttachAccount(user.Id);
+            seller.SetProfile(input.Industries, input.Stack);
+        }
+        catch (ArgumentException ex)
+        {
+            return SellerConsoleOperationResult.Failure(ex.Message);
+        }
+
+        db.Sellers.Add(seller);
+        await db.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        await InvalidateSellerProfileAsync(seller.Slug.Value, cancellationToken);
+        await auditLog.WriteAsync(
+            new AuditRecord(
+                actingUserId, actingUserName, "SellerCreate", "Seller", seller.Id.ToString(),
+                $"Разработчик «{seller.Name}» создан, учётная запись {email}"),
+            cancellationToken);
+        return SellerConsoleOperationResult.SuccessResult(seller.Id);
+    }
+
+    public async Task<SellerConsoleOperationResult> UpdateAsync(
+        int sellerId, SellerUpdateInput input, uint rowVersion, string actingUserId, string actingUserName,
+        CancellationToken cancellationToken)
+    {
+        var seller = await db.Sellers.FirstOrDefaultAsync(s => s.Id == sellerId, cancellationToken);
+        if (seller is null)
+        {
+            return SellerConsoleOperationResult.NotFound();
+        }
+
+        // Значение xmin, снятое при открытии формы, становится «ожидаемым исходным» —
+        // SaveChanges допишет его в WHERE и провалится, если строку успели изменить.
+        db.Entry(seller).Property<uint>("xmin").OriginalValue = rowVersion;
+
+        try
+        {
+            seller.UpdateProfile(
+                input.Name ?? string.Empty, input.Description ?? string.Empty,
+                input.PaymentTerms ?? string.Empty, input.DeliveryTerms ?? string.Empty);
+            seller.SetProfile(input.Industries, input.Stack);
+        }
+        catch (ArgumentException ex)
+        {
+            return SellerConsoleOperationResult.Failure(ex.Message);
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.Entry(seller).State = EntityState.Detached;
+            return SellerConsoleOperationResult.ConflictResult();
+        }
+
+        await InvalidateSellerProfileAsync(seller.Slug.Value, cancellationToken);
+        await auditLog.WriteAsync(
+            new AuditRecord(
+                actingUserId, actingUserName, "SellerUpdate", "Seller", seller.Id.ToString(),
+                $"Разработчик «{seller.Name}»: профиль изменён"),
+            cancellationToken);
+        return SellerConsoleOperationResult.SuccessResult(seller.Id);
+    }
+
+    public async Task<SellerConsoleOperationResult> DeleteAsync(
+        int sellerId, string actingUserId, string actingUserName, CancellationToken cancellationToken)
+    {
+        var seller = await db.Sellers.FirstOrDefaultAsync(s => s.Id == sellerId, cancellationToken);
+        if (seller is null)
+        {
+            return SellerConsoleOperationResult.NotFound();
+        }
+
+        // История площадки важнее чистоты справочника: решения и заявки разработчика — чужие
+        // данные, их удаление молча стёрло бы заказы покупателей. Такой профиль блокируют.
+        var productCount = await db.Products.AsNoTracking().CountAsync(p => p.SellerId == sellerId, cancellationToken);
+        var orderCount = await db.Orders.AsNoTracking().CountAsync(o => o.SellerId == sellerId, cancellationToken);
+        if (productCount > 0 || orderCount > 0)
+        {
+            return SellerConsoleOperationResult.Failure(
+                $"Удалить нельзя: у разработчика есть решения ({productCount}) или заявки ({orderCount}). "
+                + "Заблокируйте его — профиль скроется с витрины, история сохранится.");
+        }
+
+        var (deletedName, slugValue, userId) = (seller.Name, seller.Slug.Value, seller.UserId);
+
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        db.Sellers.Remove(seller);
+        await db.SaveChangesAsync(cancellationToken);
+
+        if (userId is not null)
+        {
+            var user = await userManager.FindByIdAsync(userId);
+            if (user is not null)
+            {
+                // Роли и claims уходят каскадом Identity, отдельно чистить назначения не нужно.
+                var deleted = await userManager.DeleteAsync(user);
+                if (!deleted.Succeeded)
+                {
+                    return SellerConsoleOperationResult.Failure(
+                        $"Профиль удалён, но учётную запись удалить не удалось: {DescribeIdentityErrors(deleted.Errors)}");
+                }
+            }
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+
+        await cacheInvalidator.InvalidateSellerStateAsync(slugValue, [], [], cancellationToken);
+        await auditLog.WriteAsync(
+            new AuditRecord(
+                actingUserId, actingUserName, "SellerDelete", "Seller", sellerId.ToString(),
+                $"Разработчик «{deletedName}» удалён вместе с учётной записью"),
+            cancellationToken);
+        return SellerConsoleOperationResult.SuccessResult(sellerId);
+    }
+
+    /// <summary>
+    /// Понятные человеку сообщения Identity вместо английских кодов: значения требований к паролю
+    /// берутся из настроек <see cref="UserManager{TUser}.Options"/>, а не из придуманных чисел.
+    /// </summary>
+    private string DescribeIdentityErrors(IEnumerable<IdentityError> errors)
+    {
+        var password = userManager.Options.Password;
+        return string.Join(" ", errors.Select(error => error.Code switch
+        {
+            "PasswordTooShort" => $"Пароль короче {password.RequiredLength} знаков.",
+            "PasswordRequiresDigit" => "В пароле нужна хотя бы одна цифра.",
+            "PasswordRequiresLower" => "В пароле нужна хотя бы одна строчная латинская буква.",
+            "PasswordRequiresUpper" => "В пароле нужна хотя бы одна заглавная латинская буква.",
+            "PasswordRequiresNonAlphanumeric" => "В пароле нужен хотя бы один спецсимвол.",
+            "PasswordRequiresUniqueChars" => $"В пароле нужно не меньше {password.RequiredUniqueChars} разных символов.",
+            "DuplicateEmail" or "DuplicateUserName" => "Учётная запись с такой почтой уже существует.",
+            "InvalidEmail" => "Почта указана в неверном формате.",
+            _ => error.Description,
+        }));
+    }
+
+    private Task InvalidateSellerProfileAsync(string sellerSlug, CancellationToken cancellationToken) =>
+        cacheInvalidator.InvalidateSellerProfileAsync(sellerSlug, cancellationToken);
 
     private async Task<SellerDecisionResult> DecideAsync(
         int sellerId, Action<Seller> transition, CancellationToken cancellationToken,

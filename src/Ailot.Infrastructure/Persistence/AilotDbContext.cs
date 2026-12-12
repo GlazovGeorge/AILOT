@@ -213,6 +213,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Deals of the operator funnels.</summary>
     public DbSet<OperatorDeal> OperatorDeals => Set<OperatorDeal>();
 
+    /// <summary>Pro subscriptions of the executors.</summary>
+    public DbSet<ProSubscription> ProSubscriptions => Set<ProSubscription>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

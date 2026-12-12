@@ -38,7 +38,8 @@ public sealed class CompareModel(AilotDbContext db) : PageModel
                 pilots.Count(p => p.ExecutorUserId == s.UserId),
                 s.Industries,
                 s.Stack,
-                s.Verified))
+                s.Verified,
+                false))
             .OrderByDescending(m => m.ConfirmedPilots)
             .ThenByDescending(m => m.ProductCount)
             .Take(3)

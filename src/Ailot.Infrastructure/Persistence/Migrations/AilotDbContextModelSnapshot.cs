@@ -1667,6 +1667,49 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("PilotVariants", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.ProSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("MaxResponses")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxSolutions")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("MonthlyPriceKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Plan")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ResponsesUsed")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SellerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("SinceUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("UntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SellerName")
+                        .IsUnique();
+
+                    b.ToTable("ProSubscriptions", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Product", b =>
                 {
                     b.Property<int>("Id")

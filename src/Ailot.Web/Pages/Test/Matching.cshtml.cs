@@ -18,7 +18,8 @@ public sealed record SellerMatch(
     int TotalPilots,
     string? Industries,
     string? Stack,
-    bool Verified);
+    bool Verified,
+    bool Pro);
 
 /// <summary>
 /// Executor matching: active executors ranked by confirmed pilots and catalog coverage, the task
@@ -97,6 +98,11 @@ public sealed class MatchingModel(AilotDbContext db, ISettingsStore settingsStor
         var pilots = await db.Pilots
             .Select(p => new { p.ExecutorUserId, p.Status })
             .ToListAsync(cancellationToken);
+        var proSellers = (await db.ProSubscriptions
+            .Where(subscription => subscription.Plan == ProPlan.Pro)
+            .Select(subscription => subscription.SellerName)
+            .ToListAsync(cancellationToken))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
         Matches = sellers
             .Select(s => new SellerMatch(
@@ -109,8 +115,10 @@ public sealed class MatchingModel(AilotDbContext db, ISettingsStore settingsStor
                 pilots.Count(p => p.ExecutorUserId == s.UserId),
                 s.Industries,
                 s.Stack,
-                s.Verified))
-            .OrderByDescending(m => m.ConfirmedPilots)
+                s.Verified,
+                proSellers.Contains(s.Name)))
+            .OrderByDescending(m => m.Pro)
+            .ThenByDescending(m => m.ConfirmedPilots)
             .ThenByDescending(m => m.ProductCount)
             .Take(3)
             .ToList();

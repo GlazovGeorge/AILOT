@@ -47,6 +47,9 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
     /// <summary>Confirmed cases already delivered on the platform — precedents for the task.</summary>
     public IReadOnlyList<ConfirmedCase> Cases { get; private set; } = [];
 
+    /// <summary>Median price of a solution on the platform, kopecks — the price benchmark.</summary>
+    public long MedianPriceKopecks { get; private set; }
+
     /// <summary>Stores a subscription to tasks matching the current industry filter.</summary>
     public async Task<IActionResult> OnPostSubscribeAsync(CancellationToken cancellationToken)
     {
@@ -125,6 +128,13 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
             .OrderByDescending(c => c.CreatedAtUtc)
             .Take(5)
             .ToListAsync(cancellationToken);
+
+        var prices = await db.Products
+            .Where(p => p.IsActive)
+            .Select(p => p.PriceKopecks)
+            .ToListAsync(cancellationToken);
+        prices.Sort();
+        MedianPriceKopecks = prices.Count == 0 ? 0 : prices[prices.Count / 2];
     }
 
     /// <summary>Two-letter avatar caption.</summary>

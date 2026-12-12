@@ -2191,6 +2191,107 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("Reviews");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.RfpInvite", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ExecutorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("InvitedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId", "ExecutorName")
+                        .IsUnique();
+
+                    b.ToTable("RfpInvites", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.RfpProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Days")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ExecutorName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<long>("PriceKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequestId", "ExecutorName")
+                        .IsUnique();
+
+                    b.ToTable("RfpProposals", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.RfpRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AcceptedProposalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Kpi")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("RfpRequests", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Seller", b =>
                 {
                     b.Property<int>("Id")
@@ -3271,6 +3372,24 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.RfpInvite", b =>
+                {
+                    b.HasOne("Ailot.Domain.RfpRequest", null)
+                        .WithMany("Invites")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Ailot.Domain.RfpProposal", b =>
+                {
+                    b.HasOne("Ailot.Domain.RfpRequest", null)
+                        .WithMany("Proposals")
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ailot.Domain.Seller", b =>
                 {
                     b.HasOne("Ailot.Domain.ReferralProgram", null)
@@ -3442,6 +3561,13 @@ namespace Ailot.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Ailot.Domain.ReverseAuction", b =>
                 {
                     b.Navigation("Bids");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.RfpRequest", b =>
+                {
+                    b.Navigation("Invites");
+
+                    b.Navigation("Proposals");
                 });
 #pragma warning restore 612, 618
         }

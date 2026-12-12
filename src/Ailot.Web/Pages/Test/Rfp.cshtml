@@ -1,0 +1,150 @@
+@page
+@model Ailot.Web.Pages.Test.RfpModel
+@{
+    ViewData["Title"] = "RFP-режим — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>RFP-режим</span>
+        <span class="sys-tag sys-tag-ex">запрос коммерческих предложений</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Задача уходит списку исполнителей — КП сравниваются в одном экране</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Крупную задачу не подбирают автоматически: заказчик рассылает её выбранным исполнителям, получает КП и сравнивает цену, срок и комментарии. После выбора сделка идёт пилотом с эскроу.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Создать запрос и разослать исполнителям</div>
+        <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:240px">
+                <label class="sys-b sys-small">Задача</label>
+                <input asp-for="NewTitle" class="sys-input" placeholder="Что нужно сделать" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">KPI</label>
+                <input asp-for="NewKpi" class="sys-input" placeholder="Как измеряем результат" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Заказчик</label>
+                <input asp-for="NewCustomer" class="sys-input" placeholder="ООО «…»" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Кому разослать</label>
+                <div class="sys-chips">
+                    @foreach (var executor in Model.Executors)
+                    {
+                        <label class="sys-small" style="display:flex;gap:4px;align-items:center">
+                            <input type="checkbox" name="InvitedExecutor" value="@executor" />
+                            @executor
+                        </label>
+                    }
+                </div>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Разослать задачу</button>
+        </form>
+    </div>
+    @foreach (var request in Model.Requests)
+    {
+        var accepted = request.AcceptedProposal;
+        var cheapest = request.Proposals.OrderBy(proposal => proposal.PriceKopecks).FirstOrDefault();
+        var fastest = request.Proposals.OrderBy(proposal => proposal.Days).FirstOrDefault();
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@request.Title</div>
+                <span class="sys-pill @(request.Status == Ailot.Domain.RfpStatus.Sent ? "sys-st-run" : request.Status == Ailot.Domain.RfpStatus.Closed ? "sys-st-ok" : "sys-st-gray")"><span class="dot"></span>@Ailot.Domain.RfpRequest.StatusLabel(request.Status)</span>
+            </div>
+            <div class="sys-kv"><span class="k">KPI</span><span class="v">@request.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Заказчик</span><span class="v">@request.CustomerName</span></div>
+            <div class="sys-kv"><span class="k">Разослано</span><span class="v">@(request.Invites.Count == 0 ? "нет приглашений" : string.Join(", ", request.Invites.Select(invite => invite.ExecutorName)))</span></div>
+            @if (request.Proposals.Count == 0)
+            {
+                <div class="sys-small sys-muted">КП пока нет.</div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;margin-top:8px">
+                    <table style="width:100%;border-collapse:collapse;font-size:13px">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Исполнитель</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Цена</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Срок</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Комментарий</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Выбор</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var proposal in request.Proposals)
+                            {
+                                <tr>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">
+                                        <strong>@proposal.ExecutorName</strong>
+                                        @if (accepted is not null && accepted.Id == proposal.Id)
+                                        {
+                                            <span class="sys-pill sys-st-ok" style="margin-left:6px">выбрано</span>
+                                        }
+                                        @if (cheapest is not null && cheapest.Id == proposal.Id && request.Status == Ailot.Domain.RfpStatus.Sent)
+                                        {
+                                            <span class="sys-chip" style="margin-left:6px">мин. цена</span>
+                                        }
+                                        @if (fastest is not null && fastest.Id == proposal.Id && request.Status == Ailot.Domain.RfpStatus.Sent)
+                                        {
+                                            <span class="sys-chip" style="margin-left:6px">мин. срок</span>
+                                        }
+                                    </td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@((proposal.PriceKopecks / 100).ToString("N0")) ₽</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@proposal.Days дн.</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@proposal.Comment</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">
+                                        @if (request.Status == Ailot.Domain.RfpStatus.Sent)
+                                        {
+                                            <form method="post" asp-page-handler="Accept">
+                                                <input type="hidden" name="requestId" value="@request.Id" />
+                                                <input type="hidden" name="proposalId" value="@proposal.Id" />
+                                                <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Принять КП</button>
+                                            </form>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (request.Status == Ailot.Domain.RfpStatus.Sent)
+            {
+                <form method="post" asp-page-handler="Propose" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                    <input type="hidden" name="requestId" value="@request.Id" />
+                    <div class="sys-field" style="margin:0;min-width:170px">
+                        <label class="sys-b sys-small">Исполнитель</label>
+                        <select asp-for="ProposalExecutor" class="sys-input">
+                            @foreach (var invite in request.Invites)
+                            {
+                                <option value="@invite.ExecutorName">@invite.ExecutorName</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Цена, ₽</label>
+                        <input asp-for="ProposalPriceRubles" class="sys-input" style="max-width:140px" placeholder="210000" />
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, дней</label>
+                        <input asp-for="ProposalDays" class="sys-input" style="max-width:100px" placeholder="21" />
+                    </div>
+                    <div class="sys-field" style="margin:0;min-width:240px">
+                        <label class="sys-b sys-small">Комментарий</label>
+                        <input asp-for="ProposalComment" class="sys-input" placeholder="Что входит в КП" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Добавить КП</button>
+                </form>
+            }
+            else if (accepted is not null)
+            {
+                <div class="sys-note sys-note-ok" style="margin-top:12px"><div>Принято КП @accepted.ExecutorName: @((accepted.PriceKopecks / 100).ToString("N0")) ₽ за @accepted.Days дн. Сравнение сохранено.</div></div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">RFP — для крупных задач и тендеров: рассылка списку, КП в одном экране, выбор вручную. Деньги и KPI подтверждаются пилотом, а не обещанием в КП.</div>
+</section>

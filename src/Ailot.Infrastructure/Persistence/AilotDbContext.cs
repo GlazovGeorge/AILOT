@@ -180,6 +180,15 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Bids of the reverse auctions.</summary>
     public DbSet<AuctionBid> AuctionBids => Set<AuctionBid>();
 
+    /// <summary>RFP requests of the customers.</summary>
+    public DbSet<RfpRequest> RfpRequests => Set<RfpRequest>();
+
+    /// <summary>Invitations of the RFP requests.</summary>
+    public DbSet<RfpInvite> RfpInvites => Set<RfpInvite>();
+
+    /// <summary>Commercial proposals of the RFP requests.</summary>
+    public DbSet<RfpProposal> RfpProposals => Set<RfpProposal>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

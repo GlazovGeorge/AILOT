@@ -168,6 +168,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Public registry of bad actors.</summary>
     public DbSet<RegistryRecord> RegistryRecords => Set<RegistryRecord>();
 
+    /// <summary>Fraud signals of the platform.</summary>
+    public DbSet<FraudSignal> FraudSignals => Set<FraudSignal>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

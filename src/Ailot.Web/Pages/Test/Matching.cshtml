@@ -16,7 +16,9 @@
         </div>
         <div class="sys-chips">
             <span class="sys-chip">Кандидатов: @Model.Matches.Count</span>
-            <span class="sys-chip">Кейсы: подтверждённые</span>
+            <a class="sys-chip" style="@(Model.VerifiedOnly ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Matching?verified=true">Проверенные компании</a>
+            <a class="sys-chip" style="@(Model.Industry == "Торговля" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Matching?industry=Торговля">Отрасль: торговля</a>
+            <a class="sys-chip" href="/Test/Matching">Сбросить</a>
         </div>
     </div>
     @if (Model.Matches.Count == 0)

@@ -30,8 +30,17 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
     /// <summary>Task wording from the draft, when the visitor came from one.</summary>
     public string? TaskTitle { get; private set; }
 
-    public async Task OnGetAsync(Guid? draftId, CancellationToken cancellationToken)
+    /// <summary>Active industry filter, when set.</summary>
+    public string? Industry { get; private set; }
+
+    /// <summary>True when only verified companies are shown.</summary>
+    public bool VerifiedOnly { get; private set; }
+
+    public async Task OnGetAsync(
+        Guid? draftId, string? industry, bool verified, CancellationToken cancellationToken)
     {
+        Industry = string.IsNullOrWhiteSpace(industry) ? null : industry;
+        VerifiedOnly = verified;
         if (draftId is { } id)
         {
             TaskTitle = await db.TaskDrafts
@@ -70,6 +79,19 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
             .ThenByDescending(m => m.ProductCount)
             .Take(3)
             .ToList();
+
+        // Filters of the deal narrow the offer: verified companies and a matching industry.
+        if (VerifiedOnly)
+        {
+            Matches = Matches.Where(m => m.Verified).ToList();
+        }
+
+        if (Industry is not null)
+        {
+            Matches = Matches
+                .Where(m => m.Industries is not null && m.Industries.Contains(Industry, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
     }
 
     /// <summary>Two-letter avatar caption.</summary>

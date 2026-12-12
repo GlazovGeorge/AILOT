@@ -175,7 +175,19 @@ else
                 <b>Базовая схема</b>
                 @if (Model.BaselineExists && Model.BaselineCapturedAtUtc is { } captured)
                 {
-                    <span>зафиксирована @captured.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                    var capturedLabel = captured.ToLocalTime().ToString("dd.MM.yyyy HH:mm");
+                    try
+                    {
+                        capturedLabel = TimeZoneInfo.ConvertTimeFromUtc(
+                            DateTime.SpecifyKind(captured, DateTimeKind.Utc),
+                            TimeZoneInfo.FindSystemTimeZoneById("Europe/Moscow")).ToString("dd.MM.yyyy HH:mm") + " МСК";
+                    }
+                    catch (TimeZoneNotFoundException)
+                    {
+                        // Неизвестная зона на стенде — показываем серверное время без приставки.
+                    }
+
+                    <span>зафиксирована @capturedLabel</span>
                 }
                 else
                 {
@@ -196,6 +208,7 @@ else
                 <form method="post" asp-page-handler="CaptureBaseline">
                     <button type="submit" class="btn btn-secondary">Зафиксировать текущие как базовые</button>
                 </form>
+                <span class="palette-baseline-hint">«Зафиксировать» берёт сохранённые значения — сначала нажмите «Сохранить дизайн».</span>
                 <form method="post" asp-page-handler="RestoreBaseline">
                     <button type="submit" class="btn btn-secondary">Вернуть базовую схему</button>
                 </form>
@@ -384,6 +397,12 @@ else
 
         .palette-baseline form {
             display: inline;
+        }
+
+        .palette-baseline-hint {
+            flex-basis: 100%;
+            font-size: 12px;
+            color: var(--accent-ink);
         }
 
         @@media (max-width: 1100px) {            .design-validation:empty {

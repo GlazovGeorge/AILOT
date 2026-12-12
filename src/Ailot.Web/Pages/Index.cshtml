@@ -209,20 +209,42 @@
         }
 
         async function requestAnalysis(payload) {
-            const response = await fetch('?handler=Analyze', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'RequestVerificationToken': tokenInput.value
-                },
-                body: JSON.stringify(payload)
-            });
-            const data = await response.json().catch(() => null);
-            if (!response.ok || !data || data.error) {
-                throw new Error((data && data.error) || 'Не удалось получить анализ. Попробуйте ещё раз.');
+            // A deployment restarts the app and ends in-flight requests; the browser reports that
+            // as "Failed to fetch". One short retry turns a deploy window into a slow answer
+            // instead of a red error box; the second real failure still reaches the visitor.
+            let lastError = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const response = await fetch('?handler=Analyze', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'RequestVerificationToken': tokenInput.value
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    const data = await response.json().catch(() => null);
+                    if (!response.ok || !data || data.error) {
+                        throw new Error((data && data.error) || 'Не удалось получить анализ. Попробуйте ещё раз.');
+                    }
+
+                    return data;
+                } catch (error) {
+                    lastError = error;
+                    if (attempt === 0 && error instanceof TypeError) {
+                        await new Promise((resolve) => setTimeout(resolve, 2000));
+                        continue;
+                    }
+
+                    break;
+                }
             }
 
-            return data;
+            if (lastError instanceof TypeError) {
+                throw new Error('Сайт обновляется — соединение прервалось. Повторите через минуту.');
+            }
+
+            throw lastError;
         }
 
         function collectClarification() {

@@ -57,6 +57,7 @@
                     {
                         <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-bottom:8px">✓ Компания проверена</div>
                     }
+                    <div class="sys-small" style="margin-bottom:8px;color:@(match.RiskLevel == "низкий" ? "var(--sys-ok)" : match.RiskLevel == "средний" ? "var(--sys-warn)" : "var(--sys-bad)")">Риск: @match.RiskLevel (@match.RiskScore из 100) — @match.RiskReason</div>
                     <div class="sys-kv"><span class="k">Решений в каталоге</span><span class="v">@match.ProductCount</span></div>
                     <div class="sys-kv"><span class="k">Отрасли</span><span class="v">@(match.Industries ?? "не указаны")</span></div>
                     <div class="sys-kv"><span class="k">Стек</span><span class="v">@(match.Stack ?? "не указан")</span></div>

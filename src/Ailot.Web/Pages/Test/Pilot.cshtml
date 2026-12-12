@@ -39,8 +39,23 @@
                 </div>
             </div>
         </div>
-        <div class="sys-card sys-card-accent" style="margin-bottom:16px">
-            <div class="sys-spread">
+        @if (Model.Forecast is { } forecast)
+        {
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <div class="sys-sub" style="margin:0">Прогноз успеха пилота</div>
+                    <span class="sys-pill @(forecast.Level == "высокая" ? "sys-st-ok" : forecast.Level == "средняя" ? "sys-st-run" : "sys-st-gray")"><span class="dot"></span>@forecast.Level · @forecast.Probability %</span>
+                </div>
+                <ul class="sys-small" style="margin:0 0 8px;padding-left:18px">
+                    @foreach (var factor in forecast.Factors)
+                    {
+                        <li>@factor</li>
+                    }
+                </ul>
+                <div class="sys-small sys-faint">@forecast.Disclaimer</div>
+            </div>
+        }
+        <div class="sys-card sys-card-accent" style="margin-bottom:16px">            <div class="sys-spread">
                 <div style="min-width:220px;flex:1">
                     <div class="sys-sub" style="margin-bottom:8px">Следующий шаг</div>
                     <p class="sys-small sys-muted" style="margin:0">

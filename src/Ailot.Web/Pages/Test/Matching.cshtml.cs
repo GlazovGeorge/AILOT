@@ -1,5 +1,6 @@
 using Ailot.Application;
 using Ailot.Domain;
+using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -19,7 +20,10 @@ public sealed record SellerMatch(
     string? Industries,
     string? Stack,
     bool Verified,
-    bool Pro);
+    bool Pro,
+    int RiskScore,
+    string RiskLevel,
+    string RiskReason);
 
 /// <summary>
 /// Executor matching: active executors ranked by confirmed pilots and catalog coverage, the task
@@ -96,7 +100,15 @@ public sealed class MatchingModel(AilotDbContext db, ISettingsStore settingsStor
             .ToListAsync(cancellationToken);
 
         var pilots = await db.Pilots
-            .Select(p => new { p.ExecutorUserId, p.Status })
+            .Select(p => new { p.Id, p.ExecutorUserId, p.Status })
+            .ToListAsync(cancellationToken);
+        var disputePilotIds = await db.Escrows
+            .Where(escrow => escrow.Status == EscrowStatus.Dispute && escrow.PilotId != null)
+            .Select(escrow => escrow.PilotId!.Value)
+            .ToListAsync(cancellationToken);
+        var fraudSubjects = await db.FraudSignals
+            .Where(signal => signal.Status != FraudSignalStatus.Dismissed)
+            .Select(signal => signal.Subject)
             .ToListAsync(cancellationToken);
         var proSellers = (await db.ProSubscriptions
             .Where(subscription => subscription.Plan == ProPlan.Pro)
@@ -104,19 +116,41 @@ public sealed class MatchingModel(AilotDbContext db, ISettingsStore settingsStor
             .ToListAsync(cancellationToken))
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
 
-        Matches = sellers
-            .Select(s => new SellerMatch(
-                s.Name,
-                s.Description,
-                s.Slug.Value,
-                products.Count(p => p.SellerId == s.Id),
-                products.Where(p => p.SellerId == s.Id).Select(p => p.Category).Distinct().OrderBy(c => c).ToList(),
-                pilots.Count(p => p.ExecutorUserId == s.UserId && p.Status == PilotStatus.Confirmed),
-                pilots.Count(p => p.ExecutorUserId == s.UserId),
-                s.Industries,
-                s.Stack,
-                s.Verified,
-                proSellers.Contains(s.Name)))
+        var matches = new List<SellerMatch>();
+        foreach (var seller in sellers)
+        {
+            var confirmed = pilots.Count(pilot => pilot.ExecutorUserId == seller.UserId && pilot.Status == PilotStatus.Confirmed);
+            var failed = pilots.Count(pilot => pilot.ExecutorUserId == seller.UserId && pilot.Status == PilotStatus.Failed);
+            var total = pilots.Count(pilot => pilot.ExecutorUserId == seller.UserId);
+            var openDisputes = pilots
+                .Where(pilot => pilot.ExecutorUserId == seller.UserId && disputePilotIds.Contains(pilot.Id))
+                .Count();
+            var activeFraud = fraudSubjects.Count(subject =>
+                subject.Contains(seller.Name, StringComparison.OrdinalIgnoreCase));
+            var risk = SellerRisk.Estimate(new SellerRisk.Input(
+                confirmed,
+                failed,
+                openDisputes,
+                activeFraud,
+                seller.Verified));
+            matches.Add(new SellerMatch(
+                seller.Name,
+                seller.Description,
+                seller.Slug.Value,
+                products.Count(product => product.SellerId == seller.Id),
+                products.Where(product => product.SellerId == seller.Id).Select(product => product.Category).Distinct().OrderBy(category => category).ToList(),
+                confirmed,
+                total,
+                seller.Industries,
+                seller.Stack,
+                seller.Verified,
+                proSellers.Contains(seller.Name),
+                risk.Score,
+                risk.Level,
+                risk.Reasons.FirstOrDefault() ?? string.Empty));
+        }
+
+        Matches = matches
             .OrderByDescending(m => m.Pro)
             .ThenByDescending(m => m.ConfirmedPilots)
             .ThenByDescending(m => m.ProductCount)

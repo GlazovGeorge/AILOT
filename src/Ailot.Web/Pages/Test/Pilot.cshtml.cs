@@ -16,6 +16,9 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>The newest pilot, or <c>null</c> when none exists yet.</summary>
     public Pilot? Pilot { get; private set; }
 
+    /// <summary>Forecast of the pilot success with the factors behind it.</summary>
+    public PilotForecast.Forecast? Forecast { get; private set; }
+
     /// <summary>Agreed answer SLA in hours, a platform setting.</summary>
     public int SlaAnswerHours { get; private set; }
 
@@ -515,6 +518,24 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         Pilot = pilotId is { } requested
             ? await db.Pilots.FirstOrDefaultAsync(p => p.Id == requested, cancellationToken)
             : await PickDefaultPilotAsync(cancellationToken);
+
+        if (Pilot is not null)
+        {
+            var history = await db.Pilots
+                .Where(p => p.ExecutorUserId == Pilot.ExecutorUserId)
+                .Select(p => p.Status)
+                .ToListAsync(cancellationToken);
+            var verified = await db.Sellers
+                .AnyAsync(s => s.UserId == Pilot.ExecutorUserId && s.VerifiedAtUtc != null, cancellationToken);
+            Forecast = PilotForecast.Estimate(new PilotForecast.Input(
+                Pilot.Baseline is not null,
+                Pilot.KpiThresholdValue is not null,
+                Pilot.StagesDone,
+                Pilot.StageCount,
+                history.Count(status => status == PilotStatus.Confirmed),
+                history.Count(status => status == PilotStatus.Failed),
+                verified));
+        }
 
         IsOverdue = Pilot is not null
             && Pilot.Status == PilotStatus.Running

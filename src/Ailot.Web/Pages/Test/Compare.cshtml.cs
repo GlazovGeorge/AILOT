@@ -39,7 +39,10 @@ public sealed class CompareModel(AilotDbContext db) : PageModel
                 s.Industries,
                 s.Stack,
                 s.Verified,
-                false))
+                false,
+                0,
+                "низкий",
+                "риск не рассчитывается на экране сравнения"))
             .OrderByDescending(m => m.ConfirmedPilots)
             .ThenByDescending(m => m.ProductCount)
             .Take(3)

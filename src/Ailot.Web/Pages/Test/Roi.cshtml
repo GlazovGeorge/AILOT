@@ -1,0 +1,61 @@
+@page
+@{
+    ViewData["Title"] = "ROI-калькулятор — AILOT";
+}
+<section class="sys-wrap" style="max-width:760px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>ROI-калькулятор</span>
+        <span class="sys-tag sys-tag-est">оценка</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Сколько стоит ручная обработка заявок</h1>
+    <p class="sys-muted" style="margin:0 0 24px">Посчитайте порядок экономии и срок окупаемости пилота. Это оценка, а не обещание: точные пороги фиксируются в KPI пилота.</p>
+    <div class="sys-card">
+        <div class="sys-field" style="margin-bottom:12px">
+            <label class="sys-b" for="requests">Входящих обращений в месяц</label>
+            <input class="sys-input" id="requests" type="number" value="300" min="0" />
+        </div>
+        <div class="sys-field" style="margin-bottom:12px">
+            <label class="sys-b" for="minutes">Минут на ручной ответ</label>
+            <input class="sys-input" id="minutes" type="number" value="12" min="0" />
+        </div>
+        <div class="sys-field" style="margin-bottom:12px">
+            <label class="sys-b" for="rate">Стоимость часа сотрудника, ₽</label>
+            <input class="sys-input" id="rate" type="number" value="900" min="0" />
+        </div>
+        <div class="sys-field" style="margin-bottom:12px">
+            <label class="sys-b" for="pilot">Стоимость пилота, ₽</label>
+            <input class="sys-input" id="pilot" type="number" value="120000" min="0" />
+        </div>
+        <button class="sys-btn sys-btn-pri sys-btn-lg" id="calc" type="button" style="width:100%;margin-top:8px">Рассчитать</button>
+    </div>
+    <div class="sys-card" id="result" style="margin-top:16px;display:none">
+        <div class="sys-sub" style="margin-bottom:8px">Оценка</div>
+        <div class="sys-kv"><span class="k">Часов ручной работы в месяц</span><span class="v" id="hours">—</span></div>
+        <div class="sys-kv"><span class="k">Стоимость ручной работы в месяц</span><span class="v" id="cost">—</span></div>
+        <div class="sys-kv"><span class="k">Экономия при 60 % автоматизации</span><span class="v" id="saving" style="color:var(--sys-ok);font-weight:600">—</span></div>
+        <div class="sys-kv"><span class="k">Окупаемость пилота</span><span class="v" id="payback">—</span></div>
+        <div class="sys-actions" style="margin-top:16px">
+            <a class="sys-btn sys-btn-pri" href="/Test?utm_source=roi">Разобрать мою компанию →</a>
+        </div>
+    </div>
+</section>
+<script>
+    (function () {
+        function fmt(n) { return n.toLocaleString('ru-RU') + ' ₽'; }
+        document.getElementById('calc').addEventListener('click', function () {
+            var requests = +document.getElementById('requests').value || 0;
+            var minutes = +document.getElementById('minutes').value || 0;
+            var rate = +document.getElementById('rate').value || 0;
+            var pilot = +document.getElementById('pilot').value || 0;
+            var hours = requests * minutes / 60;
+            var cost = hours * rate;
+            var saving = cost * 0.6;
+            var payback = saving > 0 ? pilot / saving : 0;
+            document.getElementById('hours').textContent = hours.toLocaleString('ru-RU', { maximumFractionDigits: 0 }) + ' ч';
+            document.getElementById('cost').textContent = fmt(Math.round(cost));
+            document.getElementById('saving').textContent = fmt(Math.round(saving)) + ' / мес';
+            document.getElementById('payback').textContent = saving > 0 ? payback.toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + ' мес' : '—';
+            document.getElementById('result').style.display = 'block';
+        });
+    })();
+</script>

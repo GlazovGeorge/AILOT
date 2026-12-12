@@ -1,0 +1,172 @@
+@page
+@model Ailot.Web.Pages.Test.DashboardModel
+@{
+    ViewData["Title"] = "Дашборд пилота — AILOT";
+    var pilot = Model.Pilot;
+    var escrow = Model.Escrow;
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Дашборд пилота</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Пилотов пока нет — начните с разбора компании и задачи.</div>
+        </div>
+    }
+    else
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div>
+                    <div class="sys-chips" style="margin-bottom:8px">
+                        <span class="sys-pill @DashboardModel.StatusCss(pilot.Status)"><span class="dot"></span>@DashboardModel.StatusLabel(pilot.Status)</span>
+                        <span class="sys-chip">с @pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                    </div>
+                    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0;font-weight:800">@pilot.Title</h1>
+                    <div class="sys-small sys-muted" style="margin-top:6px">KPI: @pilot.Kpi · заказчик: @Model.CustomerName · исполнитель: @Model.ExecutorName</div>
+                </div>
+                <div class="sys-actions">
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot?pilotId=@pilot.Id">Карточка пилота</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Kpi">KPI и приёмка</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/PilotReport">Отчёт для руководства</a>
+                </div>
+            </div>
+        </div>
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:16px;align-items:start" class="sys-2col">
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <div class="sys-card">
+                    <div class="sys-spread" style="margin-bottom:8px">
+                        <div class="sys-sub" style="margin:0">Этапы пилота</div>
+                        <span class="sys-chip">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span>
+                    </div>
+                    <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@Model.StageProgressPercent%"></div></div>
+                    @for (var i = 0; i < Model.StageNames.Count; i++)
+                    {
+                        var number = i + 1;
+                        var done = Model.IsStageDone(number);
+                        var current = Model.IsStageCurrent(number);
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                            <div class="sys-small" style="min-width:0"><strong>@number. @Model.StageNames[i]</strong></div>
+                            @if (done)
+                            {
+                                <span class="sys-pill sys-st-ok"><span class="dot"></span>готово</span>
+                            }
+                            else if (current)
+                            {
+                                <span class="sys-pill sys-st-run"><span class="dot"></span>в работе</span>
+                            }
+                            else
+                            {
+                                <span class="sys-pill sys-st-gray"><span class="dot"></span>ожидает</span>
+                            }
+                        </div>
+                    }
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:8px">KPI пилота</div>
+                    <div class="sys-kv"><span class="k">Согласованная метрика</span><span class="v">@pilot.Kpi</span></div>
+                    <div class="sys-kv"><span class="k">Baseline до пилота</span><span class="v">@(pilot.Baseline ?? "не замерен")</span></div>
+                    <div class="sys-kv"><span class="k">Подтверждение результата</span><span class="v">@(pilot.CustomerConfirmedAtUtc is not null && pilot.ExecutorConfirmedAtUtc is not null ? "обе стороны" : pilot.CustomerConfirmedAtUtc is null && pilot.ExecutorConfirmedAtUtc is null ? "ещё нет" : "одна сторона")</span></div>
+                    <div class="sys-small sys-faint" style="margin-top:8px">Факт KPI появится после автоприёмки: импорт метрик из CSV/API и подписи обеих сторон на экране KPI.</div>
+                </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px">
+                <div class="sys-card">
+                    <div class="sys-spread" style="margin-bottom:8px">
+                        <div class="sys-sub" style="margin:0">Деньги</div>
+                        @if (escrow is not null)
+                        {
+                            <span class="sys-chip">@DashboardModel.EscrowLabel(escrow.Status)</span>
+                        }
+                    </div>
+                    @if (escrow is null)
+                    {
+                        <div class="sys-small sys-muted">Эскроу ещё не создан: деньги появятся после оплаты пилота.</div>
+                    }
+                    else
+                    {
+                        <div class="sys-kv"><span class="k">Сумма</span><span class="v sys-money">@((escrow.AmountKopecks / 100).ToString("N0")) ₽</span></div>
+                        <div class="sys-kv"><span class="k">Выплачено по вехам</span><span class="v">@((escrow.PaidMilestonesKopecks / 100).ToString("N0")) ₽</span></div>
+                        <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@Model.MoneyProgressPercent%"></div></div>
+                        @foreach (var milestone in escrow.Milestones.OrderBy(item => item.Sequence))
+                        {
+                            <div class="sys-small" style="padding:4px 0">@milestone.Sequence. @milestone.Title · @((milestone.AmountKopecks / 100).ToString("N0")) ₽ · @(milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Paid ? "выплачена" : milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Unlocked ? "разблокирована" : "ожидает")</div>
+                        }
+                    }
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:8px">Рассрочка</div>
+                    @if (Model.InstallmentPlan is null)
+                    {
+                        <div class="sys-small sys-muted">Рассрочка не оформлена.</div>
+                    }
+                    else
+                    {
+                        <div class="sys-kv"><span class="k">Партнёр</span><span class="v">@Model.InstallmentPlan.PartnerName</span></div>
+                        <div class="sys-kv"><span class="k">Оплачено</span><span class="v">@((Model.InstallmentPlan.PaidKopecks / 100).ToString("N0")) ₽ из @((Model.InstallmentPlan.TotalKopecks / 100).ToString("N0")) ₽</span></div>
+                        <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@((int)(Model.InstallmentPlan.PaidKopecks * 100 / Model.InstallmentPlan.TotalKopecks))%"></div></div>
+                        <div class="sys-small sys-muted">Платежей в графике: @Model.InstallmentPlan.Payments.Count</div>
+                    }
+                </div>
+                <div class="sys-card">
+                    <div class="sys-sub" style="margin-bottom:8px">Чеки 54-ФЗ</div>
+                    @if (Model.Receipts.Count == 0)
+                    {
+                        <div class="sys-small sys-muted">Чеков нет.</div>
+                    }
+                    else
+                    {
+                        @foreach (var receipt in Model.Receipts)
+                        {
+                            <div class="sys-small" style="padding:4px 0">Чек № @receipt.Number · @((receipt.AmountKopecks / 100).ToString("N0")) ₽</div>
+                        }
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Кто что делает</div>
+            <div class="sys-kv"><span class="k">Заказчик @Model.CustomerName</span><span class="v">платит, принимает KPI, обращается по гарантии</span></div>
+            <div class="sys-kv"><span class="k">Исполнитель @Model.ExecutorName</span><span class="v">ведёт пилот и отвечает за метрику</span></div>
+            @if (pilot.MentorUserId is not null)
+            {
+                <div class="sys-kv"><span class="k">Наставник</span><span class="v">отвечает за результат команды</span></div>
+                <div class="sys-kv"><span class="k">@pilot.JuniorName</span><span class="v">начинающий специалист, работа под приёмкой наставника</span></div>
+            }
+            <div class="sys-kv"><span class="k">Оператор AILOT</span><span class="v">удерживает эскроу, решает споры, модерирует площадку</span></div>
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Артефакты</div>
+            @if (Model.Documents.Count == 0)
+            {
+                <div class="sys-small sys-muted">Документов пока нет.</div>
+            }
+            else
+            {
+                @foreach (var document in Model.Documents)
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div class="sys-small" style="min-width:0">
+                            <strong>@DocumentKindLabel(document.Kind) № @document.Number</strong>
+                            <span class="sys-muted"> · @((document.AmountKopecks / 100).ToString("N0")) ₽ · @(document.Status == Ailot.Domain.PilotDocumentStatus.Signed ? "подписан" : document.Status == Ailot.Domain.PilotDocumentStatus.Issued ? "выставлен" : "черновик")</span>
+                        </div>
+                        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot?documentId=@document.Id&handler=Download">Скачать</a>
+                    </div>
+                }
+            }
+        </div>
+    }
+</section>
+@functions {
+    static string DocumentKindLabel(Ailot.Domain.PilotDocumentKind kind) => kind switch
+    {
+        Ailot.Domain.PilotDocumentKind.Invoice => "Счёт",
+        Ailot.Domain.PilotDocumentKind.Act => "Акт",
+        Ailot.Domain.PilotDocumentKind.Contract => "Договор",
+        Ailot.Domain.PilotDocumentKind.Nda => "NDA",
+        _ => "Документ",
+    };
+}

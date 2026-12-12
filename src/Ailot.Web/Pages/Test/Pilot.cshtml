@@ -28,6 +28,9 @@
                     <h1 style="font-size:21px;margin:0;font-weight:800">@pilot.Title</h1>
                     <div class="sys-small sys-muted" style="margin-top:6px">KPI: @pilot.Kpi</div>
                 </div>
+                <div class="sys-actions">
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Dashboard" asp-route-pilotId="@pilot.Id">Дашборд пилота</a>
+                </div>
             </div>
         </div>
         <div class="sys-card sys-card-accent" style="margin-bottom:16px">

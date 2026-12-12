@@ -7,13 +7,29 @@ using Microsoft.EntityFrameworkCore;
 namespace Ailot.Web.Pages.Test;
 
 /// <summary>Pilot card: the newest pilot from the database with its real status transitions.</summary>
-public sealed class PilotModel(AilotDbContext db) : PageModel
+public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) : PageModel
 {
     /// <summary>The newest pilot, or <c>null</c> when none exists yet.</summary>
     public Pilot? Pilot { get; private set; }
 
+    /// <summary>Agreed answer SLA in hours, a platform setting.</summary>
+    public int SlaAnswerHours { get; private set; }
+
+    /// <summary>Agreed pilot SLA in days, a platform setting.</summary>
+    public int SlaPilotDays { get; private set; }
+
+    /// <summary>Agreed payout SLA in days, a platform setting.</summary>
+    public int SlaPayoutDays { get; private set; }
+
+    /// <summary>True when the running pilot is older than the agreed SLA.</summary>
+    public bool IsOverdue { get; private set; }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
+        SlaAnswerHours = configuration.GetValue("Platform:SlaAnswerHours", 24);
+        SlaPilotDays = configuration.GetValue("Platform:SlaPilotDays", 21);
+        SlaPayoutDays = configuration.GetValue("Platform:SlaPayoutDays", 3);
+
         // The actionable pilot first: the running one (stage controls), then a draft (payment), then the newest.
         Pilot = await db.Pilots
             .Where(p => p.Status == PilotStatus.Running)
@@ -24,6 +40,10 @@ public sealed class PilotModel(AilotDbContext db) : PageModel
                 .OrderByDescending(p => p.CreatedAtUtc)
                 .FirstOrDefaultAsync(cancellationToken)
             ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+
+        IsOverdue = Pilot is not null
+            && Pilot.Status == PilotStatus.Running
+            && (DateTime.UtcNow - Pilot.CreatedAtUtc).TotalDays > SlaPilotDays;
     }
 
     /// <summary>Draft → running: the customer has paid and the pilot starts.</summary>

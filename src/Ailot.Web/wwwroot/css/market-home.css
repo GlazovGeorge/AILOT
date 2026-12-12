@@ -116,7 +116,9 @@ html.analyst-open { overflow: hidden; }
     .site-header .analyst-launch-short { display: inline; font-size: 11px; }
     .site-header .analyst-launch svg { width: 16px; height: 16px; }
     .market-showcase-head { align-items: start; }
-    .market-showcase-head p { font-size: 11px; }
+    .market-showcase-head h2 { font-size: 20px; }
+    .market-showcase-head p { display: none; }
+    .market-lead p { font-size: 13px; line-height: 1.4; }
     .market-all-link { font-size: 12px; }
     .home-market .product-card { padding: 8px; }
     .home-market .product-card-title { overflow-wrap: anywhere; font-size: 13px; }
@@ -126,5 +128,5 @@ html.analyst-open { overflow: hidden; }
     .analyst-shell { padding: 0 16px 18px; }
     .analyst-dialog .hn-form-card { padding: 14px; }
 }
-@media (max-width: 350px) { .site-header .analyst-launch-short { display: none; } }
+@media (max-width: 350px) { .site-header .analyst-launch svg { display: none; } }
 @media (prefers-reduced-motion: reduce) { .analyst-dialog[open] { animation: none; } }

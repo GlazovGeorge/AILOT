@@ -78,12 +78,36 @@
             <form id="hn-clarify-form" class="hn-form-card" novalidate><label for="hn-clarification" id="hn-clarify-question">Что важно учесть?</label><textarea id="hn-clarification" rows="4" maxlength="4000" placeholder="Расскажите подробнее"></textarea><p class="hn-form-status" id="hn-clarify-status" role="status"></p><button class="hn-button" type="submit">Обновить анализ →</button></form>
         </section>
         <section class="analyst-screen analyst-recommendations" data-analyst-slide="recommendations" hidden aria-labelledby="analyst-recommendations-title">
-            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">04 / ПОДБОР РЕШЕНИЙ</span><h2 id="analyst-recommendations-title" tabindex="-1">Решения для вашей задачи</h2><p>Изучите предложения исполнителей и выберите подходящий продукт.</p></div>
-            <div id="hn-results" class="analyst-solutions" aria-live="polite"></div>
-            <p id="hn-results-note" class="analyst-muted"></p>
-            <div class="analyst-actions"><a class="hn-button" href="/account/signup">Создать личный кабинет →</a><a class="hn-button hn-button-secondary" href="/catalog">Открыть весь каталог</a><button type="button" class="analyst-back" data-analyst-refine>Уточнить задачу</button></div>
+            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">04 / ВАША КАРТА РЕШЕНИЙ</span><h2 id="analyst-recommendations-title" tabindex="-1">От проблем к решениям</h2><p>Для каждой выявленной задачи — конкретный подход и подходящие предложения из каталога.</p></div>
+            <div class="analyst-outcome-layout">
+                <div class="analyst-outcome-main">
+                    <div id="hn-results" class="analyst-pairs" aria-live="polite"></div>
+                    <p id="hn-results-note" class="analyst-muted"></p>
+                    <div class="analyst-actions"><a class="hn-button hn-button-secondary" href="/catalog">Открыть весь каталог</a><button type="button" class="analyst-back" data-analyst-refine>Уточнить задачу</button></div>
+                </div>
+                <aside class="analyst-conversion" aria-labelledby="analyst-conversion-title">
+                    <span class="analyst-conversion-label"><span aria-hidden="true">✦</span> ВАШ ИИ-АНАЛИТИК</span>
+                    <h3 id="analyst-conversion-title">Сохраните анализ и продолжайте исследование</h3>
+                    <p id="hn-save-description">Создайте личный кабинет заказчика: результаты будут доступны в любое время, а ИИ-аналитик поможет глубже исследовать вашу компанию.</p>
+                    <ul class="analyst-conversion-benefits"><li>Сохранённые результаты и рекомендации</li><li>Новые исследования из личного кабинета</li><li>Доступ к каталогу и заявкам</li></ul>
+                    <div class="analyst-bonus" id="hn-registration-bonus" hidden>
+                        <div class="analyst-bonus-head"><span class="analyst-bonus-icon" aria-hidden="true">✦</span><span class="analyst-bonus-date">До 14 декабря включительно</span></div>
+                        <strong>Бесплатный ИИ-помощник</strong>
+                        <p>В подарок за регистрацию — помощник AILOT для сбора отчётов и анализа работы подразделений вашей компании.</p>
+                    </div>
+                    <button class="hn-button analyst-save-button" type="button" data-analyst-save="signup" id="hn-save-primary">Зарегистрироваться и сохранить →</button>
+                    <button class="analyst-back analyst-login-button" type="button" data-analyst-save="login" id="hn-save-login">Уже есть аккаунт? Войти и сохранить</button>
+                    <p class="hn-form-status" id="hn-save-status" role="status" aria-live="polite"></p>
+                </aside>
+            </div>
         </section>
         </div>
-        <footer class="analyst-footer"><span><span aria-hidden="true">✓</span> Бесплатно · без регистрации</span><span>AILOT — от задачи к измеримому результату</span></footer>
+        <footer class="analyst-footer">
+            <div class="analyst-compact-conversion" hidden data-analyst-compact>
+                <div><strong>Сохраните ваш анализ</strong><small id="hn-compact-bonus" hidden>До 14 декабря — ИИ-помощник в подарок</small><small id="hn-compact-default">Продолжите в личном кабинете</small><small id="hn-save-compact-status" class="hn-form-status" role="status"></small></div>
+                <button class="hn-button" type="button" data-analyst-save="signup" id="hn-save-compact">Регистрация →</button>
+            </div>
+            <span class="analyst-footer-note"><span aria-hidden="true">✓</span> Бесплатно · без регистрации</span><span class="analyst-footer-note">AILOT — от задачи к измеримому результату</span>
+        </footer>
     </div>
 </dialog>

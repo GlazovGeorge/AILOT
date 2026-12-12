@@ -1,6 +1,10 @@
 using Ailot.Web.Design;
 using Ailot.Web.Options;
 using Ailot.Web.Pages;
+using Ailot.Application;
+using Ailot.Web.Analyst;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Ailot.Web.Tests.Pages;
@@ -102,6 +106,33 @@ public sealed class ModernDesignTests
         Assert.Contains("stack.push(current)", script);
         Assert.Contains("showFrame(stack.pop())", script);
         Assert.Contains("activeRequest.abort()", script);
+    }
+
+    [Fact]
+    public void AnalystOutcome_ShowsEveryProblemAndTheSaveOfferOnTheSameSlide()
+    {
+        var markup = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
+        var script = ReadSource("wwwroot", "js", "home-next.js");
+        Assert.Contains("analyst-outcome-layout", markup);
+        Assert.Contains("Бесплатный ИИ-помощник", markup);
+        Assert.Contains("data-analyst-save=\"signup\"", markup);
+        Assert.Contains("product.problemTitle === item.title", script);
+        Assert.Contains("/?handler=SaveAnalyst", script);
+        Assert.Contains("!analystAccount.bonusAvailable", script);
+    }
+
+    [Fact]
+    public void RegistrationBonus_EndsAfterDecember14InMoscow()
+    {
+        Assert.True(RegistrationBonus.IsAvailableAt(new DateTimeOffset(2026, 12, 14, 23, 59, 59, TimeSpan.FromHours(3))));
+        Assert.False(RegistrationBonus.IsAvailableAt(new DateTimeOffset(2026, 12, 15, 0, 0, 0, TimeSpan.FromHours(3))));
+    }
+
+    [Fact]
+    public async Task AnalystReportStore_RejectsInvalidSaveTokenBeforeAccessingDatabase()
+    {
+        var store = new AnalystReportStore(null!, new EphemeralDataProtectionProvider());
+        Assert.False(await store.SaveAsync(new DefaultHttpContext(), "not-a-real-report", CancellationToken.None));
     }
 
     private static string ReadSource(params string[] path)

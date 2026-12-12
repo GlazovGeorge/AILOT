@@ -33,6 +33,15 @@ internal sealed class BuyerRegistrationService(AilotDbContext db, UserManager<Ap
 
         await userManager.AddToRoleAsync(user, IdentityRoles.Buyer);
         await userManager.AddClaimAsync(user, new System.Security.Claims.Claim(BuyerClaimTypes.Name, name));
+        if (RegistrationBonus.IsAvailableAt(DateTimeOffset.UtcNow))
+        {
+            var bonus = await userManager.AddClaimAsync(user, new System.Security.Claims.Claim(RegistrationBonus.ClaimType, "true"));
+            if (!bonus.Succeeded)
+            {
+                return new BuyerRegistrationResult(AccountCreated: false, UserId: null, EmailConfirmationToken: null,
+                    bonus.Errors.Select(error => error.Description).ToList());
+            }
+        }
         if (referralProgramId is { } programId)
         {
             await userManager.AddClaimAsync(

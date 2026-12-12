@@ -398,6 +398,34 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("BotSubscribers", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.BuyerAnalystReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PendingExpiresAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ReportJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("UserId")
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PendingExpiresAtUtc");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("BuyerAnalystReports", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Category", b =>
                 {
                     b.Property<int>("Id")
@@ -967,6 +995,44 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.HasIndex("Status");
 
                     b.ToTable("DemoSlots", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.DepartmentReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Department")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<string>("Period")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(8000)
+                        .HasColumnType("character varying(8000)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAtUtc");
+
+                    b.ToTable("DepartmentReports", (string)null);
                 });
 
             modelBuilder.Entity("Ailot.Domain.Dictionary", b =>
@@ -4543,6 +4609,14 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.BuyerAnalystReport", b =>
+                {
+                    b.HasOne("Ailot.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Category", b =>
                 {
                     b.HasOne("Ailot.Domain.Category", "Parent")
@@ -4625,6 +4699,15 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.HasOne("Ailot.Domain.Customer", null)
                         .WithMany()
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Ailot.Domain.DepartmentReport", b =>
+                {
+                    b.HasOne("Ailot.Infrastructure.Identity.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

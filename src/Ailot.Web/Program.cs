@@ -77,6 +77,7 @@ builder.Services.AddRazorPages(options =>
 })
     .AddMvcOptions(options => options.Filters.Add<Ailot.Web.ConsoleShell.ConsolePermissionPageFilter>());
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<Ailot.Web.Analyst.AnalystReportStore>();
 builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site"));
 builder.Services.Configure<MediaOptions>(builder.Configuration.GetSection("Media"));
 builder.Services.Configure<StorefrontOptions>(builder.Configuration.GetSection("Storefront"));

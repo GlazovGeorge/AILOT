@@ -3,6 +3,7 @@ using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Identity;
 using Ailot.Infrastructure.Persistence;
+using Ailot.Web.Analyst;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -12,7 +13,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ailot.Web.Pages.Account;
 
 [AllowAnonymous]
-public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbContext db, IConsoleAccess consoleAccess)
+public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbContext db, IConsoleAccess consoleAccess, AnalystReportStore reportStore)
     : PageModel
 {
     [BindProperty]
@@ -80,6 +81,12 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbCon
             if (sellerState is not null and not SellerState.Active)
             {
                 return LocalRedirect("/account/pending");
+            }
+
+            if (user is not null && await signInManager.UserManager.IsInRoleAsync(user, IdentityRoles.Buyer)
+                && await reportStore.ClaimAsync(HttpContext, user.Id, HttpContext.RequestAborted))
+            {
+                return LocalRedirect("/cabinet/customer/analyst");
             }
 
             if (Url.IsLocalUrl(returnUrl))

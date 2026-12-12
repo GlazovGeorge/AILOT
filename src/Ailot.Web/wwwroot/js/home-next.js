@@ -23,6 +23,7 @@
     let opener = null;
     let tokenRequest = null;
     let activeRequest = null;
+    let analystAccount = { buyer: false, authenticated: false, bonusAvailable: false };
 
     function hasSeenIntro() {
         try { if (localStorage.getItem(visitKey) === '1') return true; } catch { /* storage may be disabled */ }
@@ -45,6 +46,8 @@
                 const data = await response.json();
                 if (!data.requestToken) throw new Error('Не удалось подготовить анализ. Попробуйте ещё раз.');
                 ownerLink.hidden = !data.owner;
+                analystAccount = data;
+                updateConversion();
                 return data.requestToken;
             }).finally(() => { tokenRequest = null; });
         }
@@ -78,21 +81,72 @@
     function renderRecommendations(data) {
         const results = document.getElementById('hn-results');
         results.replaceChildren();
-        (Array.isArray(data.solutions) ? data.solutions : []).forEach((item, index) => {
-            if (typeof item.url !== 'string' || !/^\/product\/[^/\\?#]+$/.test(item.url)) return;
-            const card = node('a', '', 'analyst-solution');
-            card.href = item.url;
-            card.append(node('span', 'РЕШЕНИЕ 0' + (index + 1), 'analyst-card-number'),
-                node('h3', item.name), node('p', item.seller), node('span', item.problemTitle || item.industry, 'analyst-solution-context'));
-            const bottom = node('div', '', 'analyst-solution-bottom');
-            bottom.append(node('strong', item.priceLabel || 'Подробнее'), node('span', 'Смотреть решение ↗'));
-            card.append(bottom);
-            results.append(card);
+        const products = (Array.isArray(data.solutions) ? data.solutions : []).filter(item => typeof item.url === 'string' && /^\/product\/[^/\\?#]+$/.test(item.url));
+        (Array.isArray(data.problems) ? data.problems : []).forEach((item, index) => {
+            const pair = node('article', '', 'analyst-pair');
+            const issue = node('div', '', 'analyst-pair-problem');
+            issue.append(node('span', 'ПРОБЛЕМА 0' + (index + 1), 'analyst-card-number'), node('h3', item.title), node('p', item.description));
+            const arrow = node('span', '→', 'analyst-pair-arrow'); arrow.setAttribute('aria-hidden', 'true');
+            const solution = node('div', '', 'analyst-pair-solution');
+            solution.append(node('span', 'РЕШЕНИЕ', 'analyst-card-number'), node('p', item.approach || 'Уточните задачу, чтобы подобрать подход.'));
+            const matched = products.filter(product => product.problemTitle === item.title);
+            const links = node('div', '', 'analyst-pair-products');
+            matched.forEach(product => {
+                const link = node('a', '', 'analyst-pair-product'); link.href = product.url;
+                const detail = node('div'); detail.append(node('strong', product.name), node('small', product.seller));
+                link.append(detail, node('span', (product.priceLabel || 'Подробнее') + ' ↗'));
+                links.append(link);
+            });
+            if (!matched.length) links.append(node('p', 'Пока нет точного совпадения в каталоге. Подход можно обсудить с исполнителем.', 'analyst-muted'));
+            solution.append(links); pair.append(issue, arrow, solution); results.append(pair);
         });
         if (!results.children.length) {
             results.append(node('p', 'Пока не нашли подходящих предложений. Уточните задачу или посмотрите весь каталог.', 'analyst-empty'));
         }
         document.getElementById('hn-results-note').textContent = data.demoNote || '';
+        message(document.getElementById('hn-save-status'), '');
+        message(document.getElementById('hn-save-compact-status'), '');
+        updateConversion();
+        requestToken().catch(() => { /* state is refreshed on save */ });
+    }
+
+    function updateConversion() {
+        const buyer = analystAccount.buyer;
+        const bonus = analystAccount.bonusAvailable && !analystAccount.authenticated;
+        document.getElementById('hn-registration-bonus').hidden = !bonus;
+        document.getElementById('hn-compact-bonus').hidden = !bonus;
+        document.getElementById('hn-compact-default').hidden = !!bonus;
+        document.getElementById('hn-save-compact').textContent = buyer ? 'Сохранить →' : 'Регистрация →';
+        document.getElementById('hn-save-primary').textContent = buyer ? 'Сохранить в личный кабинет →' : 'Зарегистрироваться и сохранить →';
+        document.getElementById('hn-save-login').hidden = buyer;
+        document.getElementById('hn-save-description').textContent = buyer
+            ? 'Сохраните результаты в вашем кабинете заказчика, чтобы вернуться к рекомендациям и продолжить диагностику.'
+            : 'Создайте личный кабинет заказчика: результаты будут доступны в любое время, а ИИ-аналитик поможет глубже исследовать вашу компанию.';
+    }
+
+    async function saveAndContinue(mode) {
+        const saveStatus = document.getElementById('hn-save-status');
+        const compactStatus = document.getElementById('hn-save-compact-status');
+        const buttons = dialog.querySelectorAll('[data-analyst-save]');
+        if (!current.data?.saveToken || buttons[0].disabled) return;
+        const frame = current;
+        const saveToken = frame.data.saveToken;
+        buttons.forEach(button => { button.disabled = true; });
+        message(saveStatus, 'Подготавливаем сохранение анализа…');
+        message(compactStatus, 'Сохраняем…');
+        try {
+            const token = await requestToken();
+            const response = await fetch('/?handler=SaveAnalyst', {
+                method: 'POST', credentials: 'same-origin', cache: 'no-store',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
+                body: JSON.stringify({ saveToken, mode })
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok || !data?.nextUrl || !/^\/(account\/(signup|login)(\?|$)|cabinet\/customer\/analyst$)/.test(data.nextUrl))
+                throw new Error(data?.error || 'Не удалось сохранить анализ. Попробуйте ещё раз.');
+            if (current === frame && dialog.open) location.assign(data.nextUrl);
+        } catch (error) { message(saveStatus, error.message || 'Не удалось сохранить анализ.', true); message(compactStatus, error.message || 'Не удалось сохранить анализ.', true); }
+        finally { buttons.forEach(button => { button.disabled = false; }); }
     }
 
     function showFrame(frame) {
@@ -100,6 +154,8 @@
         const active = slides.find(slide => slide.dataset.analystSlide === frame.step);
         if (frame.step === 'review') renderReview(frame.data);
         if (frame.step === 'recommendations') renderRecommendations(frame.data);
+        dialog.querySelector('[data-analyst-compact]').hidden = frame.step !== 'recommendations';
+        dialog.dataset.analystCurrent = frame.step;
         if (frame.step === 'clarify') {
             document.getElementById('hn-clarify-question').textContent = frame.data.clarifyQuestion || 'Что ещё важно учесть?';
             clarificationInput.value = frame.draft || '';
@@ -151,6 +207,13 @@
         const target = event.target.closest('[data-analyst-open]');
         if (!target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
+        if (target.hasAttribute('data-analyst-new') || target.hasAttribute('data-analyst-resume')) {
+            stack.length = 0;
+            current = { step: 'intro' };
+            company.value = target.dataset.analystSite || '';
+            problem.value = [target.dataset.analystTask, target.dataset.analystClarification].filter(Boolean).join('\n\nУточнение: ').slice(0, 4000);
+            if (target.hasAttribute('data-analyst-resume')) { stack.push(current); current = { step: 'task' }; }
+        }
         openAnalyst(target);
     });
 
@@ -160,6 +223,7 @@
         advance({ step: 'recommendations', data: current.data, payload: current.payload }));
     dialog.querySelectorAll('[data-analyst-refine]').forEach(button => button.addEventListener('click', () =>
         advance({ step: 'clarify', data: current.data, payload: current.payload, draft: '' })));
+    dialog.querySelectorAll('[data-analyst-save]').forEach(button => button.addEventListener('click', () => saveAndContinue(button.dataset.analystSave)));
     clarificationInput.addEventListener('input', () => { if (current.step === 'clarify') current.draft = clarificationInput.value; });
     dialog.querySelectorAll('[data-analyst-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
     dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });

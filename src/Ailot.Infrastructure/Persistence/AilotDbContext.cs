@@ -108,6 +108,10 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Публичные анализы компаний: кандидаты, подтверждение и результат разбора.</summary>
     public DbSet<CompanyAnalysis> CompanyAnalyses => Set<CompanyAnalysis>();
 
+    public DbSet<BuyerAnalystReport> BuyerAnalystReports => Set<BuyerAnalystReport>();
+
+    public DbSet<DepartmentReport> DepartmentReports => Set<DepartmentReport>();
+
     /// <summary>Микропилоты исполнителей.</summary>
     public DbSet<Pilot> Pilots => Set<Pilot>();
 

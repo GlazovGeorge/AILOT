@@ -68,6 +68,96 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
             .ToList();
     }
 
+    public async Task<SellerConsolePage> ListPageAsync(
+        SellerConsoleFilter filter, string sort, string direction, int pageNumber, int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = db.Sellers.AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            var pattern = "%" + EscapeLike(filter.Search.Trim()) + "%";
+            // Почта живёт в учётной записи, название — на продавце: поиск по обоим полям сразу,
+            // чтобы строка находилась и по имени человека, и по адресу входа.
+            query = query.Where(s =>
+                EF.Functions.ILike(s.Name, pattern, @"\")
+                || db.Users.Any(u => u.Id == s.UserId && u.Email != null && EF.Functions.ILike(u.Email, pattern, @"\")));
+        }
+
+        if (filter.State is { } state)
+        {
+            query = query.Where(s => s.State == state);
+        }
+
+        if (filter.Verified is { } verified)
+        {
+            query = verified
+                ? query.Where(s => s.VerifiedAtUtc != null)
+                : query.Where(s => s.VerifiedAtUtc == null);
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken);
+
+        // Where→Join→OrderBy→Select→Skip→Take анонимными типами до материализующего Select —
+        // иначе EF не транслирует сортировку поверх подсчёта решений и заявок (тот же приём,
+        // что в ProductConsoleService/CustomerConsoleService).
+        var joined =
+            from s in query
+            select new
+            {
+                Seller = s,
+                ProductCount = db.Products.Count(p => p.SellerId == s.Id),
+                OrderCount = db.Orders.Count(o => o.SellerId == s.Id),
+            };
+
+        var descending = direction == "desc";
+        var ordered = sort switch
+        {
+            "state" => descending
+                ? joined.OrderByDescending(x => x.Seller.State)
+                : joined.OrderBy(x => x.Seller.State),
+            "verified" => descending
+                ? joined.OrderByDescending(x => x.Seller.VerifiedAtUtc != null)
+                : joined.OrderBy(x => x.Seller.VerifiedAtUtc != null),
+            "productCount" => descending
+                ? joined.OrderByDescending(x => x.ProductCount)
+                : joined.OrderBy(x => x.ProductCount),
+            "orderCount" => descending
+                ? joined.OrderByDescending(x => x.OrderCount)
+                : joined.OrderBy(x => x.OrderCount),
+            "createdAt" => descending
+                ? joined.OrderByDescending(x => x.Seller.CreatedAtUtc)
+                : joined.OrderBy(x => x.Seller.CreatedAtUtc),
+            _ => descending
+                ? joined.OrderByDescending(x => x.Seller.Name)
+                : joined.OrderBy(x => x.Seller.Name),
+        };
+
+        var page = Math.Max(pageNumber, 1);
+        var rows = await ordered
+            .Select(x => new
+            {
+                x.Seller.Id,
+                x.Seller.Name,
+                x.Seller.State,
+                x.Seller.VerifiedAtUtc,
+                x.ProductCount,
+                x.OrderCount,
+                x.Seller.CreatedAtUtc,
+                Email = db.Users.Where(u => u.Id == x.Seller.UserId).Select(u => u.Email!).FirstOrDefault() ?? string.Empty,
+            })
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken);
+
+        var items = rows
+            .Select(r => new SellerConsoleRow(
+                r.Id, r.Name, r.Email, r.State, r.VerifiedAtUtc is not null,
+                r.ProductCount, r.OrderCount, r.CreatedAtUtc))
+            .ToList();
+
+        return new SellerConsolePage(items, totalCount);
+    }
+
     public async Task<SellerConsoleDetails?> GetDetailsAsync(int sellerId, CancellationToken cancellationToken)
     {
         var found = await (
@@ -92,6 +182,61 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
             found.State, productCount, orderCount, found.CreatedAtUtc);
     }
 
+    public async Task<SellerConsoleProfile?> GetProfileAsync(int sellerId, CancellationToken cancellationToken)
+    {
+        var found = await db.Sellers.AsNoTracking()
+            .Where(s => s.Id == sellerId)
+            .Select(s => new { Seller = s, RowVersion = EF.Property<uint>(s, "xmin") })
+            .FirstOrDefaultAsync(cancellationToken);
+        if (found is null)
+        {
+            return null;
+        }
+
+        var seller = found.Seller;
+        var email = seller.UserId is null
+            ? string.Empty
+            : await db.Users.AsNoTracking()
+                .Where(u => u.Id == seller.UserId)
+                .Select(u => u.Email!)
+                .FirstOrDefaultAsync(cancellationToken) ?? string.Empty;
+
+        // Решения — первые 50 по названию: карточка показывает состав работы, а не весь каталог
+        // исполнителя; полный список — по ссылке в раздел «Решения» с фильтром разработчика.
+        var products = await (
+            from p in db.Products.AsNoTracking()
+            where p.SellerId == sellerId
+            orderby p.Name
+            select new SellerConsoleProductRow(
+                p.Id, p.Name, p.Slug.Value, p.Category.Name, p.PriceKopecks,
+                p.IsActive, p.HiddenByOwner, p.VerifiedByOwner))
+            .Take(50)
+            .ToListAsync(cancellationToken);
+
+        var orders = await db.Orders.AsNoTracking()
+            .Where(o => o.SellerId == sellerId)
+            .OrderByDescending(o => o.CreatedAtUtc)
+            .Take(20)
+            .Select(o => new SellerConsoleOrderRow(o.Id, o.Number, o.CreatedAtUtc, o.TotalKopecks, o.Status))
+            .ToListAsync(cancellationToken);
+
+        var productCount = await db.Products.AsNoTracking().CountAsync(p => p.SellerId == sellerId, cancellationToken);
+        var orderCount = await db.Orders.AsNoTracking().CountAsync(o => o.SellerId == sellerId, cancellationToken);
+        var revenue = await db.Orders.AsNoTracking()
+            .Where(o => o.SellerId == sellerId)
+            .SumAsync(o => o.TotalKopecks, cancellationToken);
+        var reviewCount = await db.Reviews.AsNoTracking()
+            .CountAsync(r => db.Products.Any(p => p.Id == r.ProductId && p.SellerId == sellerId), cancellationToken);
+        var questionCount = await db.ProductQuestions.AsNoTracking()
+            .CountAsync(q => db.Products.Any(p => p.Id == q.ProductId && p.SellerId == sellerId), cancellationToken);
+
+        return new SellerConsoleProfile(
+            seller.Id, seller.Slug.Value, seller.Name, email, seller.Description, seller.Industries, seller.Stack,
+            seller.PaymentTerms, seller.DeliveryTerms, seller.State, seller.VerifiedAtUtc is not null,
+            seller.VerifiedAtUtc, seller.CreatedAtUtc, seller.UserId, found.RowVersion,
+            productCount, orderCount, revenue, reviewCount, questionCount, products, orders);
+    }
+
     public Task<SellerDecisionResult> BlockAsync(
         int sellerId, string reason, string actingUserId, string actingUserName, CancellationToken cancellationToken)
     {
@@ -110,6 +255,52 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
         DecideAsync(
             sellerId, seller => seller.Unblock(), cancellationToken,
             auditAction: "seller.unblock", actingUserId, actingUserName, reason);
+
+    public async Task<SellerVerificationResult> SetVerifiedAsync(
+        int sellerId, bool verified, string actingUserId, string actingUserName, CancellationToken cancellationToken)
+    {
+        var seller = await db.Sellers.FirstOrDefaultAsync(s => s.Id == sellerId, cancellationToken);
+        if (seller is null)
+        {
+            return SellerVerificationResult.Failure("Разработчик не найден.");
+        }
+
+        // Повторное нажатие не ошибка и не повод писать строку в журнал — состояние уже такое.
+        if ((seller.VerifiedAtUtc is not null) == verified)
+        {
+            return SellerVerificationResult.Success();
+        }
+
+        if (verified)
+        {
+            seller.Verify(DateTime.UtcNow);
+        }
+        else
+        {
+            seller.Unverify();
+        }
+
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            db.Entry(seller).State = EntityState.Detached;
+            return SellerVerificationResult.Failure("Запись изменена или удалена, откройте её заново.");
+        }
+
+        await InvalidateSellerCacheAsync(seller, cancellationToken);
+        await auditLog.WriteAsync(
+            new AuditRecord(
+                actingUserId, actingUserName, verified ? "SellerVerify" : "SellerUnverify", "Seller",
+                seller.Id.ToString(),
+                verified
+                    ? $"Исполнитель «{seller.Name}» отмечен проверенным"
+                    : $"Исполнитель «{seller.Name}»: отметка проверки снята"),
+            cancellationToken);
+        return SellerVerificationResult.Success();
+    }
 
     private async Task<SellerDecisionResult> DecideAsync(
         int sellerId, Action<Seller> transition, CancellationToken cancellationToken,
@@ -143,16 +334,7 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
             return SellerDecisionResult.Failure("Запись изменена или удалена, откройте её заново.");
         }
 
-        // Пустой продавец (только что отклонённая заявка) даёт пустые списки — вызов безвреден,
-        // тот же путь для одобрения, отклонения, блокировки и разблокировки проще, чем разводить
-        // их по разным сбросам кэша.
-        var productSlugs = await db.Products.AsNoTracking()
-            .Where(p => p.SellerId == seller.Id).Select(p => p.Slug.Value).ToListAsync(cancellationToken);
-        var categorySlugs = await db.Products.AsNoTracking()
-            .Where(p => p.SellerId == seller.Id).Select(p => p.Category.Slug.Value).Distinct()
-            .ToListAsync(cancellationToken);
-        await cacheInvalidator.InvalidateSellerStateAsync(
-            seller.Slug.Value, productSlugs, categorySlugs, cancellationToken);
+        await InvalidateSellerCacheAsync(seller, cancellationToken);
 
         if (auditAction is not null)
         {
@@ -169,4 +351,25 @@ internal sealed class SellerAdminService(AilotDbContext db, ICatalogCacheInvalid
             : await db.Users.Where(u => u.Id == seller.UserId).Select(u => u.Email).FirstOrDefaultAsync(cancellationToken);
         return SellerDecisionResult.Success(notifyEmail);
     }
+
+    /// <summary>
+    /// Сброс кэша публичных страниц после изменения состояния продавца. Пустой продавец (только
+    /// что отклонённая заявка) даёт пустые списки — вызов безвреден, поэтому один путь на все
+    /// переходы проще, чем разводить их по разным сбросам.
+    /// </summary>
+    private async Task InvalidateSellerCacheAsync(Seller seller, CancellationToken cancellationToken)
+    {
+        var productSlugs = await db.Products.AsNoTracking()
+            .Where(p => p.SellerId == seller.Id).Select(p => p.Slug.Value).ToListAsync(cancellationToken);
+        var categorySlugs = await db.Products.AsNoTracking()
+            .Where(p => p.SellerId == seller.Id).Select(p => p.Category.Slug.Value).Distinct()
+            .ToListAsync(cancellationToken);
+        await cacheInvalidator.InvalidateSellerStateAsync(
+            seller.Slug.Value, productSlugs, categorySlugs, cancellationToken);
+    }
+
+    // Тот же приём, что ProductConsoleService/CustomerConsoleService — отдельная копия, не общий
+    // метод: у каждого запросного модуля свой потребитель, менять чужой не входит в задачу.
+    private static string EscapeLike(string value) =>
+        value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 }

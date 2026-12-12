@@ -1,0 +1,115 @@
+@page "/console/developers"
+@model Ailot.Web.Pages.Console.Developers.IndexModel
+@using Ailot.Domain
+@using Ailot.Web.ConsoleShell
+@using Ailot.Web.Formatting
+@{
+    ViewData["Title"] = "Разработчики";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Разработчики", null) };
+    var columns = new List<TableColumn>
+    {
+        new("Разработчик", "name"),
+        new("Состояние", "state"),
+        new("Проверен", "verified"),
+        new("Решений", "productCount"),
+        new("Заявок", "orderCount"),
+        new("Регистрация", "createdAt"),
+    };
+    string StateClass(SellerState state) => state switch
+    {
+        SellerState.Active => "is-active",
+        SellerState.Pending => "is-pending",
+        SellerState.Rejected => "is-rejected",
+        SellerState.Blocked => "is-blocked",
+        _ => "is-muted",
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<list-shell title="Разработчики" action-text="Создать разработчика" action-url="/console/developers/new">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра разработчиков.")" />
+    }
+    else
+    {
+        <p class="cs-list-meta">
+            <span>Всего: <strong>@Model.Pager.TotalCount</strong></span>
+            <a href="?state=Pending">Заявок на рассмотрении: <strong>@Model.PendingCount</strong></a>
+            <a href="/console/solutions">Все решения →</a>
+        </p>
+
+        <form method="get" class="cs-filters" role="search">
+            <label>
+                Поиск
+                <input type="search" name="search" value="@Model.Search" placeholder="Название или почта" />
+            </label>
+            <label>
+                Состояние
+                <select name="state">
+                    <option value="">Все</option>
+                    @foreach (var state in Enum.GetValues<SellerState>())
+                    {
+                        <option value="@state" selected="@(Model.State == state.ToString())">@SellerStateLabels.Get(state)</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Проверка
+                <select name="verified">
+                    <option value="">Все</option>
+                    <option value="true" selected="@(Model.Verified == "true")">Проверен</option>
+                    <option value="false" selected="@(Model.Verified == "false")">Не проверен</option>
+                </select>
+            </label>
+            <div class="cs-filters-actions">
+                <button type="submit">Найти</button>
+                @if (!string.IsNullOrEmpty(Model.Search) || !string.IsNullOrEmpty(Model.State) || !string.IsNullOrEmpty(Model.Verified))
+                {
+                    <a href="?">Сбросить</a>
+                }
+            </div>
+        </form>
+        <partial name="_FilterChips" model="Model.Chips" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Разработчиков не найдено.")" />
+        }
+        else
+        {
+            <data-table columns="columns" sort-key="Model.Sort" sort-direction="Model.Dir" build-sort-url="Model.BuildSortUrl">
+                @foreach (var seller in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a href="/console/developers/@seller.Id">@seller.Name</a>
+                            <div class="cs-hint">@seller.Email</div>
+                        </td>
+                        <td>
+                            <span class="state-badge @StateClass(seller.State)">@SellerStateLabels.Get(seller.State)</span>
+                        </td>
+                        <td>
+                            @if (seller.Verified)
+                            {
+                                <span class="badge">Проверен</span>
+                            }
+                            else
+                            {
+                                <span class="cs-muted">Нет</span>
+                            }
+                        </td>
+                        <td class="cell-num">@seller.ProductCount</td>
+                        <td class="cell-num">@seller.OrderCount</td>
+                        <td class="cell-id">@seller.CreatedAtUtc.ToProjectTime().ToString("dd.MM.yyyy")</td>
+                    </tr>
+                }
+            </data-table>
+
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    }
+</list-shell>

@@ -24,9 +24,14 @@ public static class ConsolePermissions
     public const string ProductsView = "products.view";
     public const string ProductsHide = "products.hide";
     public const string ProductsVerify = "products.verify";
+    public const string ProductsEdit = "products.edit";
+    public const string ProductsDelete = "products.delete";
 
     public const string SellersView = "sellers.view";
     public const string SellersBlock = "sellers.block";
+
+    /// <summary>Правка карточки разработчика и решения по его заявке: создание, изменение, проверка.</summary>
+    public const string SellersManage = "sellers.manage";
 
     public const string CategoriesEdit = "categories.edit";
     public const string PagesEdit = "pages.edit";
@@ -63,8 +68,8 @@ public static class ConsolePermissions
         AuditView, AuditClear,
         CustomersView, CustomersEdit, CustomersDelete, CustomersBlock,
         OrdersView, OrdersEdit, OrdersExport,
-        ProductsView, ProductsHide, ProductsVerify,
-        SellersView, SellersBlock,
+        ProductsView, ProductsHide, ProductsVerify, ProductsEdit, ProductsDelete,
+        SellersView, SellersBlock, SellersManage,
         CategoriesEdit, PagesEdit,
         SettingsView, SettingsEdit,
         DesignView, DesignEdit,

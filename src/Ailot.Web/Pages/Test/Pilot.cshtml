@@ -24,6 +24,10 @@
                     <div class="sys-chips" style="margin-bottom:8px">
                         <span class="sys-pill @PilotModel.StatusCss(pilot.Status)"><span class="dot"></span>@PilotModel.StatusLabel(pilot.Status)</span>
                         <span class="sys-chip">@pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                        @if (pilot.PlaybookCode is not null)
+                        {
+                            <span class="sys-chip">playbook: @pilot.PlaybookCode</span>
+                        }
                     </div>
                     <h1 style="font-size:21px;margin:0;font-weight:800">@pilot.Title</h1>
                     <div class="sys-small sys-muted" style="margin-top:6px">KPI: @pilot.Kpi</div>
@@ -31,6 +35,7 @@
                 <div class="sys-actions">
                     <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Dashboard" asp-route-pilotId="@pilot.Id">Дашборд пилота</a>
                     <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Experiment" asp-route-pilotId="@pilot.Id">A/B-пилот</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Playbook" asp-route-pilotId="@pilot.Id">Playbook</a>
                 </div>
             </div>
         </div>

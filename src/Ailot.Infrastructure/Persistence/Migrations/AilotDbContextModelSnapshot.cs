@@ -984,6 +984,13 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<string>("MentorUserId")
                         .HasColumnType("text");
 
+                    b.Property<DateTime?>("PlaybookAppliedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PlaybookCode")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
                     b.Property<int>("StagesDone")
                         .HasColumnType("integer");
 

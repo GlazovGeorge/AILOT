@@ -256,6 +256,41 @@ public sealed class Pilot
     /// <summary>Moment both signatures were set from the imported data, UTC.</summary>
     public DateTime? KpiAcceptedByDataAtUtc { get; private set; }
 
+    /// <summary>Width of the <c>PlaybookCode</c> column.</summary>
+    public const int PlaybookCodeMaxLength = 40;
+
+    /// <summary>Code of the implementation playbook the pilot was started from, if any.</summary>
+    public string? PlaybookCode { get; private set; }
+
+    /// <summary>Moment the playbook was applied, UTC.</summary>
+    public DateTime? PlaybookAppliedAtUtc { get; private set; }
+
+    /// <summary>
+    /// Starts a new pilot from an implementation playbook: the template brings the stages, the roles
+    /// and the artifacts of the rollout, the pilot keeps the code of the template it came from.
+    /// </summary>
+    public void ApplyPlaybook(string code, DateTime updatedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new ArgumentException("Playbook code cannot be empty.", nameof(code));
+        }
+
+        if (code.Length > PlaybookCodeMaxLength)
+        {
+            throw new ArgumentException($"Playbook code cannot be longer than {PlaybookCodeMaxLength} characters.", nameof(code));
+        }
+
+        if (Status != PilotStatus.Draft)
+        {
+            throw new InvalidOperationException($"A playbook is applied to a new pilot; the pilot is {Status}.");
+        }
+
+        PlaybookCode = code.Trim();
+        PlaybookAppliedAtUtc = updatedAtUtc;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
     /// <summary>True when the imported fact meets the agreed threshold.</summary>
     public bool IsKpiReached => KpiFactValue is { } fact
         && KpiThresholdValue is { } threshold

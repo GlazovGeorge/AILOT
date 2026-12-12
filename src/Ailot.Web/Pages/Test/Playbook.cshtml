@@ -1,0 +1,100 @@
+@page
+@model Ailot.Web.Pages.Test.PlaybookModel
+@{
+    ViewData["Title"] = "Playbook внедрения — AILOT";
+    var pilot = Model.Pilot;
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Playbook внедрения</span>
+        <span class="sys-tag sys-tag-ex">шаблоны площадки</span>
+    </div>
+    @if (pilot is not null && Model.AppliedPlaybook is not null)
+    {
+        <div class="sys-card sys-card-accent" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div>
+                    <div class="sys-sub" style="margin-bottom:6px">Пилот стартовал из playbook</div>
+                    <div class="sys-b" style="font-size:18px">@Model.AppliedPlaybook.Title</div>
+                    <div class="sys-small sys-muted" style="margin-top:4px">«@pilot.Title» · KPI: @pilot.Kpi · этапы: @pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</div>
+                </div>
+                <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot?pilotId=@pilot.Id">Карточка пилота</a>
+            </div>
+        </div>
+    }
+    else if (pilot is not null)
+    {
+        <div class="sys-note" style="margin-bottom:16px"><div>Пилот «@pilot.Title» не привязан к playbook: ниже можно начать новый пилот из шаблона.</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread" style="margin-bottom:8px">
+            <div class="sys-sub" style="margin:0">Новый пилот из playbook</div>
+            <span class="sys-small sys-faint">этапы, роли и артефакты подставляются из шаблона</span>
+        </div>
+        <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Название пилота</label>
+                <input asp-for="NewTitle" class="sys-input" placeholder="Например, ИИ-контроль качества входящих" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Согласованный KPI</label>
+                <input asp-for="NewKpi" class="sys-input" placeholder="Например, доля ошибок ≤ 2 %" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:190px">
+                <label class="sys-b sys-small">Playbook</label>
+                <select asp-for="SelectedPlaybook" class="sys-input">
+                    @foreach (var template in Model.Playbooks)
+                    {
+                        <option value="@template.Code">@template.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Исполнитель</label>
+                <select asp-for="SelectedSellerId" class="sys-input">
+                    @foreach (var seller in Model.Sellers)
+                    {
+                        <option value="@seller.Id">@seller.Name</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Создать пилот из playbook</button>
+        </form>
+        <div class="sys-small sys-faint" style="margin-top:8px">Пилот создаётся черновиком с кодом шаблона: дальше оплата, этапы и KPI идут по обычному сценарию. Шаблоны живут в настройках площадки.</div>
+    </div>
+    @foreach (var template in Model.Playbooks)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@template.Title</div>
+                <span class="sys-chip">@template.Code · этапов @template.Stages.Count</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:12px">@template.Description</div>
+            <div style="overflow-x:auto">
+                <table style="width:100%;border-collapse:collapse;font-size:13px">
+                    <thead>
+                        <tr>
+                            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Этап</th>
+                            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Кто ведёт</th>
+                            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Артефакты</th>
+                            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Риск</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (var i = 0; i < template.Stages.Count; i++)
+                        {
+                            var stage = template.Stages[i];
+                            <tr>
+                                <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)"><strong>@(i + 1). @stage.Name</strong></td>
+                                <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@stage.Role</td>
+                                <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@stage.Artifacts</td>
+                                <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line);color:var(--sys-muted)">@stage.Risk</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Playbook — шаблон площадки, а не жёсткий процесс: название, роли и артефакты настраиваются, пилот можно вести своими этапами.</div>
+</section>

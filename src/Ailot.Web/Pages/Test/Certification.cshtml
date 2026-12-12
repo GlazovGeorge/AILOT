@@ -1,0 +1,77 @@
+@page
+@model Ailot.Web.Pages.Test.CertificationModel
+@{
+    ViewData["Title"] = "Сертификация по микро-курсам — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Микро-курсы</span>
+        <span class="sys-tag sys-tag-ex">бейджи в профиле</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Курсы, бейджи и профиль специалиста</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Пройденные уроки курса дают бейдж в профиле специалиста. Бейдж — подтверждение обучения, а не сертификат квалификации: репутацию решают подтверждённые пилоты.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread" style="margin-bottom:8px">
+            <div class="sys-sub" style="margin:0">Профиль: @Model.LearnerName</div>
+            <span class="sys-chip">бейджей: @Model.Badges.Count</span>
+        </div>
+        @if (Model.Badges.Count == 0)
+        {
+            <div class="sys-small sys-muted">Бейджей пока нет — пройдите курс до последнего урока.</div>
+        }
+        @foreach (var badge in Model.Badges)
+        {
+            <div class="sys-kv">
+                <span class="k">@badge.Course.BadgeTitle</span>
+                <span class="v"><span class="sys-pill sys-st-ok"><span class="dot"></span>@badge.Course.BadgeCode</span></span>
+            </div>
+        }
+    </div>
+    @foreach (var row in Model.Courses)
+    {
+        var course = row.Course;
+        var enrollment = row.Enrollment;
+        var done = enrollment?.LessonsDone ?? 0;
+        var percent = (int)Math.Round(done * 100.0 / course.LessonsCount);
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@course.Title</div>
+                @if (enrollment?.HasBadge == true)
+                {
+                    <span class="sys-pill sys-st-ok"><span class="dot"></span>@course.BadgeTitle</span>
+                }
+                else
+                {
+                    <span class="sys-chip">@done из @course.LessonsCount уроков</span>
+                }
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:8px">@course.Description</div>
+            <div class="sys-kv"><span class="k">Отрасль</span><span class="v">@(string.IsNullOrWhiteSpace(course.Industry) ? "универсальный" : course.Industry)</span></div>
+            <div class="sys-kv"><span class="k">Прогресс</span><span class="v">@percent %</span></div>
+            <div class="sys-actions" style="margin-top:12px">
+                @if (enrollment is null)
+                {
+                    <form method="post" asp-page-handler="Enroll">
+                        <input type="hidden" name="courseId" value="@course.Id" />
+                        <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Записаться на курс</button>
+                    </form>
+                }
+                else
+                {
+                    @if (!enrollment.HasBadge)
+                    {
+                        <form method="post" asp-page-handler="Complete">
+                            <input type="hidden" name="courseId" value="@course.Id" />
+                            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Пройти урок @(done + 1)</button>
+                        </form>
+                    }
+                    <form method="post" asp-page-handler="Reset">
+                        <input type="hidden" name="courseId" value="@course.Id" />
+                        <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Сбросить прогресс</button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Курсы и бейджи — демонстрационные: уроки отмечаются на площадке, видео и тесты не подключены. Бейдж виден в профиле специалиста и не заменяет подтверждённый кейс.</div>
+</section>

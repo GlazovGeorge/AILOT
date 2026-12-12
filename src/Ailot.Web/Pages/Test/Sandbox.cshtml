@@ -1,0 +1,71 @@
+@page
+@model Ailot.Web.Pages.Test.SandboxModel
+@{
+    ViewData["Title"] = "Тренажёр-песочница — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Тренажёр-песочница</span>
+        <span class="sys-tag sys-tag-ex">синтетические данные</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Задание на демо-данных засчитывается сразу</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Данные синтетические и детерминированные: одна и та же выборка даёт один и тот же ответ. Верный ответ засчитывает урок курса, неверный — подсказывает пересчитать.</div>
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note @(Model.LastCorrect == true ? "sys-note-ok" : "sys-note-warn")" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    @foreach (var row in Model.Tasks)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@row.Task.Code</div>
+                @if (row.Solved)
+                {
+                    <span class="sys-pill sys-st-ok"><span class="dot"></span>засчитано</span>
+                }
+                else
+                {
+                    <span class="sys-chip">курс: @row.Task.CourseCode · урок @row.Task.LessonIndex</span>
+                }
+            </div>
+            <div class="sys-kv"><span class="k">Датасет</span><span class="v">@row.DatasetTitle · строк: @row.Task.RowCount</span></div>
+            <div class="sys-small sys-muted" style="margin:8px 0">@row.Task.Question</div>
+            <div style="overflow-x:auto;margin-bottom:10px">
+                <table style="border-collapse:collapse;font-size:12px">
+                    <thead>
+                        <tr>
+                            @foreach (var column in row.Columns)
+                            {
+                                <th style="text-align:left;padding:4px 8px;border-bottom:1px solid var(--sys-line)">@column</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dataRow in row.Preview)
+                        {
+                            <tr>
+                                @foreach (var cell in dataRow)
+                                {
+                                    <td style="padding:4px 8px;border-bottom:1px solid var(--sys-line)">@cell</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <form method="post" asp-page-handler="Check" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                <input type="hidden" name="taskId" value="@row.Task.Id" />
+                <div class="sys-field" style="margin:0;min-width:220px">
+                    <label class="sys-b sys-small">Ваш ответ</label>
+                    <input name="answer" class="sys-input" style="width:100%" placeholder="число" />
+                </div>
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Проверить</button>
+                @if (row.LastAttempt is not null)
+                {
+                    <span class="sys-small sys-muted">последняя попытка: @row.LastAttempt.Answer (@(row.LastAttempt.IsCorrect ? "верно" : "неверно"))</span>
+                }
+            </form>
+        </div>
+    }
+    <div class="sys-small sys-faint">Проверка ответа — точное сравнение числа с эталоном, посчитанным по детерминированной выборке. Это тренажёр механики, а не экзамен: задания меняются правкой в базе площадки.</div>
+</section>

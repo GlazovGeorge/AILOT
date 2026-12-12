@@ -219,6 +219,18 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Meeting transcripts with the summaries.</summary>
     public DbSet<MeetingTranscript> MeetingTranscripts => Set<MeetingTranscript>();
 
+    /// <summary>Micro-courses of the learning library.</summary>
+    public DbSet<LearningCourse> LearningCourses => Set<LearningCourse>();
+
+    /// <summary>Enrollments of the learners in the courses.</summary>
+    public DbSet<CourseEnrollment> CourseEnrollments => Set<CourseEnrollment>();
+
+    /// <summary>Trainer tasks of the sandbox.</summary>
+    public DbSet<SandboxTask> SandboxTasks => Set<SandboxTask>();
+
+    /// <summary>Attempts of the learners in the sandbox tasks.</summary>
+    public DbSet<SandboxAttempt> SandboxAttempts => Set<SandboxAttempt>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

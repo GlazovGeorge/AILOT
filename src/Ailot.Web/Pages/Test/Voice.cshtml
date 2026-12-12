@@ -1,0 +1,97 @@
+@page
+@model Ailot.Web.Pages.Test.VoiceModel
+@{
+    ViewData["Title"] = "Голосовой ввод задачи — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Голосовой ввод</span>
+        <span class="sys-tag sys-tag-ex">задача голосом</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Скажите задачу — бриф заполнится</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Кнопка записи использует распознавание речи браузера (Chrome, ru-RU). Без микрофона вставьте текст вручную или нажмите демо-запись — дальше та же оценка бюджета и срока.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+            <button class="sys-btn sys-btn-pri sys-btn-sm" id="startVoice" type="button">Начать запись</button>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" id="stopVoice" type="button">Остановить</button>
+            <button class="sys-btn sys-btn-ghost sys-btn-sm" id="demoVoice" type="button">Вставить демо-запись</button>
+            <span class="sys-small sys-muted" id="voiceStatus">Микрофон не запрашивался.</span>
+        </div>
+        <form method="post" asp-page-handler="Estimate">
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Бриф</label>
+                <textarea asp-for="VoiceText" id="VoiceText" class="sys-input" rows="6" style="width:100%" placeholder="Например: нужен ассистент поддержки, интеграция с CRM, ответ до 30 минут."></textarea>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оценить бриф</button>
+        </form>
+    </div>
+    @if (Model.Result is { } result)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Вилка по брифу из голоса</div>
+                <span class="sys-chip">сложность: @result.Complexity из 6</span>
+            </div>
+            <div class="sys-kv"><span class="k">Бюджет</span><span class="v sys-money">@((result.MinPriceKopecks / 100).ToString("N0")) — @((result.MaxPriceKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Срок</span><span class="v">@result.MinDays — @result.MaxDays дней</span></div>
+            <ul class="sys-small" style="margin:8px 0 0;padding-left:18px">
+                @foreach (var assumption in result.Assumptions)
+                {
+                    <li>@assumption</li>
+                }
+            </ul>
+        </div>
+        <div class="sys-note"><div>@result.Note</div></div>
+    }
+    <div class="sys-small sys-faint">Распознавание речи — браузерное (Web Speech API), площадка не хранит аудио. Вилка бюджета и срока — эвристика по чек-листу брифа.</div>
+</section>
+<script>
+    (function () {
+        const textarea = document.getElementById('VoiceText');
+        const status = document.getElementById('voiceStatus');
+        const startButton = document.getElementById('startVoice');
+        const stopButton = document.getElementById('stopVoice');
+        const demoButton = document.getElementById('demoVoice');
+        const demoText = 'Нужен ассистент для отдела продаж: интеграция с 1С и телефонией, отчёты по обращениям, персональные данные клиентов.';
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+            status.textContent = 'Браузер не поддерживает распознавание речи — вставьте текст вручную или нажмите демо-запись.';
+            startButton.disabled = true;
+            stopButton.disabled = true;
+        } else {
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'ru-RU';
+            recognition.continuous = true;
+            recognition.interimResults = false;
+            recognition.onresult = function (event) {
+                let transcript = '';
+                for (let index = event.resultIndex; index < event.results.length; index += 1) {
+                    transcript += event.results[index][0].transcript + ' ';
+                }
+                textarea.value = (textarea.value + ' ' + transcript).trim();
+                status.textContent = 'Распознано, можно продолжать.';
+            };
+            recognition.onerror = function (event) {
+                status.textContent = 'Ошибка распознавания: ' + event.error;
+            };
+            recognition.onend = function () {
+                status.textContent = 'Запись остановлена.';
+            };
+            startButton.addEventListener('click', function () {
+                try {
+                    recognition.start();
+                    status.textContent = 'Идёт запись…';
+                } catch (error) {
+                    status.textContent = 'Запись уже идёт.';
+                }
+            });
+            stopButton.addEventListener('click', function () {
+                recognition.stop();
+            });
+        }
+        demoButton.addEventListener('click', function () {
+            textarea.value = demoText;
+            status.textContent = 'Вставлена демонстрационная запись.';
+        });
+    })();
+</script>

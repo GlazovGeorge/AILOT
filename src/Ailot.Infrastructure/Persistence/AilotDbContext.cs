@@ -216,6 +216,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Pro subscriptions of the executors.</summary>
     public DbSet<ProSubscription> ProSubscriptions => Set<ProSubscription>();
 
+    /// <summary>Meeting transcripts with the summaries.</summary>
+    public DbSet<MeetingTranscript> MeetingTranscripts => Set<MeetingTranscript>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

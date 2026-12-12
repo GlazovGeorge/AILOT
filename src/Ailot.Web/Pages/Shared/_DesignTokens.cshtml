@@ -1,0 +1,11 @@
+@using Ailot.Web.Design
+@using Ailot.Web.Options
+@using Microsoft.Extensions.Options
+@inject IOptionsSnapshot<DesignOptions> DesignOptionsSnapshot
+@{
+    // Design tokens from the console: variables and rules are rendered after the main stylesheets,
+    // so a saved change applies to the next request without a restart (Settings reloads config).
+}
+<style id="design-tokens">
+@Html.Raw(DesignTheme.BuildCss(DesignOptionsSnapshot.Value))
+</style>

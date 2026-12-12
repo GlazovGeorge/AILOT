@@ -25,6 +25,7 @@ public static class ConsolePermissionCatalog
         ["categories"] = "Направления",
         ["pages"] = "Страницы",
         ["settings"] = "Настройки",
+        ["design"] = "Дизайн",
         ["reviews"] = "Отзывы",
         ["questions"] = "Вопросы о товаре",
         ["dictionaries"] = "Словари",

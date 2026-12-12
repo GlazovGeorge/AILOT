@@ -73,6 +73,7 @@ public static class ConsoleMenu
             new ConsoleNavItem("Словари", "/console/dictionaries", ConsolePermissions.DictionariesEdit),
             new ConsoleNavItem("Фоновые операции", "/console/jobs", ConsolePermissions.JobsRetry),
         ]),
+        new ConsoleNavGroup("Дизайн", "/console/design", ConsolePermissions.DesignView, []),
         new ConsoleNavGroup("Лог действий", "/console/audit", ConsolePermissions.AuditView, []),
         new ConsoleNavGroup("Настройки", "/console/settings", ConsolePermissions.SettingsView, []),
     ];

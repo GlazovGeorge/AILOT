@@ -34,6 +34,9 @@ public static class ConsolePermissions
     public const string SettingsView = "settings.view";
     public const string SettingsEdit = "settings.edit";
 
+    public const string DesignView = "design.view";
+    public const string DesignEdit = "design.edit";
+
     public const string ReviewsModerate = "reviews.moderate";
 
     public const string QuestionsDelete = "questions.delete";
@@ -64,6 +67,7 @@ public static class ConsolePermissions
         SellersView, SellersBlock,
         CategoriesEdit, PagesEdit,
         SettingsView, SettingsEdit,
+        DesignView, DesignEdit,
         ReviewsModerate,
         QuestionsDelete,
         DictionariesEdit,

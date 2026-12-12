@@ -61,6 +61,7 @@ builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site")
 builder.Services.Configure<MediaOptions>(builder.Configuration.GetSection("Media"));
 builder.Services.Configure<StorefrontOptions>(builder.Configuration.GetSection("Storefront"));
 builder.Services.Configure<CacheOptions>(builder.Configuration.GetSection("Cache"));
+builder.Services.Configure<DesignOptions>(builder.Configuration.GetSection("Design"));
 
 // Ключи защиты данных (cookie входа, antiforgery, токены Identity) обязаны переживать релиз:
 // имя приложения фиксировано, каталог ключей — настройка, а не путь рядом с релизом. Без каталога

@@ -81,6 +81,7 @@
     <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <partial name="_DesignTokens" />
 </head>
 <body class="@ViewData["BodyClass"]">
     <a class="skip-link" href="#main-content">К содержимому</a>

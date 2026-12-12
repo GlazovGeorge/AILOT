@@ -159,6 +159,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Operations of the guarantee fund.</summary>
     public DbSet<GuaranteeFundOperation> GuaranteeFundOperations => Set<GuaranteeFundOperation>();
 
+    /// <summary>Pool of independent arbitrators.</summary>
+    public DbSet<Arbitrator> Arbitrators => Set<Arbitrator>();
+
+    /// <summary>Disputes assigned to arbitrators.</summary>
+    public DbSet<DisputeArbitration> DisputeArbitrations => Set<DisputeArbitration>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

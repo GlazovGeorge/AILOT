@@ -25,6 +25,42 @@ namespace Ailot.Infrastructure.Persistence.Migrations
             modelBuilder.HasSequence("order_number_seq")
                 .StartsAt(1000L);
 
+            modelBuilder.Entity("Ailot.Domain.Arbitrator", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("CasesHandled")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("DecisionsForCustomer")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("DecisionsForExecutor")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Specialization")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Arbitrators", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Banner", b =>
                 {
                     b.Property<int>("Id")
@@ -463,6 +499,47 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.HasIndex("DictionaryId");
 
                     b.ToTable("DictionaryValues");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.DisputeArbitration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ArbitratorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AssignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("DecidedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EscrowId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("Verdict")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ArbitratorId");
+
+                    b.HasIndex("EscrowId")
+                        .IsUnique();
+
+                    b.ToTable("DisputeArbitrations", (string)null);
                 });
 
             modelBuilder.Entity("Ailot.Domain.Escrow", b =>

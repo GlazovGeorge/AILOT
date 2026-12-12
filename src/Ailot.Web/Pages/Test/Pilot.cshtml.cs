@@ -1,6 +1,8 @@
+using System.Text;
 using Ailot.Domain;
 using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.Persistence;
+using Ailot.Web.Formatting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +63,79 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Sequence number of the first pending milestone, or zero when there is none.</summary>
     public int NextPendingSequence => Escrow?.Milestones
         .FirstOrDefault(m => m.Status == EscrowMilestoneStatus.Pending)?.Sequence ?? 0;
+
+    /// <summary>Documents of the pilot deal.</summary>
+    public IReadOnlyList<PilotDocument> Documents { get; private set; } = [];
+
+    /// <summary>Name of the executor shown in the documents.</summary>
+    public string ExecutorName { get; private set; } = "Исполнитель AILOT";
+
+    /// <summary>Issues the invoice or the act of the pilot: the document is assembled from the deal data.</summary>
+    public async Task<IActionResult> OnPostIssueDocumentAsync(Guid id, string kind, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is null || !Enum.TryParse<PilotDocumentKind>(kind, ignoreCase: true, out var documentKind)
+            || documentKind is not (PilotDocumentKind.Invoice or PilotDocumentKind.Act))
+        {
+            return RedirectToPage();
+        }
+
+        if (await db.PilotDocuments.AnyAsync(d => d.PilotId == id && d.Kind == documentKind, cancellationToken))
+        {
+            return RedirectToPage();
+        }
+
+        var escrow = await LoadEscrowAsync(id, cancellationToken);
+        var amount = escrow?.AmountKopecks ?? 120_000_00;
+        var prefix = configuration.GetValue("Platform:Documents:NumberPrefix", "AILOT");
+        var now = DateTime.UtcNow;
+        var sequence = await db.PilotDocuments
+            .CountAsync(d => d.Kind == documentKind && d.CreatedAtUtc.Year == now.Year, cancellationToken) + 1;
+        var document = new PilotDocument(
+            id,
+            documentKind,
+            PilotDocumentNumbering.Format(prefix, documentKind, now.Year, sequence),
+            amount,
+            now);
+        document.Issue(now);
+        db.PilotDocuments.Add(document);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return RedirectToPage();
+    }
+
+    /// <summary>Downloads the document: a printable HTML page that the browser saves as PDF.</summary>
+    public async Task<IActionResult> OnGetDownloadAsync(Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await db.PilotDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null)
+        {
+            return NotFound();
+        }
+
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == document.PilotId, cancellationToken);
+        if (pilot is null)
+        {
+            return NotFound();
+        }
+
+        var escrow = await LoadEscrowAsync(pilot.Id, cancellationToken);
+        var executorName = await db.Sellers
+            .OrderBy(s => s.Name)
+            .Select(s => s.Name)
+            .FirstOrDefaultAsync(cancellationToken) ?? "Исполнитель AILOT";
+        var html = PilotDocumentHtml.Render(
+            document,
+            pilot,
+            escrow,
+            escrow?.ClientName ?? "ООО «Ромашка»",
+            executorName,
+            configuration.GetValue("Platform:Documents:OperatorName", "AILOT"),
+            configuration.GetValue("Platform:Documents:OperatorInn", string.Empty),
+            DateTime.UtcNow);
+
+        return File(Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", PilotDocumentHtml.FileName(document));
+    }
 
     /// <summary>Splits the held money of the pilot into milestones from the platform settings.</summary>
     public async Task<IActionResult> OnPostPlanMilestonesAsync(Guid id, CancellationToken cancellationToken)
@@ -156,6 +231,14 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             PilotAmountKopecks = Escrow?.AmountKopecks ?? 12_000_000;
             CommissionKopecks = PilotAmountKopecks * CommissionPercent / 100;
             PayoutKopecks = PilotAmountKopecks - CommissionKopecks;
+            Documents = await db.PilotDocuments
+                .Where(d => d.PilotId == Pilot.Id)
+                .OrderByDescending(d => d.CreatedAtUtc)
+                .ToListAsync(cancellationToken);
+            ExecutorName = await db.Sellers
+                .OrderBy(s => s.Name)
+                .Select(s => s.Name)
+                .FirstOrDefaultAsync(cancellationToken) ?? "Исполнитель AILOT";
         }
     }
 

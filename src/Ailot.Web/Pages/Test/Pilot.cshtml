@@ -185,6 +185,48 @@
                 <div class="sys-small sys-faint" style="margin-top:8px">Комиссия удерживается при выплате последней вехи; при провале пилота деньги возвращаются заказчику.</div>
             }
         </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Документы пилота</div>
+                <span class="sys-small sys-faint">счёт и акт собираются из данных сделки</span>
+            </div>
+            @if (Model.Documents.Count == 0)
+            {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">Документов пока нет: счёт выставляется по оплате пилота, акт — по его результату.</div>
+            }
+            else
+            {
+                @foreach (var document in Model.Documents)
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>@DocumentKindLabel(document.Kind) № @document.Number</strong></div>
+                            <div class="sys-small sys-muted">@((document.AmountKopecks / 100).ToString("N0")) ₽ · @DocumentStatusLabel(document.Status) · @document.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
+                        </div>
+                        <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@document.Id">Скачать</a>
+                    </div>
+                }
+            }
+            <div class="sys-actions" style="margin-top:12px">
+                @if (!Model.Documents.Any(d => d.Kind == Ailot.Domain.PilotDocumentKind.Invoice))
+                {
+                    <form method="post" asp-page-handler="IssueDocument">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <input type="hidden" name="kind" value="Invoice" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сформировать счёт</button>
+                    </form>
+                }
+                @if (!Model.Documents.Any(d => d.Kind == Ailot.Domain.PilotDocumentKind.Act))
+                {
+                    <form method="post" asp-page-handler="IssueDocument">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <input type="hidden" name="kind" value="Act" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сформировать акт</button>
+                    </form>
+                }
+            </div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Документы демонстрационные: площадка не имеет юрлица и провайдера, юридическая сила не подтверждена. Печать в PDF — кнопкой в документе.</div>
+        </div>
         @if (pilot.MentorUserId is not null)
         {
             <div class="sys-card" style="margin-top:16px">
@@ -211,5 +253,22 @@
         Ailot.Domain.EscrowMilestoneStatus.Paid => $"выплачена {milestone.PaidAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")}",
         Ailot.Domain.EscrowMilestoneStatus.Unlocked => "разблокирована, ждёт выплаты",
         _ => "ожидает своей очереди",
+    };
+
+    static string DocumentKindLabel(Ailot.Domain.PilotDocumentKind kind) => kind switch
+    {
+        Ailot.Domain.PilotDocumentKind.Invoice => "Счёт",
+        Ailot.Domain.PilotDocumentKind.Act => "Акт",
+        Ailot.Domain.PilotDocumentKind.Contract => "Договор",
+        Ailot.Domain.PilotDocumentKind.Nda => "NDA",
+        _ => "Документ",
+    };
+
+    static string DocumentStatusLabel(Ailot.Domain.PilotDocumentStatus status) => status switch
+    {
+        Ailot.Domain.PilotDocumentStatus.Draft => "черновик",
+        Ailot.Domain.PilotDocumentStatus.Issued => "выставлен",
+        Ailot.Domain.PilotDocumentStatus.Signed => "подписан",
+        _ => string.Empty,
     };
 }

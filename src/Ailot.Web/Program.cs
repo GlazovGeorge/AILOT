@@ -507,6 +507,7 @@ using (var scope = app.Services.CreateScope())
     await DemoDiagnosticsSeeder.SeedAsync(scope.ServiceProvider);
     await MicroTaskSeeder.SeedAsync(scope.ServiceProvider);
     await EscrowSeeder.SeedAsync(scope.ServiceProvider);
+    await PilotDocumentSeeder.SeedAsync(scope.ServiceProvider);
 
     // Идемпотентно: после первого прогона непривязанных заказов не остаётся (индекс на
     // Orders.CustomerId делает повторную проверку на старте почти бесплатной), новый заказ

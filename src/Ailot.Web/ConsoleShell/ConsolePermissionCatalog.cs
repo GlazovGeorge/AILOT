@@ -18,7 +18,7 @@ public static class ConsolePermissionCatalog
     {
         ["team"] = "Команда и права",
         ["audit"] = "Журнал действий",
-        ["customers"] = "Клиенты",
+        ["customers"] = "Заказчики",
         ["orders"] = "Заявки",
         ["products"] = "Решения",
         ["sellers"] = "Разработчики",

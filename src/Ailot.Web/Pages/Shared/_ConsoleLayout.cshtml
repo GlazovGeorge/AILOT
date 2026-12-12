@@ -121,6 +121,11 @@
                             </form>
                         </div>
                     </details>
+                    @* Выход на виду, а не только в раскрывающемся профиле: владелец не смог
+                       разлогиниться, потому что кнопка была спрятана под меню профиля. *@
+                    <form method="post" asp-page="/Account/Logout" class="console-topbar-logout">
+                        <button type="submit" class="console-topbar-exit" title="Выйти из кабинета">Выйти</button>
+                    </form>
                 </header>
             }
             @if (breadcrumbs is { Count: > 0 })

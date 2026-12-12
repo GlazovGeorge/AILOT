@@ -35,7 +35,7 @@ public static class ConsoleMenu
         new ConsoleNavGroup("Решения", "/console/solutions", ConsolePermissions.ProductsView, []),
         new ConsoleNavGroup("Заказчики", null, null,
         [
-            new ConsoleNavItem("Клиенты", "/console/customers", ConsolePermissions.CustomersView),
+            new ConsoleNavItem("Заказчики", "/console/customers", ConsolePermissions.CustomersView),
             new ConsoleNavItem("Юрлица", "/console/companies", ConsolePermissions.CustomersView),
         ]),
         new ConsoleNavGroup("Сделки", null, null,

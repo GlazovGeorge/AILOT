@@ -369,6 +369,22 @@ body.cabinet {
   color: var(--ink-2);
 }
 .console-topbar-jobs, .console-topbar-link { color: var(--ink-2); text-decoration: none; }
+/* Выход из кабинета виден всегда, не только в раскрывающемся профиле. */
+.console-topbar-logout { margin: 0; }
+.console-topbar-exit {
+  padding: 5px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: none;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.console-topbar-exit:hover {
+  border-color: var(--accent);
+  color: var(--ink);
+}
 .console-topbar-jobs:hover, .console-topbar-link:hover { color: var(--ink); }
 .console-topbar-badge {
   display: inline-block;

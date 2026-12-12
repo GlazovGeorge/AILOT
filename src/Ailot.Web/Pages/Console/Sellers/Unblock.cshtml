@@ -1,32 +1,6 @@
 @page "/console/sellers/all/{id:int}/unblock"
 @model Ailot.Web.Pages.Console.Sellers.UnblockModel
-@{
-    ViewData["Title"] = "Разблокировка исполнителя";
-    ViewData["Breadcrumbs"] = new List<(string, string?)>
-    {
-        ("Консоль", "/console"), ("Исполнители", "/console/sellers/all"),
-        (Model.SellerName, $"/console/sellers/all/{Model.Id}"), ("Разблокировка", null),
-    };
-}
-
-<h1>Разблокировать исполнителя «@Model.SellerName»?</h1>
-
-<p>Его решения снова появятся на витрине.</p>
-
-@if (!string.IsNullOrEmpty(Model.Error))
-{
-    <partial name="_ErrorState" model="Model.Error" />
-}
-
-<form method="post">
-    <label>
-        Причина (необязательно, попадёт в письмо исполнителю)
-        <textarea asp-for="Reason"></textarea>
-    </label>
-    <label>
-        Чтобы подтвердить, наберите название исполнителя точно как оно есть: <strong>@Model.SellerName</strong>
-        <input asp-for="Confirmation" required autocomplete="off" />
-    </label>
-    <button type="submit">Разблокировать</button>
-    <a href="/console/sellers/all/@Model.Id">Отмена</a>
-</form>
+@*
+    Перенаправление в карточку разработчика — обработчик страницы отдаёт 301 до рендера,
+    разметка этой страницы не используется.
+*@

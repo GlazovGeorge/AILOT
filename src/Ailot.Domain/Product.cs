@@ -94,6 +94,15 @@ public sealed class Product
     /// <summary>Показывается ли товар на витрине.</summary>
     public bool IsActive { get; private set; }
 
+    /// <summary>Момент сертификации решения платформой; <c>null</c> — не сертифицировано.</summary>
+    public DateTime? CertifiedAtUtc { get; private set; }
+
+    /// <summary>Отмечает решение сертифицированным: бейдж «проверено AILOT» в каталоге.</summary>
+    public void Certify(DateTime certifiedAtUtc)
+    {
+        CertifiedAtUtc = certifiedAtUtc;
+    }
+
     /// <summary>Со склада или под заказ: под заказ остаток на доступность не влияет.</summary>
     public AvailabilityMode Availability { get; private set; } = AvailabilityMode.InStock;
 

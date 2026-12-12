@@ -172,6 +172,10 @@
                     <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
                          width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
                     <div class="product-card-title">@product.Name</div>
+                    @if (product.CertifiedAtUtc is not null)
+                    {
+                        <div class="sys-small" style="color:var(--sys-ok);font-weight:600">✓ проверено AILOT</div>
+                    }
                     <div class="product-card-seller">@product.Seller.Name</div>
                     <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
                     <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
@@ -195,6 +199,10 @@
                     <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
                          width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
                     <div class="product-card-title">@product.Name</div>
+                    @if (product.CertifiedAtUtc is not null)
+                    {
+                        <div class="sys-small" style="color:var(--sys-ok);font-weight:600">✓ проверено AILOT</div>
+                    }
                     <div class="product-card-seller">@product.Seller.Name</div>
                     <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
                     <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>
@@ -247,6 +255,10 @@
                     <img class="product-card-media" src="@ProductImageUrl.Preview(image)" alt=""
                          width="@(image?.Width ?? 400)" height="@(image?.Height ?? 400)" />
                     <div class="product-card-title">@product.Name</div>
+                    @if (product.CertifiedAtUtc is not null)
+                    {
+                        <div class="sys-small" style="color:var(--sys-ok);font-weight:600">✓ проверено AILOT</div>
+                    }
                     <div class="product-card-seller">@Model.OwnSeller.Name</div>
                     <div class="product-card-price"><partial name="_ProductPrice" model="Model.Prices[product.Id]" /></div>
                     <div class="product-card-availability @AvailabilityLabel.Modifier(product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(product)"></use></svg>@AvailabilityLabel.For(product)</div>

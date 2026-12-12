@@ -857,6 +857,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<int>("CategoryId")
                         .HasColumnType("integer");
 
+                    b.Property<DateTime?>("CertifiedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("DescriptionHtml")
                         .IsRequired()
                         .HasColumnType("text");

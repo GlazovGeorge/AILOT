@@ -20,5 +20,13 @@ public sealed class EscrowConfiguration : IEntityTypeConfiguration<Escrow>
         builder.Property(e => e.PaidAtUtc);
         builder.Property(e => e.MovedAtUtc);
         builder.HasIndex(e => e.Status);
+
+        // Клиентская запись заказчика: удаление клиента снимает связь (SET NULL), текст ClientName
+        // остаётся снимком регистра — эскроу не теряет строку заказчика.
+        builder.HasOne(e => e.Customer)
+            .WithMany()
+            .HasForeignKey(e => e.CustomerId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(e => e.CustomerId);
     }
 }

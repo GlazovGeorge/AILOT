@@ -95,6 +95,40 @@ public sealed class Pilot
     /// <summary>Account of the executor who runs the pilot.</summary>
     public string ExecutorUserId { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// Клиентская запись заказчика пилота — <c>null</c>, пока связь не установлена. Поле снимка
+    /// имени у пилота нет: заказчик виден только через эту связь.
+    /// </summary>
+    public int? CustomerId { get; private set; }
+
+    /// <summary>Навигация к клиентской записи заказчика; <c>null</c>, пока связь не установлена.</summary>
+    public Customer? Customer { get; private set; }
+
+    /// <summary>
+    /// Привязывает пилот к клиентской записи заказчика. Повторная привязка к тому же клиенту
+    /// допустима (идемпотентный сид), к другому — нет: заказчик пилота не подменяется.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">Клиент не указан.</exception>
+    /// <exception cref="ArgumentException">Клиентская запись ещё не сохранена (нет идентификатора).</exception>
+    /// <exception cref="InvalidOperationException">Пилот уже привязан к другому клиенту.</exception>
+    public void AttachCustomer(Customer customer)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+
+        if (customer.Id <= 0)
+        {
+            throw new ArgumentException("Клиентская запись должна быть сохранена до привязки пилота.", nameof(customer));
+        }
+
+        if (CustomerId is not null && CustomerId != customer.Id)
+        {
+            throw new InvalidOperationException("Пилот уже привязан к другому клиенту.");
+        }
+
+        CustomerId = customer.Id;
+        Customer = customer;
+    }
+
     /// <summary>Account of the mentor responsible for a team pilot, if the pilot runs as a team.</summary>
     public string? MentorUserId { get; private set; }
 

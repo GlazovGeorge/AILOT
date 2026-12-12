@@ -1,19 +1,33 @@
 @page "/account/signup"
 @model Ailot.Web.Pages.Account.SignupModel
 @{
-    ViewData["Title"] = "Регистрация";
+    ViewData["Title"] = "Регистрация заказчика";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
-        <h1>Регистрация</h1>
+        <h1>Регистрация заказчика</h1>
 
         @if (Model.Submitted)
         {
-            <div class="success-state" role="status">
-                Если адрес свободен, на него отправлено письмо со ссылкой подтверждения. Проверьте почту —
-                после подтверждения можно будет войти.
-            </div>
+            @if (Model.ConfirmationUrl is not null)
+            {
+                @* Почта на стенде не настроена: заглушка IEmailSender пишет только в лог, поэтому
+                   ссылка подтверждения показывается здесь — иначе регистрация упирается в тупик. *@
+                <div class="notice" role="status">
+                    <span class="notice-title">Почта на этой установке не настроена</span>
+                    Учётная запись создана, но письмо не отправляется. Подтвердите адрес по ссылке ниже —
+                    после этого вход в кабинет заказчика станет доступен.
+                    <p><a class="btn btn-primary" href="@Model.ConfirmationUrl">Подтвердить почту</a></p>
+                </div>
+            }
+            else
+            {
+                <div class="success-state" role="status">
+                    Если адрес свободен, на него отправлено письмо со ссылкой подтверждения. Проверьте почту —
+                    после подтверждения можно будет войти в кабинет заказчика.
+                </div>
+            }
         }
         else
         {

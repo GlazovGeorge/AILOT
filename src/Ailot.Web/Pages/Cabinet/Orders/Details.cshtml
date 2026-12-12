@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Cabinet.Orders.DetailsModel
 @{
-    ViewData["Title"] = "Заявка " + Model.Order?.Number + " — кабинет исполнителя";
+    ViewData["Title"] = "Заявка " + Model.Order?.Number;
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",

@@ -38,5 +38,8 @@ public static class AnalyticsSeeder
 
         db.Escrows.AddRange(paidOne, paidTwo, refunded, held);
         await db.SaveChangesAsync(cancellationToken);
+
+        // Если заказчик с таким именем уже есть в клиентской базе — связываем; иначе остаётся снимок.
+        await CustomerLinks.LinkEscrowsByNameAsync(db, cancellationToken);
     }
 }

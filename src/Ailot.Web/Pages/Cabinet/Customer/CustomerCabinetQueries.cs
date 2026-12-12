@@ -7,17 +7,17 @@ namespace Ailot.Web.Pages.Cabinet.Customer;
 /// <summary>
 /// Данные кабинета заказчика, которых нет в готовых сервисах. Заказы и профиль читаются сервисами
 /// (<c>IBuyerOrderService</c>, <c>IBuyerAccountService</c>) — здесь только то, для чего read-контракта
-/// нет: отзывы и вопросы самого покупателя, а также пилоты, эскроу и документы.
+/// нет: отзывы и вопросы заказчика, а также пилоты, эскроу и документы.
 ///
-/// Связи «заказчик — пилот/эскроу» в домене нет: <see cref="Escrow"/> хранит только имя заказчика
-/// строкой, <see cref="Pilot"/> привязан к исполнителю. Поэтому кабинет берёт записи тем же признаком,
-/// каким их ведёт площадка, — точным совпадением <see cref="Escrow.ClientName"/> с именем клиентской
-/// записи (сравнение после обрезки пробелов, без приведения регистра). Нет совпадений — нет строк:
-/// выдуманных записей кабинет не показывает.
+/// Связь заказчика с пилотами и эскроу — настоящий внешний ключ <see cref="Pilot.CustomerId"/> /
+/// <see cref="Escrow.CustomerId"/> (миграция AddCustomerLinksForPilotsAndEscrows): кабинет выбирает
+/// строки по идентификатору клиентской записи, а не по совпадению имени. Пилот считается своим, если
+/// привязан сам или если к нему привязан эскроу заказчика; документы, чеки и рассрочка берутся через
+/// этого пилота. Нет привязанных записей — нет строк: выдуманных данных кабинет не показывает.
 /// </summary>
 public static class CustomerCabinetQueries
 {
-    /// <summary>Сводка по заявкам покупателя.</summary>
+    /// <summary>Сводка по заявкам заказчика.</summary>
     public sealed record OrderSnapshot(
         int Total,
         int InProgress,
@@ -26,11 +26,11 @@ public static class CustomerCabinetQueries
         long CompletedTurnoverKopecks,
         DateTime? LastOrderAtUtc);
 
-    /// <summary>Свой отзыв покупателя с названием решения.</summary>
+    /// <summary>Свой отзыв заказчика с названием решения.</summary>
     public sealed record ReviewRow(
         int Id, string ProductName, string Text, ReviewStatus Status, DateTime CreatedAtUtc);
 
-    /// <summary>Свой вопрос покупателя с названием решения и ответом продавца.</summary>
+    /// <summary>Свой вопрос заказчика с названием решения и ответом разработчика.</summary>
     public sealed record QuestionRow(
         int Id, string ProductName, string Text, string Answer, DateTime CreatedAtUtc, DateTime? AnsweredAtUtc);
 
@@ -40,11 +40,14 @@ public static class CustomerCabinetQueries
         PaymentMethod PaymentMethod, DateTime CreatedAtUtc, DateTime? PaidAtUtc,
         int MilestonesTotal, int MilestonesPaid, string? ReceiptNumber, DateTime? ReceiptRegisteredAtUtc);
 
-    /// <summary>Пилот (пилотная сделка) заказчика вместе с эскроу этой сделки.</summary>
+    /// <summary>
+    /// Пилот (пилотная сделка) заказчика. Эскроу пилота может быть ещё не привязан — тогда
+    /// <see cref="EscrowId"/> и <see cref="EscrowStatus"/> пусты, а суммы и этапы равны нулю.
+    /// </summary>
     public sealed record PilotRow(
         Guid Id, string Title, string Kpi, PilotStatus Status, DateTime CreatedAtUtc, DateTime UpdatedAtUtc,
         int StagesDone, int StageCount, string? Baseline,
-        Guid EscrowId, EscrowStatus EscrowStatus, long EscrowAmountKopecks,
+        Guid? EscrowId, EscrowStatus? EscrowStatus, long EscrowAmountKopecks,
         int MilestonesTotal, int MilestonesPaid);
 
     /// <summary>Этап эскроу.</summary>
@@ -78,7 +81,7 @@ public static class CustomerCabinetQueries
         string? ReportConclusion,
         DateTime? ReportPublishedAtUtc);
 
-    /// <summary>Счётчики заявок покупателя по клиентской записи.</summary>
+    /// <summary>Счётчики заявок заказчика по клиентской записи.</summary>
     public static async Task<OrderSnapshot> OrderSnapshotAsync(
         AilotDbContext db, int customerId, CancellationToken cancellationToken)
     {
@@ -100,7 +103,7 @@ public static class CustomerCabinetQueries
             orders.Max(o => o.CreatedAtUtc));
     }
 
-    /// <summary>Отзывы покупателя, свежие сверху.</summary>
+    /// <summary>Отзывы заказчика, свежие сверху.</summary>
     public static async Task<IReadOnlyList<ReviewRow>> ReviewsAsync(
         AilotDbContext db, int customerId, CancellationToken cancellationToken) =>
         await (from review in db.Reviews.AsNoTracking()
@@ -110,7 +113,7 @@ public static class CustomerCabinetQueries
                select new ReviewRow(review.Id, product.Name, review.Text, review.Status, review.CreatedAtUtc))
             .ToListAsync(cancellationToken);
 
-    /// <summary>Вопросы покупателя, свежие сверху.</summary>
+    /// <summary>Вопросы заказчика, свежие сверху.</summary>
     public static async Task<IReadOnlyList<QuestionRow>> QuestionsAsync(
         AilotDbContext db, int customerId, CancellationToken cancellationToken) =>
         await (from question in db.ProductQuestions.AsNoTracking()
@@ -122,14 +125,13 @@ public static class CustomerCabinetQueries
                    question.CreatedAtUtc, question.AnsweredAtUtc))
             .ToListAsync(cancellationToken);
 
-    /// <summary>Эскроу-записи заказчика по точному имени клиентской записи.</summary>
+    /// <summary>Эскроу-записи заказчика по внешнему ключу <see cref="Escrow.CustomerId"/>.</summary>
     public static async Task<IReadOnlyList<EscrowRow>> EscrowsAsync(
-        AilotDbContext db, string clientName, CancellationToken cancellationToken)
+        AilotDbContext db, int customerId, CancellationToken cancellationToken)
     {
-        var name = clientName.Trim();
         var escrows = await db.Escrows.AsNoTracking()
             .Include(e => e.Milestones)
-            .Where(e => e.ClientName == name)
+            .Where(e => e.CustomerId == customerId)
             .OrderByDescending(e => e.CreatedAtUtc)
             .ToListAsync(cancellationToken);
         if (escrows.Count == 0)
@@ -172,41 +174,38 @@ public static class CustomerCabinetQueries
     }
 
     /// <summary>
-    /// Пилоты заказчика: пилоты, привязанные к его эскроу-записям. Эскроу без пилота в этот список
-    /// не попадает — он виден в разделе оплат, а не как сделка.
+    /// Пилоты заказчика: привязанные к нему самому (<see cref="Pilot.CustomerId"/>) или через
+    /// эскроу заказчика (<see cref="Escrow.CustomerId"/>). Эскроу без пилота в этот список не
+    /// попадает — он виден в разделе оплат, а не как сделка.
     /// </summary>
     public static async Task<IReadOnlyList<PilotRow>> PilotsAsync(
-        AilotDbContext db, string clientName, CancellationToken cancellationToken)
+        AilotDbContext db, int customerId, CancellationToken cancellationToken)
     {
-        var name = clientName.Trim();
-        var escrows = await db.Escrows.AsNoTracking()
-            .Include(e => e.Milestones)
-            .Where(e => e.ClientName == name && e.PilotId != null)
-            .OrderByDescending(e => e.CreatedAtUtc)
-            .ToListAsync(cancellationToken);
-        if (escrows.Count == 0)
+        var pilotIds = await OwnPilotIdsAsync(db, customerId, cancellationToken);
+        if (pilotIds.Count == 0)
         {
             return [];
         }
 
-        var pilotIds = escrows.Select(e => e.PilotId!.Value).Distinct().ToList();
         var pilots = await db.Pilots.AsNoTracking()
             .Where(p => pilotIds.Contains(p.Id))
+            .OrderByDescending(p => p.CreatedAtUtc)
             .ToListAsync(cancellationToken);
-        var pilotsById = pilots.ToDictionary(p => p.Id);
 
-        // Один и тот же пилот может встретиться в нескольких эскроу-записях — берём свежайшую.
-        var rows = new List<PilotRow>(pilots.Count);
-        foreach (var escrow in escrows)
+        // Один пилот может иметь несколько эскроу — для карточки списка берём свежайший из своих.
+        var escrows = await db.Escrows.AsNoTracking()
+            .Include(e => e.Milestones)
+            .Where(e => e.CustomerId == customerId && e.PilotId != null && pilotIds.Contains(e.PilotId!.Value))
+            .OrderByDescending(e => e.CreatedAtUtc)
+            .ToListAsync(cancellationToken);
+        var escrowsByPilot = escrows
+            .GroupBy(e => e.PilotId!.Value)
+            .ToDictionary(g => g.Key, g => g.First());
+
+        return pilots.Select(pilot =>
         {
-            var pilotId = escrow.PilotId!.Value;
-            if (!pilotsById.TryGetValue(pilotId, out var pilot)
-                || rows.Any(row => row.Id == pilotId))
-            {
-                continue;
-            }
-
-            rows.Add(new PilotRow(
+            escrowsByPilot.TryGetValue(pilot.Id, out var escrow);
+            return new PilotRow(
                 pilot.Id,
                 pilot.Title,
                 pilot.Kpi,
@@ -216,26 +215,19 @@ public static class CustomerCabinetQueries
                 pilot.StagesDone,
                 Pilot.StageCount,
                 pilot.Baseline,
-                escrow.Id,
-                escrow.Status,
-                escrow.AmountKopecks,
-                escrow.Milestones.Count,
-                escrow.Milestones.Count(m => m.Status == EscrowMilestoneStatus.Paid)));
-        }
-
-        return rows;
+                escrow?.Id,
+                escrow?.Status,
+                escrow?.AmountKopecks ?? 0,
+                escrow?.Milestones.Count ?? 0,
+                escrow?.Milestones.Count(m => m.Status == EscrowMilestoneStatus.Paid) ?? 0);
+        }).ToList();
     }
 
-    /// <summary>Документы пилотных сделок заказчика.</summary>
+    /// <summary>Документы пилотных сделок заказчика — по его пилотам.</summary>
     public static async Task<IReadOnlyList<DocumentRow>> DocumentsAsync(
-        AilotDbContext db, string clientName, CancellationToken cancellationToken)
+        AilotDbContext db, int customerId, CancellationToken cancellationToken)
     {
-        var name = clientName.Trim();
-        var pilotIds = await db.Escrows.AsNoTracking()
-            .Where(e => e.ClientName == name && e.PilotId != null)
-            .Select(e => e.PilotId!.Value)
-            .Distinct()
-            .ToListAsync(cancellationToken);
+        var pilotIds = await OwnPilotIdsAsync(db, customerId, cancellationToken);
         if (pilotIds.Count == 0)
         {
             return [];
@@ -252,19 +244,14 @@ public static class CustomerCabinetQueries
     }
 
     /// <summary>
-    /// Карточка пилота только если он принадлежит этому заказчику (эскроу с его именем ссылается на
-    /// пилот). Чужой пилот неотличим от несуществующего — <c>null</c>, как у остальных карточек.
+    /// Карточка пилота только если он принадлежит этому заказчику (привязан сам или через эскроу
+    /// заказчика). Чужой пилот неотличим от несуществующего — <c>null</c>, как у остальных карточек.
     /// </summary>
     public static async Task<PilotDetails?> PilotDetailsAsync(
-        AilotDbContext db, string clientName, Guid pilotId, CancellationToken cancellationToken)
+        AilotDbContext db, int customerId, Guid pilotId, CancellationToken cancellationToken)
     {
-        var name = clientName.Trim();
-        var escrow = await db.Escrows.AsNoTracking()
-            .Include(e => e.Milestones)
-            .Where(e => e.ClientName == name && e.PilotId == pilotId)
-            .OrderByDescending(e => e.CreatedAtUtc)
-            .FirstOrDefaultAsync(cancellationToken);
-        if (escrow is null)
+        var ownedPilotIds = await OwnPilotIdsAsync(db, customerId, cancellationToken, pilotId);
+        if (!ownedPilotIds.Contains(pilotId))
         {
             return null;
         }
@@ -276,6 +263,12 @@ public static class CustomerCabinetQueries
             return null;
         }
 
+        var escrow = await db.Escrows.AsNoTracking()
+            .Include(e => e.Milestones)
+            .Where(e => e.CustomerId == customerId && e.PilotId == pilotId)
+            .OrderByDescending(e => e.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
         var pilotRow = new PilotRow(
             pilot.Id,
             pilot.Title,
@@ -286,11 +279,11 @@ public static class CustomerCabinetQueries
             pilot.StagesDone,
             Pilot.StageCount,
             pilot.Baseline,
-            escrow.Id,
-            escrow.Status,
-            escrow.AmountKopecks,
-            escrow.Milestones.Count,
-            escrow.Milestones.Count(m => m.Status == EscrowMilestoneStatus.Paid));
+            escrow?.Id,
+            escrow?.Status,
+            escrow?.AmountKopecks ?? 0,
+            escrow?.Milestones.Count ?? 0,
+            escrow?.Milestones.Count(m => m.Status == EscrowMilestoneStatus.Paid) ?? 0);
 
         var pilotTitles = new Dictionary<Guid, string> { [pilot.Id] = pilot.Title };
         var documents = await db.PilotDocuments.AsNoTracking()
@@ -318,11 +311,13 @@ public static class CustomerCabinetQueries
                     .Select(payment => (payment.Sequence, payment.DueDate, payment.AmountKopecks, payment.Status))
                     .ToList());
 
-        var receipts = await db.PaymentReceipts.AsNoTracking()
-            .Where(r => r.EscrowId == escrow.Id)
-            .OrderByDescending(r => r.RegisteredAtUtc)
-            .Select(r => new ReceiptRow(r.Number, r.AmountKopecks, r.Method, r.RegisteredAtUtc))
-            .ToListAsync(cancellationToken);
+        var receipts = escrow is null
+            ? []
+            : await db.PaymentReceipts.AsNoTracking()
+                .Where(r => r.EscrowId == escrow.Id)
+                .OrderByDescending(r => r.RegisteredAtUtc)
+                .Select(r => new ReceiptRow(r.Number, r.AmountKopecks, r.Method, r.RegisteredAtUtc))
+                .ToListAsync(cancellationToken);
 
         var report = await db.PilotReports.AsNoTracking()
             .Where(r => r.PilotId == pilotId)
@@ -331,16 +326,41 @@ public static class CustomerCabinetQueries
 
         return new PilotDetails(
             pilotRow,
-            escrow.Milestones
-                .OrderBy(m => m.Sequence)
-                .Select(m => new MilestoneRow(m.Sequence, m.Title, m.AmountKopecks, m.Status))
-                .ToList(),
+            escrow is null
+                ? []
+                : escrow.Milestones
+                    .OrderBy(m => m.Sequence)
+                    .Select(m => new MilestoneRow(m.Sequence, m.Title, m.AmountKopecks, m.Status))
+                    .ToList(),
             documents.Select(document => ToRow(document, pilotTitles)).ToList(),
             installment,
             receipts,
             report?.Title,
             report?.Conclusion,
             report?.PublishedAtUtc);
+    }
+
+    /// <summary>
+    /// Пилоты заказчика по внешнему ключу: сам пилот привязан к клиентской записи или к записи
+    /// привязан эскроу этого пилота. <paramref name="onlyPilotId"/> сужает выборку для карточки —
+    /// принадлежность чужого пилота так проверяется тем же запросом, что и список.
+    /// </summary>
+    private static async Task<IReadOnlyList<Guid>> OwnPilotIdsAsync(
+        AilotDbContext db, int customerId, CancellationToken cancellationToken, Guid? onlyPilotId = null)
+    {
+        var byPilot = db.Pilots.AsNoTracking()
+            .Where(p => p.CustomerId == customerId)
+            .Select(p => p.Id);
+        var byEscrow = db.Escrows.AsNoTracking()
+            .Where(e => e.CustomerId == customerId && e.PilotId != null)
+            .Select(e => e.PilotId!.Value);
+        var query = byPilot.Union(byEscrow);
+        if (onlyPilotId is { } pilotId)
+        {
+            query = query.Where(id => id == pilotId);
+        }
+
+        return await query.ToListAsync(cancellationToken);
     }
 
     private static DocumentRow ToRow(PilotDocument document, IReadOnlyDictionary<Guid, string> pilotTitles)
@@ -391,15 +411,16 @@ public static class CustomerCabinetQueries
         _ => status.ToString(),
     };
 
-    /// <summary>Название состояния эскроу для экрана.</summary>
-    public static string EscrowStatusName(EscrowStatus status) => status switch
+    /// <summary>Название состояния эскроу для экрана; <c>null</c> — эскроу к пилоту не привязан.</summary>
+    public static string EscrowStatusName(EscrowStatus? status) => status switch
     {
+        null => "эскроу не привязан",
         EscrowStatus.None => "Создан, деньги не получены",
         EscrowStatus.Held => "Деньги удерживаются платформой",
         EscrowStatus.Paid => "Выплачено исполнителю",
         EscrowStatus.Refunded => "Возвращено заказчику",
         EscrowStatus.Dispute => "Спор: деньги удерживаются до решения",
-        _ => status.ToString(),
+        _ => status.Value.ToString(),
     };
 
     /// <summary>Название способа оплаты для экрана.</summary>

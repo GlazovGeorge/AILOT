@@ -178,6 +178,15 @@ public sealed class Escrow
     /// <summary>Customer name as shown in the register.</summary>
     public string ClientName { get; private set; } = string.Empty;
 
+    /// <summary>
+    /// Клиентская запись, которой принадлежат деньги, — <c>null</c>, пока связь не установлена.
+    /// Текст <see cref="ClientName"/> остаётся снимком и не переписывается при привязке.
+    /// </summary>
+    public int? CustomerId { get; private set; }
+
+    /// <summary>Навигация к клиентской записи; <c>null</c>, пока связь не установлена.</summary>
+    public Customer? Customer { get; private set; }
+
     /// <summary>Held amount in kopecks.</summary>
     public long AmountKopecks { get; private set; }
 
@@ -248,6 +257,33 @@ public sealed class Escrow
         }
 
         Status = EscrowStatus.Dispute;
+    }
+
+    /// <summary>
+    /// Привязывает эскроу к клиентской записи: заказчик видит свой пилот и деньги через связь, а не
+    /// через совпадение текста. Снимок <see cref="ClientName"/> не меняется — привязка может быть
+    /// исправлена, история регистра остаётся прежней. Повторная привязка к тому же клиенту
+    /// допустима (идемпотентный сид), к другому — нет: чужой заказчик у денег не появляется.
+    /// </summary>
+    /// <exception cref="ArgumentNullException">Клиент не указан.</exception>
+    /// <exception cref="ArgumentException">Клиентская запись ещё не сохранена (нет идентификатора).</exception>
+    /// <exception cref="InvalidOperationException">Эскроу уже привязан к другому клиенту.</exception>
+    public void AttachCustomer(Customer customer)
+    {
+        ArgumentNullException.ThrowIfNull(customer);
+
+        if (customer.Id <= 0)
+        {
+            throw new ArgumentException("Клиентская запись должна быть сохранена до привязки эскроу.", nameof(customer));
+        }
+
+        if (CustomerId is not null && CustomerId != customer.Id)
+        {
+            throw new InvalidOperationException("Эскроу уже привязан к другому клиенту.");
+        }
+
+        CustomerId = customer.Id;
+        Customer = customer;
     }
 
     private bool IsHeldOrDisputed() => Status is EscrowStatus.Held or EscrowStatus.Dispute;

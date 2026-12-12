@@ -49,6 +49,10 @@ public static class ArbitratorSeeder
             escrow.Dispute(now.AddDays(-2));
             db.Escrows.Add(escrow);
             await db.SaveChangesAsync(cancellationToken);
+
+            // Имя «ООО «Северный Ветер»» совпадает с демо-заказчиком из клиентской базы — эскроу
+            // получает настоящую связь, а не только снимок имени.
+            await CustomerLinks.LinkEscrowsByNameAsync(db, cancellationToken);
         }
     }
 }

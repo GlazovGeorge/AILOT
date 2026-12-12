@@ -3,7 +3,7 @@
 @using Ailot.Web.Formatting
 @model Ailot.Web.Pages.Cabinet.PromoCodes.IndexModel
 @{
-    ViewData["Title"] = "Промокоды — кабинет исполнителя";
+    ViewData["Title"] = "Промокоды";
     static string DiscountLabel(DiscountType type, long value) =>
         type == DiscountType.Percent ? $"{value} %" : MoneyFormat.Rubles(value);
 }

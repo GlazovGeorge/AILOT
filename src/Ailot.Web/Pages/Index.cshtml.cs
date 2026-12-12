@@ -12,7 +12,8 @@ namespace Ailot.Web.Pages;
 /// <summary>
 /// Landing page and the AI-analyst funnel: screen 1 offers the route, screen 2 takes the site or the task,
 /// screen 3 shows the analysis progress, screen 4 confirms the understanding and screen 5 offers the
-/// solution cards. The analyst uses the optional external model or a heuristic based on the visitor's input.
+/// solution cards. The external AI model is not connected: the analyst composes the demo report from the
+/// visitor wording and the catalog, and says so.
 /// </summary>
 [EnableRateLimiting("dynamic")]
 public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : PageModel
@@ -49,7 +50,7 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
         AttestedExecutors = await db.Sellers.CountAsync(
             seller => seller.VerifiedAtUtc != null || verifiedSellerIds.Contains(seller.Id),
             cancellationToken);
-        ProductCount = await db.Products.CountAsync(product => product.IsActive && !product.HiddenByOwner && product.Seller.State == SellerState.Active, cancellationToken);
+        ProductCount = await db.Products.CountAsync(product => product.IsActive, cancellationToken);
     }
 
     /// <summary>Analysis request of the funnel.</summary>
@@ -66,7 +67,8 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
     }
 
     /// <summary>
-    /// Builds preliminary hypotheses, clarifying questions and solution cards from the visible catalog.
+    /// Builds the demo analysis: the understanding, the clarifying questions and the solution cards from the
+    /// catalog. Heuristic and honest: the external model is not connected.
     /// </summary>
     public async Task<IActionResult> OnPostAnalyzeAsync(
         [FromBody] AnalyzeRequest? request,
@@ -81,13 +83,8 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
             return new JsonResult(new { error = "Опишите задачу или укажите ссылку на сайт." }) { StatusCode = 400 };
         }
 
-        if (site.Length > 500 || text.Length > 4000 || clarification.Length > 4000)
-        {
-            return new JsonResult(new { error = "Слишком длинный ввод: компания — до 500 символов, задача и уточнение — до 4000." }) { StatusCode = 400 };
-        }
-
         var products = await db.Products
-            .Where(product => product.IsActive && !product.HiddenByOwner && product.Seller.State == SellerState.Active)
+            .Where(product => product.IsActive)
             .OrderBy(product => product.Id)
             .Select(product => new CatalogItem(
                 product.Id,
@@ -103,7 +100,7 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
 
         var corpus = string.Join(' ', new[] { site, text, clarification }).ToLowerInvariant();
         var tokens = Tokenize(corpus).ToList();
-        var themes = DetectThemes(corpus).Take(3).ToList();
+        var themes = DetectThemes(corpus);
         var industryGuess = DetectIndustry(corpus, products.Select(product => product.Industry));
 
         var problems = themes
@@ -126,17 +123,29 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
                 return new
                 {
                     Product = product,
-                    ThemeIndex = themeMatches.Matches > 0 ? themeMatches.Index : -1,
+                    ThemeIndex = themeMatches.Matches > 0 ? themeMatches.Index : 0,
                     Score = Score(haystack, tokens) + themeMatches.Matches * 2
-                        + (industryGuess is not null && product.Industry == industryGuess && themeMatches.Matches > 0 ? 3 : 0),
+                        + (industryGuess is not null && product.Industry == industryGuess ? 3 : 0),
                 };
             })
             .OrderByDescending(item => item.Score)
             .ThenBy(item => item.Product.Id)
             .ToList();
-        // Keep the model context bounded, but present the best-scoring candidates before arbitrary IDs.
-        var aiCatalog = scored.Take(30).Select(item => item.Product).ToList();
-        scored = scored.Where(item => item.Score > 0).Take(3).ToList();
+        var picked = scored.Where(item => item.Score > 0).Take(4).ToList();
+        foreach (var candidate in scored)
+        {
+            if (picked.Count >= 4)
+            {
+                break;
+            }
+
+            if (!picked.Contains(candidate))
+            {
+                picked.Add(candidate);
+            }
+        }
+
+        scored = picked;
 
         var solutionCards = scored.Select(item => new SolutionCard(
             item.Product.Name,
@@ -145,16 +154,16 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
             item.Product.PriceKopecks,
             (item.Product.PriceKopecks / 100m).ToString("N0") + " ₽",
             "/product/" + item.Product.Slug,
-            problems.Count == 0 || item.ThemeIndex < 0 ? string.Empty : problems[item.ThemeIndex].Title)).ToList();
+            problems.Count == 0 ? string.Empty : problems[Math.Min(item.ThemeIndex, problems.Count - 1)].Title)).ToList();
 
-        var sourceLabel = site.Length > 0 ? "введённые данные о компании: " + site : "ваше описание задачи";
-        var sourcePhrase = site.Length > 0 ? "По введённым вами данным о компании" : "По вашему описанию задачи";
+        var sourceLabel = site.Length > 0 ? "сайт " + ShortHost(site) : "ваше описание задачи";
+        var sourcePhrase = site.Length > 0 ? "По данным сайта " + ShortHost(site) : "По вашему описанию задачи";
 
         // The external model is optional: when the gateway is configured and answers valid JSON, its
         // report replaces the heuristic one. Any failure falls back to the catalog heuristic silently —
         // the visitor still gets an analysis, and the demo note says which path produced it.
         var aiResponse = await TryAnalyzeWithAiAsync(
-            site, text, clarification, sourceLabel, aiCatalog, cancellationToken);
+            site, text, clarification, sourceLabel, products, solutionCards, cancellationToken);
         if (aiResponse is not null)
         {
             return new JsonResult(aiResponse);
@@ -186,6 +195,7 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
         string clarification,
         string sourceLabel,
         IReadOnlyList<CatalogItem> products,
+        IReadOnlyList<SolutionCard> fallbackSolutions,
         CancellationToken cancellationToken)
     {
         if (!chatClient.IsConfigured)
@@ -197,13 +207,13 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
         {
             var catalog = string.Join(
                 '\n',
-                products.Select(item => $"- {item.Name} — {Truncate(item.ShortDescription, 500)} ({item.Industry})"));
+                products.Take(30).Select(item => $"- {item.Name} — {item.ShortDescription} ({item.Industry})"));
             const string systemPrompt = """
                 Ты — ИИ-аналитик площадки AILOT. Анализируешь задачу бизнеса и предлагаешь решения из каталога.
                 Отвечай только одним JSON-объектом без markdown и без текста вокруг него, строго такого вида:
                 {"understanding":"2-3 предложения, что ты понял о задаче","clarifyQuestion":"один уточняющий вопрос с вариантом подтверждения","industry":"отрасль или 'универсальные задачи'","problems":[{"title":"короткое название проблемы","description":"1-2 предложения: что происходит и почему это больно","question":"уточняющий вопрос именно по этой проблеме"}],"solutionNames":["точное название решения из каталога"]}
-                В problems дай 2-3 гипотезы и в каждой заполни все три поля: title, description, question. В solutionNames выбери до 3 релевантных решений ТОЛЬКО из списка каталога, точно как они названы. Если подходящих нет, оставь список пустым.
-                Пиши по-русски, кратко, без выдуманных цифр и без обещаний результата. Ты не посещал сайт компании: не утверждай, что проверил его или обнаружил подтверждённые факты.
+                В problems дай 2-3 проблемы и в каждой заполни все три поля: title, description, question. В solutionNames выбери 3-4 решения ТОЛЬКО из списка каталога, точно как они названы.
+                Пиши по-русски, кратко, без выдуманных цифр и без обещаний результата.
                 """;
             var userPrompt = $"""
                 Сайт: {(site.Length == 0 ? "не указан" : site)}
@@ -269,13 +279,15 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
             var picked = new List<SolutionCard>();
             foreach (var candidate in pickedNames)
             {
-                if (picked.Count >= 3)
+                if (picked.Count >= 4)
                 {
                     break;
                 }
 
                 var product = products.FirstOrDefault(item =>
-                    item.Name.Equals(candidate.Trim(), StringComparison.OrdinalIgnoreCase));
+                    item.Name.Equals(candidate.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || item.Name.Contains(candidate.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || candidate.Contains(item.Name, StringComparison.OrdinalIgnoreCase));
                 if (product is null || picked.Any(card => card.Name == product.Name))
                 {
                     continue;
@@ -288,7 +300,20 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
                     product.PriceKopecks,
                     (product.PriceKopecks / 100m).ToString("N0") + " ₽",
                     "/product/" + product.Slug,
-                    string.Empty));
+                    problems[picked.Count % problems.Count].Title));
+            }
+
+            foreach (var fallback in fallbackSolutions)
+            {
+                if (picked.Count >= 4)
+                {
+                    break;
+                }
+
+                if (picked.All(card => card.Name != fallback.Name))
+                {
+                    picked.Add(fallback);
+                }
             }
 
             var clarifyQuestion = ReadString(root, "clarifyQuestion");
@@ -305,10 +330,6 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
                 problems.Take(3).ToList(),
                 picked,
                 "Отчёт собран внешней моделью через AI-шлюз площадки; карточки решений — из каталога AILOT.");
-        }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-        {
-            throw;
         }
         catch (Exception)
         {
@@ -459,6 +480,20 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
                     : corpus.Contains("hr", StringComparison.Ordinal) || corpus.Contains("найм", StringComparison.Ordinal)
                         ? "HR и обучение"
                         : null);
+
+    private static string ShortHost(string site)
+    {
+        var value = site.Trim();
+        if (Uri.TryCreate(value, UriKind.Absolute, out var uri))
+        {
+            return uri.Host;
+        }
+
+        value = value.Replace("https://", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Replace("http://", string.Empty, StringComparison.OrdinalIgnoreCase)
+            .Trim('/');
+        return value.Split('/')[0];
+    }
 
     private static string Truncate(string value, int length) => value.Length <= length ? value : value[..length] + "…";
 

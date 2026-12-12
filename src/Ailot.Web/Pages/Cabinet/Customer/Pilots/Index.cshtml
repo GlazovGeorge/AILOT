@@ -11,15 +11,15 @@
 <h1>Пилоты и оплаты</h1>
 <p class="cabinet-page-lead">
     Пилотные сделки заказчика: что проверяется, по какому KPI, как идут этапы и удерживаются деньги
-    в эскроу. Связь заказчика с пилотами ведётся по имени клиентской записи — в кабинете видны только
-    сделки с вашим именем.
+    в эскроу. Здесь только сделки, привязанные к вашему профилю заказчика.
 </p>
 
 @if (Model.Profile is null)
 {
     <div class="cabinet-empty">
-        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
-        Пилоты и оплаты появятся в кабинете, когда почта учётной записи совпадёт с почтой клиента площадки.
+        <strong>Профиль заказчика ещё не создан</strong>
+        Пилоты и оплаты появятся, когда учётная запись будет привязана к профилю заказчика, —
+        это происходит автоматически после подтверждения почты.
     </div>
 }
 else
@@ -27,7 +27,7 @@ else
     <div class="cabinet-meta">
         <span>Пилотов: <strong>@Model.Pilots.Count</strong></span>
         <span>В эскроу: <strong>@((held / 100m).ToString("N0")) ₽</strong></span>
-        <span>Выплачено исполнителям: <strong>@((paid / 100m).ToString("N0")) ₽</strong></span>
+        <span>Выплачено разработчикам: <strong>@((paid / 100m).ToString("N0")) ₽</strong></span>
         <span>Возвращено: <strong>@((refunded / 100m).ToString("N0")) ₽</strong></span>
     </div>
 
@@ -37,8 +37,8 @@ else
         {
             <div class="cabinet-empty">
                 <strong>Пилотных сделок пока нет</strong>
-                Пилот запускается после согласования KPI с разработчиком; карточка появится здесь сразу,
-                как только сделка будет связана с вашей клиентской записью.
+                Пилот запускается после согласования KPI с разработчиком; карточка появится здесь,
+                как только разработчик привяжет сделку к вашему профилю заказчика.
             </div>
         }
         else
@@ -54,7 +54,14 @@ else
                             </span>
                             <span>KPI: @pilot.Kpi</span>
                             <span>Этапы: @pilot.StagesDone из @pilot.StageCount</span>
-                            <span>Эскроу: @((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽ — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+                            @if (pilot.EscrowId is not null)
+                            {
+                                <span>Эскроу: @((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽ — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+                            }
+                            else
+                            {
+                                <span>Эскроу к пилоту пока не привязан</span>
+                            }
                             @if (pilot.MilestonesTotal > 0)
                             {
                                 <span>Этапов оплаты: @pilot.MilestonesPaid из @pilot.MilestonesTotal</span>

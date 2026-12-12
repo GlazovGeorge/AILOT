@@ -18,7 +18,14 @@
     <div class="cabinet-meta">
         <span>Состояние: <strong>@CustomerCabinetQueries.PilotStatusName(pilot.Status)</strong></span>
         <span>Этапы: <strong>@pilot.StagesDone из @pilot.StageCount</strong></span>
-        <span>Эскроу: <strong>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</strong> — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+        @if (pilot.EscrowId is not null)
+        {
+            <span>Эскроу: <strong>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</strong> — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+        }
+        else
+        {
+            <span>Эскроу к пилоту пока не привязан</span>
+        }
     </div>
 
     @if (!string.IsNullOrWhiteSpace(pilot.Baseline))
@@ -63,14 +70,24 @@
         <div class="card-shell">
             <div class="card-body">
                 <h2>Оплата и эскроу</h2>
-                <dl class="cabinet-kv">
-                    <dt>Сумма сделки</dt>
-                    <dd>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</dd>
-                    <dt>Состояние</dt>
-                    <dd>@CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</dd>
-                    <dt>Удержано платформой</dt>
-                    <dd>@(pilot.EscrowStatus is EscrowStatus.Held or EscrowStatus.Dispute ? "да" : "нет")</dd>
-                </dl>
+                @if (pilot.EscrowId is null)
+                {
+                    <p class="field-hint">
+                        Эскроу к этому пилоту пока не привязан: оплата, этапы и чеки появятся,
+                        когда разработчик запустит сделку через эскроу.
+                    </p>
+                }
+                else
+                {
+                    <dl class="cabinet-kv">
+                        <dt>Сумма сделки</dt>
+                        <dd>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</dd>
+                        <dt>Состояние</dt>
+                        <dd>@CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</dd>
+                        <dt>Удержано платформой</dt>
+                        <dd>@(pilot.EscrowStatus is EscrowStatus.Held or EscrowStatus.Dispute ? "да" : "нет")</dd>
+                    </dl>
+                }
                 @if (details.Receipts.Count > 0)
                 {
                     <h2>Чеки об оплате</h2>
@@ -139,7 +156,7 @@
                                 <td class="cell-id">
                                     @(document.SignedCustomerAtUtc is null ? "заказчик: нет" : "заказчик: подписан")
                                     ·
-                                    @(document.SignedExecutorAtUtc is null ? "исполнитель: нет" : "исполнитель: подписан")
+                                    @(document.SignedExecutorAtUtc is null ? "разработчик: нет" : "разработчик: подписан")
                                 </td>
                             </tr>
 }

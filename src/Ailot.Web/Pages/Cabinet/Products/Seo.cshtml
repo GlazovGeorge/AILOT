@@ -2,7 +2,7 @@
 @model Ailot.Web.Pages.Cabinet.Products.SeoModel
 @using Ailot.Domain
 @{
-    ViewData["Title"] = "SEO решения — кабинет исполнителя";
+    ViewData["Title"] = "SEO решения";
 }
 
 <p><a href="/cabinet/products/@Model.Id">← Решение</a> · <a href="/cabinet/products">Решения</a></p>
@@ -28,7 +28,7 @@
 
 <form method="post">
     <input type="hidden" asp-for="Input.RowVersion" />
-    <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — формула «Решение — Исполнитель»)
+    <label>Title (до @SeoFields.MaxTitleLength знаков; пусто — формула «Решение — Разработчик»)
         <input asp-for="Input.Title" maxlength="@SeoFields.MaxTitleLength" />
     </label>
     <label>H1 (до @SeoFields.MaxH1Length знаков; пусто — название решения)

@@ -20,7 +20,7 @@
 {
     <h1>Заявка @order.Number</h1>
     <p class="cabinet-page-lead">
-        Оформлена @order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") · исполнитель
+        Оформлена @order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") · разработчик
         <a href="/seller/@order.SellerSlug">@order.SellerName</a>
     </p>
 
@@ -101,7 +101,7 @@
                 </li>
 }
             </ul>
-            <p class="field-hint">Статус ведёт исполнитель — здесь только для чтения.</p>
+            <p class="field-hint">Статус ведёт разработчик — здесь только для чтения.</p>
         </div>
     </div>
 }

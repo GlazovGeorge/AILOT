@@ -3,7 +3,7 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @model Ailot.Web.Pages.Cabinet.Orders.IndexModel
 @{
-    ViewData["Title"] = "Заявки — кабинет исполнителя";
+    ViewData["Title"] = "Заявки";
     static string BadgeClass(OrderStatus status) => status switch
     {
         OrderStatus.New => "is-pending",
@@ -47,7 +47,7 @@
                     <tr>
                         <th>Номер</th>
                         <th>Дата</th>
-                        <th>Заявкачик</th>
+                        <th>Заказчик</th>
                         <th>Позиций</th>
                         <th>Сумма</th>
                         <th>Статус</th>

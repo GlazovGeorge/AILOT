@@ -173,6 +173,8 @@
 }
 .cabinet-topbar-link { color: var(--ink-2); text-decoration: none; }
 .cabinet-topbar-link:hover { color: var(--ink); }
+/* Выход в верхней панели — всегда на виду, вне выпадающего профиля. */
+.cabinet-topbar-logout { margin: 0; flex: 0 0 auto; }
 .cabinet-topbar-profile { position: relative; }
 .cabinet-topbar-profile > summary {
   cursor: pointer;

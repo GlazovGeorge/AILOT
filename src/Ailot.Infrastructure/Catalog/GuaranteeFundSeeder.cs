@@ -66,6 +66,11 @@ public static class GuaranteeFundSeeder
             db.Pilots.Add(failed);
             db.Escrows.Add(failedEscrow);
             await db.SaveChangesAsync(cancellationToken);
+
+            // Заказчик пилота восстанавливается по его оплате: у пилота нет снимка имени, у эскроу
+            // «ООО «Балтлес»» есть. Если такого клиента в базе нет — обе строки остаются без связи.
+            await CustomerLinks.LinkEscrowsByNameAsync(db, cancellationToken);
+            await CustomerLinks.LinkPilotsByEscrowAsync(db, cancellationToken);
         }
 
         var covered = await db.GuaranteeFundOperations

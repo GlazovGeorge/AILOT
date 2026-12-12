@@ -66,12 +66,6 @@ builder.Services.AddRazorPages(options =>
     // Права по ключу — не эта конвенция (складывалась бы с ней через «И», см. XML-doc
     // ConsolePermissionPageFilter); папка требует только вход, право проверяет фильтр.
     options.Conventions.AuthorizeFolder("/Console");
-    // Prototype handlers operate on shared records (including escrow and pilot state), not on
-    // the current visitor's tenant. Public production access would permit cross-account reads/writes.
-    if (!builder.Environment.IsDevelopment())
-    {
-        options.Conventions.AuthorizeFolder("/Test", IdentityRoles.Owner);
-    }
     options.Conventions.AuthorizePage("/Account/ChangePassword");
     options.Conventions.AuthorizePage("/Account/Pending");
 })
@@ -394,6 +388,12 @@ app.MapPost("/cart/lines", async (
     return Results.Ok(CartSummaryResponse.From(summary));
 })
 .RequireRateLimiting("dynamic");
+
+// Состояние входа для шапки витрины: страницы витрины лежат в выходном кеше, поэтому кнопка
+// «Выйти» не может рисоваться сервером — скрипт спрашивает короткий некэшируемый ответ.
+app.MapGet("/account/state", (HttpContext httpContext) =>
+        Results.Ok(new { authenticated = httpContext.User.Identity?.IsAuthenticated == true }))
+    .RequireRateLimiting("dynamic");
 
 // Подсказки строки поиска шапки (задача 103) — без ПДн покупателя, только название и адрес.
 // Короче двух символов — пустой ответ, не 400: поле шапки шлёт запрос на каждый ввод, ошибка

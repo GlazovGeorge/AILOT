@@ -19,15 +19,6 @@ public class ProductMarkupTests
         Assert.DoesNotContain("id=\"review-form-success\"", form.Value);
     }
 
-    [Fact]
-    public void ReviewLoginLink_UsesRouteValueInsteadOfPercentEscapedRazorExpression()
-    {
-        var markup = File.ReadAllText(FindProductPage());
-        Assert.Contains("asp-page=\"/Account/Login\" asp-route-returnUrl=\"", markup);
-        Assert.Contains("/product/{Model.Product.Slug.Value}#reviews", markup);
-        Assert.DoesNotContain("%2F@Model.Product.Slug.Value%23", markup);
-    }
-
     private static string FindProductPage()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);

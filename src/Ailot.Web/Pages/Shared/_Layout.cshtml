@@ -148,6 +148,7 @@
                     <a asp-page="/Catalog" aria-current="@NavCurrent("/catalog")">Каталог</a>
                     <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Исполнители</a>
                     <a asp-page="/Manufacturers" aria-current="@NavCurrent("/manufacturers")">Разработчики</a>
+                    <a href="/demo" aria-current="@(currentPath.StartsWith("/demo", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Возможности</a>
                 </nav>
                 <partial name="_ThemeSwitcher" />
             </div>
@@ -179,6 +180,7 @@
                     <p class="footer-col-title">@(string.IsNullOrEmpty(site.BrandShortName) ? site.BrandName : site.BrandShortName)</p>
                     <p><a asp-page="/Catalog">Каталог</a></p>
                     <p><a asp-page="/Sellers">Исполнители</a></p>
+                    <p><a href="/demo">Все возможности (демо)</a></p>
                     @if (PageLink(StarterPages.ForSellers) is string forSellers)
                     {
                         <p><a href="/page/@StarterPages.ForSellers">@forSellers</a></p>

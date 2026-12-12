@@ -152,14 +152,14 @@ textarea:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outlin
 .footer-col-title { font-family: var(--font-text); text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; color: var(--invert-ink); }
 .footer-cols a { font-size: 13px; }
 
-@media (min-width: 1180px) {
+@media (min-width: 1320px) {
   .site-header .container { display: flex; gap: 20px; }
   .site-header .header-panel { order: 2; gap: 13px; margin-left: auto; flex: 1 1 auto; justify-content: center; }
   .site-header .main-nav { flex-wrap: nowrap; gap: 14px; }
   .site-header .search-bar { order: 3; flex: 0 1 220px; min-width: 155px; }
   .site-header .header-account { order: 4; }
 }
-@media (min-width: 900px) and (max-width: 1179px) {
+@media (min-width: 900px) and (max-width: 1319px) {
   .site-header .container { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px 18px; }
   .site-header .logo-link { grid-row: 1; grid-column: 1; }
   .site-header .search-bar { grid-row: 1; grid-column: 2; min-width: 0; }
@@ -430,3 +430,13 @@ body.cabinet .cabinet-filter button[type="submit"]:hover, body.cabinet .list-sea
   .product-card, .seller-tile, .category-tile, .btn, .sys-btn { transition: none; }
   .product-card:hover, .seller-tile:hover, .category-tile:hover { transform: none; }
 }
+
+.workspace-demo-communications { display:inline-flex; align-items:center; gap:5px; }
+.workspace-demo-communications a { display:grid; place-items:center; width:35px; height:35px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--accent-ink); }
+.workspace-demo-communications a:hover { border-color:var(--accent); }
+.workspace-demo-communications svg { width:19px; height:19px; }
+.workspace-demo-communications > span { color:var(--ink-2); font-size:10px; }
+.market-context-demos { display:flex; flex-wrap:wrap; align-items:center; gap:9px; padding:13px; margin:14px 0; border:1px solid var(--line); border-radius:11px; background:var(--surface); font-size:12px; }
+.market-context-demos strong { color:var(--ink); flex:1 0 100%; font-size:13px; }
+.market-context-demos a { color:var(--accent-ink); border:1px solid var(--line); border-radius:7px; padding:7px 9px; text-decoration:none; }
+.market-context-demos a:hover { border-color:var(--accent); }

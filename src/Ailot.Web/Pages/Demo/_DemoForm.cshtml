@@ -1,0 +1,24 @@
+@using Ailot.Web.Demo
+@model DemoCatalog.Screen
+@{
+    var form = Model.Form!;
+}
+<section class="demo-panel demo-form-panel"><h2>@form.Title</h2><p class="demo-panel-note">@form.Description</p>
+    <form data-demo-form data-demo-success="@form.Success" data-demo-calculator="@(Model.Kind == "calculator" ? "true" : "false")">
+        <div class="demo-input-grid">
+            @for (var index = 0; index < form.Fields.Length; index++)
+            {
+                var field = form.Fields[index];
+                var fieldId = "demo-field-" + index;
+                <label for="@fieldId" class="demo-field @(field.Type == "textarea" ? "wide" : "")"><span>@field.Label</span>
+                    @if (field.Type == "textarea") { <textarea id="@fieldId" rows="3" maxlength="4000">@field.Value</textarea> }
+                    else if (field.Type == "select" && field.Options is not null)
+                    { <select id="@fieldId">@foreach (var option in field.Options) { <option value="@option" selected="@(option == field.Value ? "selected" : null)">@option</option> }</select> }
+                    else { <input id="@fieldId" type="@(field.Type == "number" ? "number" : "text")" min="@(field.Type == "number" ? "0" : null)" value="@field.Value" maxlength="500" /> }
+                </label>
+            }
+        </div>
+        @if (Model.Kind == "calculator") { <div class="demo-calculator-output" data-demo-calc-output aria-live="polite"><div><span>Экономия в месяц</span><strong data-demo-roi-savings>71 400 ₽</strong></div><div><span>Окупаемость</span><strong data-demo-roi-payback>1,7 мес.</strong></div></div> }
+        <button class="demo-btn demo-primary" type="submit">@form.Submit →</button><p class="demo-form-result" role="status" data-demo-form-result hidden></p>
+    </form>
+</section>

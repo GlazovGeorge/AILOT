@@ -1,0 +1,18 @@
+@using Ailot.Web.Demo
+@model DemoCatalog.Table
+@{
+    var statuses = Model.Rows.Select(row => row.Status).Where(status => !string.IsNullOrWhiteSpace(status)).Distinct().ToArray();
+    var hasStatus = statuses.Length > 0;
+    var hasTarget = Model.Rows.Any(row => row.Target is not null);
+}
+<section class="demo-panel demo-table-panel" data-demo-table>
+    <div class="demo-panel-head"><h2>@Model.Title</h2><span data-demo-row-count>@Model.Rows.Length записей</span></div>
+    <div class="demo-table-tools"><input type="search" data-demo-row-search aria-label="Поиск по таблице" placeholder="Поиск по записям…" />@if (hasStatus) { <select aria-label="Статус записи" data-demo-row-status><option value="">Все статусы</option>@foreach (var status in statuses) { <option value="@status">@status</option> }</select> }</div>
+    <div class="demo-table-scroll"><table><thead><tr>@foreach (var column in Model.Columns) { <th scope="col">@column</th> }@if(hasStatus){<th scope="col">Статус</th>}@if(hasTarget){<th scope="col"><span class="vh">Действие</span></th>}</tr></thead><tbody>
+        @foreach (var row in Model.Rows)
+        {
+            <tr data-demo-row data-status="@row.Status">@foreach (var cell in row.Cells) { <td>@cell</td> }@if(hasStatus){<td>@if(row.Status is not null){<span class="demo-badge" data-demo-status="@row.Status">@row.Status</span>}</td>}@if(hasTarget){<td>@if(row.Target is not null){<a class="demo-table-link" href="@DemoCatalog.Url(row.Target)">Открыть ↗</a>}</td>}</tr>
+        }
+    </tbody></table></div>
+    <div class="demo-empty" data-demo-row-empty hidden>Нет записей по выбранным условиям.</div>
+</section>

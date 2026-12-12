@@ -192,6 +192,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Candidates of the blind matching.</summary>
     public DbSet<BlindCandidate> BlindCandidates => Set<BlindCandidate>();
 
+    /// <summary>Bookable slots of the executor calendars.</summary>
+    public DbSet<DemoSlot> DemoSlots => Set<DemoSlot>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

@@ -139,7 +139,7 @@ internal sealed class CustomerCompanyAdminService(AilotDbContext db, IAuditLog a
     {
         if (!await db.Customers.AsNoTracking().AnyAsync(c => c.Id == customerId, cancellationToken))
         {
-            return CustomerCompanyOperationResult.Failure("Клиент не найден.");
+            return CustomerCompanyOperationResult.Failure("Заказчик не найден.");
         }
 
         CustomerCompany company;
@@ -207,7 +207,7 @@ internal sealed class CustomerCompanyAdminService(AilotDbContext db, IAuditLog a
         await auditLog.WriteAsync(
             new AuditRecord(
                 actingUserId, actingUserName, "CustomerCompanyDelete", "CustomerCompany", id.ToString(),
-                $"Юрлицо «{company.Name}» (ИНН {company.Inn}) удалено у клиента #{company.CustomerId}"),
+                $"Юрлицо «{company.Name}» (ИНН {company.Inn}) удалено у заказчика #{company.CustomerId}"),
             cancellationToken);
 
         return CustomerCompanyOperationResult.Success();

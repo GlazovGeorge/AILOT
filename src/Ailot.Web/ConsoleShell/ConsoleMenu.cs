@@ -64,7 +64,7 @@ public static class ConsoleMenu
         new ConsoleNavGroup("Аналитика", null, null,
         [
             new ConsoleNavItem("Отчёты", "/console/reports", ConsolePermissions.ReportsView),
-            new ConsoleNavItem("Путь клиента", "/console/analytics/journey", ConsolePermissions.CustomersView),
+            new ConsoleNavItem("Путь заказчика", "/console/analytics/journey", ConsolePermissions.CustomersView),
         ]),
         new ConsoleNavGroup("Система", null, null,
         [

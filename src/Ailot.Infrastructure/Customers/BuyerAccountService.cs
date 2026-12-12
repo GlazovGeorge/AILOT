@@ -65,7 +65,7 @@ internal sealed class BuyerAccountService(AilotDbContext db, IReviewService revi
         var customer = await db.Customers.FirstOrDefaultAsync(c => c.UserId == userId, cancellationToken);
         if (customer is null)
         {
-            return BuyerAccountResult.Failure("Клиентская запись не найдена.");
+            return BuyerAccountResult.Failure("Запись заказчика не найдена.");
         }
 
         customer.UpdateProfile(name, customer.Email, phone, customer.Comment);

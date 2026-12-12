@@ -153,14 +153,14 @@ internal sealed class CustomerConsoleService(AilotDbContext db, IAuditLog auditL
         CancellationToken cancellationToken) =>
         ApplyActionAsync(
             id, rowVersion, customer => customer.Block(reason, DateTime.UtcNow),
-            new AuditRecord(actingUserId, actingUserName, "CustomerBlock", "Customer", id.ToString(), $"Клиент #{id} заблокирован"),
+            new AuditRecord(actingUserId, actingUserName, "CustomerBlock", "Customer", id.ToString(), $"Заказчик #{id} заблокирован"),
             cancellationToken, resetBuyerSession: true);
 
     public Task<CustomerConsoleOperationResult> UnblockAsync(
         int id, uint rowVersion, string actingUserId, string actingUserName, CancellationToken cancellationToken) =>
         ApplyActionAsync(
             id, rowVersion, customer => customer.Unblock(),
-            new AuditRecord(actingUserId, actingUserName, "CustomerUnblock", "Customer", id.ToString(), $"Клиент #{id} разблокирован"),
+            new AuditRecord(actingUserId, actingUserName, "CustomerUnblock", "Customer", id.ToString(), $"Заказчик #{id} разблокирован"),
             cancellationToken);
 
     public Task<CustomerConsoleOperationResult> MarkDocumentsCheckedAsync(
@@ -170,7 +170,7 @@ internal sealed class CustomerConsoleService(AilotDbContext db, IAuditLog auditL
             id, rowVersion, customer => customer.MarkDocumentsChecked(documentType, DateTime.UtcNow, actingUserName),
             new AuditRecord(
                 actingUserId, actingUserName, "CustomerDocumentsChecked", "Customer", id.ToString(),
-                $"Клиент #{id}: отмечена проверка документов"),
+                $"Заказчик #{id}: отмечена проверка документов"),
             cancellationToken);
 
     public async Task<CustomerConsoleOperationResult> DeleteAsync(
@@ -193,7 +193,7 @@ internal sealed class CustomerConsoleService(AilotDbContext db, IAuditLog auditL
 
         // Без значений ПДн в тексте записи — только идентификатор, сама запись не должна стать источником утечки.
         await auditLog.WriteAsync(
-            new AuditRecord(actingUserId, actingUserName, "CustomerDelete", "Customer", id.ToString(), $"Клиент #{id} удалён"),
+            new AuditRecord(actingUserId, actingUserName, "CustomerDelete", "Customer", id.ToString(), $"Заказчик #{id} удалён"),
             cancellationToken);
 
         return CustomerConsoleOperationResult.Success();

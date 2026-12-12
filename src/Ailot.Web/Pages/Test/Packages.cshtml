@@ -1,0 +1,35 @@
+@page
+@model Ailot.Web.Pages.Test.PackagesModel
+@{
+    ViewData["Title"] = "Отраслевые пакеты — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Отраслевые пакеты</span>
+        <span class="sys-tag sys-tag-ex">решения + KPI + типовой пилот</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Пакет отрасли: решения, KPI и типовой пилот</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Пакет собирается из карточек каталога по отрасли: несколько решений, согласованная метрика и план пилота. Запуск пилота из пакета создаёт черновик с playbook.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @foreach (var package in Model.Packages)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@package.Title</div>
+                <span class="sys-chip">@package.Industry · решений: @package.Solutions.Count</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:8px">@package.Description</div>
+            <div class="sys-kv"><span class="k">Согласованный KPI</span><span class="v">@package.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Типовой пилот</span><span class="v">@package.PilotPlan</span></div>
+            <div class="sys-kv"><span class="k">Решения в пакете</span><span class="v">@(package.Solutions.Count == 0 ? "нет активных решений отрасли" : string.Join(", ", package.Solutions))</span></div>
+            <form method="post" asp-page-handler="Start" style="margin-top:12px">
+                <input type="hidden" name="code" value="@package.Code" />
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Начать типовой пилот пакета</button>
+            </form>
+        </div>
+    }
+    <div class="sys-small sys-faint">Пакеты и их KPI задаются настройками площадки; решения подтягиваются по атрибуту отрасли, поэтому обновление карточки меняет состав пакета. Пилот из пакета — обычный черновик с playbook и пилотным планом.</div>
+</section>

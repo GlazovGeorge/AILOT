@@ -1,0 +1,167 @@
+@page "/cabinet/customer/pilots/{id:guid}"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Cabinet.Customer.Pilots.DetailsModel
+@{
+    ViewData["Title"] = Model.Details?.Pilot.Title ?? "Пилот";
+}
+
+<p><a href="/cabinet/customer/pilots">← Пилоты и оплаты</a></p>
+
+@if (Model.Details is { } details)
+{
+    var pilot = details.Pilot;
+    <h1>@pilot.Title</h1>
+    <p class="cabinet-page-lead">
+        Пилотная сделка от @pilot.CreatedAtUtc.ToString("dd.MM.yyyy") · KPI: @pilot.Kpi
+    </p>
+
+    <div class="cabinet-meta">
+        <span>Состояние: <strong>@CustomerCabinetQueries.PilotStatusName(pilot.Status)</strong></span>
+        <span>Этапы: <strong>@pilot.StagesDone из @pilot.StageCount</strong></span>
+        <span>Эскроу: <strong>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</strong> — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(pilot.Baseline))
+    {
+        <div class="card-shell cabinet-section">
+            <div class="card-body">
+                <h2>Базовые показатели до пилота</h2>
+                <p>@pilot.Baseline</p>
+            </div>
+        </div>
+    }
+
+    <div class="cabinet-grid-2 cabinet-section">
+        <div class="card-shell">
+            <div class="card-body">
+                <h2>Этапы пилота</h2>
+                <dl class="cabinet-kv">
+                    <dt>Пройдено этапов</dt>
+                    <dd>@pilot.StagesDone из @pilot.StageCount</dd>
+                    <dt>Подтверждён заказчиком</dt>
+                    <dd>@(pilot.StagesDone >= pilot.StageCount ? "да" : "ожидает результата")</dd>
+                    <dt>Договор и документы</dt>
+                    <dd><a href="/cabinet/customer/documents">Документы сделки</a></dd>
+                </dl>
+                @if (pilot.MilestonesTotal > 0)
+                {
+                    <h2>Этапы оплаты</h2>
+                    <ul class="field-hint">
+@foreach (var milestone in details.Milestones)
+{
+                        <li>
+                            @milestone.Sequence. @milestone.Title —
+                            @((milestone.AmountKopecks / 100m).ToString("N0")) ₽ ·
+                            @CustomerCabinetQueries.MilestoneStatusName(milestone.Status)
+                        </li>
+}
+                    </ul>
+                }
+            </div>
+        </div>
+
+        <div class="card-shell">
+            <div class="card-body">
+                <h2>Оплата и эскроу</h2>
+                <dl class="cabinet-kv">
+                    <dt>Сумма сделки</dt>
+                    <dd>@((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽</dd>
+                    <dt>Состояние</dt>
+                    <dd>@CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</dd>
+                    <dt>Удержано платформой</dt>
+                    <dd>@(pilot.EscrowStatus is EscrowStatus.Held or EscrowStatus.Dispute ? "да" : "нет")</dd>
+                </dl>
+                @if (details.Receipts.Count > 0)
+                {
+                    <h2>Чеки об оплате</h2>
+                    <ul class="field-hint">
+@foreach (var receipt in details.Receipts)
+{
+                        <li>
+                            @receipt.Number — @((receipt.AmountKopecks / 100m).ToString("N0")) ₽ ·
+                            @CustomerCabinetQueries.PaymentMethodName(receipt.Method) ·
+                            @receipt.RegisteredAtUtc.ToString("dd.MM.yyyy HH:mm")
+                        </li>
+}
+                    </ul>
+                }
+                @if (details.Installment is { } installment)
+                {
+                    <h2>Рассрочка</h2>
+                    <p class="field-hint">
+                        Партнёр: @installment.PartnerName · сумма @((installment.TotalKopecks / 100m).ToString("N0")) ₽ ·
+                        первый взнос @installment.DownPaymentPercent % · месяцев: @installment.Months
+                    </p>
+                    <p class="field-hint">
+                        Выплачено: @((installment.PaidKopecks / 100m).ToString("N0")) ₽
+                        @(installment.IsCompleted ? "— план закрыт" : "— график продолжается")
+                    </p>
+                    <ul class="field-hint">
+@foreach (var payment in installment.Payments)
+{
+                        <li>
+                            @payment.DueDate.ToString("dd.MM.yyyy") — @((payment.AmountKopecks / 100m).ToString("N0")) ₽ ·
+                            @(payment.Status == InstallmentPaymentStatus.Paid ? "оплачено" : "ожидает оплаты")
+                        </li>
+}
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    @if (details.Documents.Count > 0)
+    {
+        <div class="card-shell cabinet-section">
+            <div class="card-body">
+                <h2>Документы сделки</h2>
+                <div class="table-scroll">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Номер</th>
+                                <th>Вид</th>
+                                <th>Сумма</th>
+                                <th>Состояние</th>
+                                <th>Выставлен</th>
+                                <th>Подписи</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+@foreach (var document in details.Documents)
+{
+                            <tr>
+                                <td class="cell-id">@document.Number</td>
+                                <td>@CustomerCabinetQueries.KindName(document.Kind)</td>
+                                <td class="cell-num">@((document.AmountKopecks / 100m).ToString("N0")) ₽</td>
+                                <td>@CustomerCabinetQueries.DocumentStatusName(document.Status)</td>
+                                <td class="cell-id">@(document.IssuedAtUtc?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                <td class="cell-id">
+                                    @(document.SignedCustomerAtUtc is null ? "заказчик: нет" : "заказчик: подписан")
+                                    ·
+                                    @(document.SignedExecutorAtUtc is null ? "исполнитель: нет" : "исполнитель: подписан")
+                                </td>
+                            </tr>
+}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (details.ReportTitle is not null)
+    {
+        <div class="card-shell cabinet-section">
+            <div class="card-body">
+                <h2>Отчёт о пилоте</h2>
+                <p><strong>@details.ReportTitle</strong></p>
+                <p>@details.ReportConclusion</p>
+                @if (details.ReportPublishedAtUtc is { } publishedAt)
+                {
+                    <p class="field-hint">Опубликован @publishedAt.ToString("dd.MM.yyyy")</p>
+                }
+            </div>
+        </div>
+    }
+}

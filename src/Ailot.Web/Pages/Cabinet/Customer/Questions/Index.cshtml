@@ -1,0 +1,61 @@
+@page "/cabinet/customer/questions"
+@model Ailot.Web.Pages.Cabinet.Customer.Questions.IndexModel
+@{
+    ViewData["Title"] = "Мои вопросы";
+}
+
+<h1>Мои вопросы</h1>
+<p class="cabinet-page-lead">
+    Вопросы разработчикам о решениях и ответы на них. Вопрос виден в карточке решения сразу,
+    без модерации; ответ приходит от продавца.
+</p>
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Вопросы появляются в кабинете, когда почта учётной записи совпадёт с почтой клиента площадки.
+    </div>
+}
+else if (Model.Questions.Count == 0)
+{
+    <div class="cabinet-empty">
+        <strong>Вопросов пока нет</strong>
+        Вопрос задаётся в карточке решения в каталоге: ответ разработчика появится здесь и на витрине.
+        <p><a href="/catalog">Каталог решений</a></p>
+    </div>
+}
+else
+{
+    <div class="cabinet-rows">
+        @foreach (var question in Model.Questions)
+        {
+            <div class="cabinet-pilot">
+                <div class="cabinet-row no-border">
+                    <span class="cabinet-row-main">
+                        <span class="cabinet-row-title">@question.ProductName</span>
+                        <span class="cabinet-row-note">@question.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</span>
+                    </span>
+                    <span class="cabinet-row-side">
+                        @if (question.AnsweredAtUtc is { } answeredAt)
+                        {
+                            <span class="state-badge is-active">отвечен @answeredAt.ToString("dd.MM.yyyy")</span>
+                        }
+                        else
+                        {
+                            <span class="state-badge is-pending">ждёт ответа</span>
+                        }
+                    </span>
+                </div>
+                <p>@question.Text</p>
+                @if (!string.IsNullOrWhiteSpace(question.Answer))
+                {
+                    <div class="cabinet-answer">
+                        <strong>Ответ разработчика</strong>
+                        <p>@question.Answer</p>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,75 @@
+@page "/cabinet/customer/profile"
+@model Ailot.Web.Pages.Cabinet.Customer.Profile.IndexModel
+@{
+    ViewData["Title"] = "Профиль заказчика";
+}
+
+<h1>Профиль заказчика</h1>
+<p class="cabinet-page-lead">
+    Имя и телефон клиентской записи: по ним разработчик и поддержка площадки находят заявку.
+    Почта — опознание учётной записи, меняется только через поддержку.
+</p>
+
+@if (Model.Message is not null)
+{
+    <div class="success-state" role="status">@Model.Message</div>
+}
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error-state" role="alert">Профиль не сохранён: поля ниже требуют внимания.</div>
+}
+
+@if (Model.IsBlocked)
+{
+    <div class="no-access-state" role="alert">
+        Клиентская запись заблокирована: оформление новых заявок недоступно. Свяжитесь с поддержкой площадки.
+    </div>
+}
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Профиль появится, когда почта учётной записи совпадёт с почтой клиента площадки
+        (подтверждение почты по ссылке из письма или оформление заявки с этой почтой).
+    </div>
+}
+else
+{
+    <div class="card-shell">
+        <div class="card-body">
+            <form method="post" class="cabinet-profile-form">
+                <label class="required-label">
+                    Имя
+                    <input asp-for="Input.Name" autocomplete="name" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.Name"></span>
+
+                <label>
+                    Телефон
+                    <input asp-for="Input.Phone" autocomplete="tel" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.Phone"></span>
+
+                <label>
+                    Почта
+                    <input value="@Model.Email" readonly />
+                </label>
+
+                <div class="cabinet-meta">
+                    @if (Model.CreatedAtUtc is { } consentAt)
+                    {
+                        <span>Согласие на обработку данных: @consentAt.ToString("dd.MM.yyyy")</span>
+                    }
+                    <span>Клиентская запись № @Model.Profile.Id</span>
+                </div>
+
+                <div class="cabinet-profile-actions">
+                    <button class="btn btn-primary" type="submit">Сохранить</button>
+                    <a class="btn btn-secondary" href="/account/change-password">Сменить пароль</a>
+                    <a class="btn btn-secondary" href="/account/delete">Удалить учётную запись</a>
+                </div>
+            </form>
+        </div>
+    </div>
+}

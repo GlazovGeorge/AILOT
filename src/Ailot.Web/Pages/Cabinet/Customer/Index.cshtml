@@ -1,0 +1,222 @@
+@page "/cabinet/customer"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Cabinet.Customer.IndexModel
+@{
+    ViewData["Title"] = "Обзор";
+    var escrows = Model.Escrows;
+    var escrowInWork = escrows
+        .Where(e => e.Status is EscrowStatus.Held or EscrowStatus.Dispute)
+        .Sum(e => e.AmountKopecks);
+    var escrowPaid = escrows
+        .Where(e => e.Status == EscrowStatus.Paid)
+        .Sum(e => e.AmountKopecks);
+}
+
+<h1>Обзор</h1>
+<p class="cabinet-page-lead">
+    Кабинет заказчика: ваши заявки разработчикам, пилоты, оплаты и документы по сделкам.
+    Почта учётной записи — @(Model.Profile?.Email ?? "не привязана"), профиль и контакты — в разделе «Профиль».
+</p>
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Заявки, оплаты и документы появляются в кабинете, когда почта учётной записи совпадает с почтой
+        клиента площадки (подтверждение почты по ссылке из письма или оформление заявки с этой почтой).
+        <p><a href="/catalog">Каталог решений</a> · <a href="/cabinet/customer/profile">Профиль</a></p>
+    </div>
+}
+else
+{
+    @if (Model.Profile.IsBlocked)
+    {
+        <div class="no-access-state" role="alert">
+            Клиентская запись заблокирована: оформление новых заявок недоступно. Свяжитесь с поддержкой площадки.
+        </div>
+    }
+
+    <div class="dashboard-stats">
+        <a class="stat-card" href="/cabinet/customer/orders">
+            <span class="stat-card-value">@Model.OrderSnapshot.Total</span>
+            <span class="stat-card-label">Заявок всего</span>
+        </a>
+        <a class="stat-card@(Model.OrderSnapshot.InProgress > 0 ? " is-warning" : null)" href="/cabinet/customer/orders">
+            <span class="stat-card-value">@Model.OrderSnapshot.InProgress</span>
+            <span class="stat-card-label">Заявок в работе</span>
+        </a>
+        <a class="stat-card" href="/cabinet/customer/pilots">
+            <span class="stat-card-value">@Model.Pilots.Count</span>
+            <span class="stat-card-label">Пилотов</span>
+        </a>
+        <a class="stat-card" href="/cabinet/customer/documents">
+            <span class="stat-card-value">@Model.DocumentCount</span>
+            <span class="stat-card-label">Документов</span>
+        </a>
+        <a class="stat-card" href="/cabinet/customer/pilots">
+            <span class="stat-card-value is-money">@((escrowInWork / 100m).ToString("N0")) ₽</span>
+            <span class="stat-card-label">В эскроу</span>
+        </a>
+        <a class="stat-card" href="/cabinet/customer/pilots">
+            <span class="stat-card-value is-money">@((escrowPaid / 100m).ToString("N0")) ₽</span>
+            <span class="stat-card-label">Выплачено по пилотам</span>
+        </a>
+    </div>
+
+    <h2>Быстрые действия</h2>
+    <div class="cabinet-quick">
+        <a class="cabinet-quick-link" href="/cabinet/customer/orders">
+            <span class="cabinet-quick-title">Мои заявки</span>
+            <span class="cabinet-quick-note">Состав, статусы и история по каждой заявке.</span>
+        </a>
+        <a class="cabinet-quick-link" href="/cabinet/customer/pilots">
+            <span class="cabinet-quick-title">Пилоты и оплаты</span>
+            <span class="cabinet-quick-note">Этапы пилота, эскроу-оплаты и подтверждение результата.</span>
+        </a>
+        <a class="cabinet-quick-link" href="/cabinet/customer/documents">
+            <span class="cabinet-quick-title">Документы</span>
+            <span class="cabinet-quick-note">Счета, акты, договоры и соглашения по сделкам.</span>
+        </a>
+        <a class="cabinet-quick-link" href="/catalog">
+            <span class="cabinet-quick-title">Каталог решений</span>
+            <span class="cabinet-quick-note">Выбрать готовое решение разработчика и оформить заявку.</span>
+        </a>
+    </div>
+
+    <div class="cabinet-grid-2 cabinet-section">
+        <div class="card-shell">
+            <div class="card-body">
+                <div class="cabinet-card-head">
+                    <h2>Последние заявки</h2>
+                    <a class="cabinet-card-more" href="/cabinet/customer/orders">Все заявки</a>
+                </div>
+                @if (Model.RecentOrders.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("Заявок пока нет — начните с каталога решений.")" />
+                }
+                else
+                {
+                    <div class="cabinet-rows">
+                        @foreach (var order in Model.RecentOrders)
+                        {
+                            <div class="cabinet-row">
+                                <span class="cabinet-row-main">
+                                    <a class="cabinet-row-title" href="/cabinet/customer/orders/@order.Id">Заявка @order.Number</a>
+                                    <span class="cabinet-row-note">
+                                        @order.SellerName · @order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") · позиций: @order.LineCount
+                                    </span>
+                                </span>
+                                <span class="cabinet-row-side">
+                                    <strong>@((order.TotalKopecks / 100m).ToString("N0")) ₽</strong><br />
+                                    <span class="state-badge @(order.Status switch { OrderStatus.New => "is-pending", OrderStatus.Accepted => "is-active", OrderStatus.Completed => "is-muted", _ => "is-rejected" })">
+                                        @(order.Status switch { OrderStatus.New => "Новый", OrderStatus.Accepted => "Принят", OrderStatus.Completed => "Выполнен", OrderStatus.Cancelled => "Отменён", _ => order.Status.ToString() })
+                                    </span>
+                                </span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card-shell">
+            <div class="card-body">
+                <div class="cabinet-card-head">
+                    <h2>Оплаты и эскроу</h2>
+                    <a class="cabinet-card-more" href="/cabinet/customer/pilots">Пилоты и оплаты</a>
+                </div>
+                @if (escrows.Count == 0)
+                {
+                    <div class="cabinet-empty">
+                        <strong>Оплат по пилотам пока нет</strong>
+                        Эскроу-записи появляются, когда разработчик запускает пилот с вашей оплатой;
+                        связь заказчика с пилотами ведётся по имени клиентской записи.
+                    </div>
+                }
+                else
+                {
+                    <div class="cabinet-rows">
+                        @foreach (var escrow in escrows.Take(5))
+                        {
+                            <div class="cabinet-row">
+                                <span class="cabinet-row-main">
+                                    <span class="cabinet-row-title">Эскроу-оплата</span>
+                                    <span class="cabinet-row-note">
+                                        @escrow.CreatedAtUtc.ToString("dd.MM.yyyy") ·
+                                        @CustomerCabinetQueries.EscrowStatusName(escrow.Status)
+                                        @if (escrow.MilestonesTotal > 0)
+                                        {
+                                            <text> · этапов: @escrow.MilestonesPaid из @escrow.MilestonesTotal</text>
+                                        }
+                                    </span>
+                                </span>
+                                <span class="cabinet-row-side"><strong>@((escrow.AmountKopecks / 100m).ToString("N0")) ₽</strong></span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="cabinet-grid-2 cabinet-section">
+        <div class="card-shell">
+            <div class="card-body">
+                <div class="cabinet-card-head">
+                    <h2>Пилоты</h2>
+                    <a class="cabinet-card-more" href="/cabinet/customer/pilots">Все пилоты</a>
+                </div>
+                @if (Model.Pilots.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("Пилотных сделок пока нет.")" />
+                }
+                else
+                {
+                    <div class="cabinet-rows">
+                        @foreach (var pilot in Model.Pilots.Take(5))
+                        {
+                            <div class="cabinet-row">
+                                <span class="cabinet-row-main">
+                                    <a class="cabinet-row-title" href="/cabinet/customer/pilots/@pilot.Id">@pilot.Title</a>
+                                    <span class="cabinet-row-note">@pilot.Kpi · этапы: @pilot.StagesDone из @pilot.StageCount</span>
+                                </span>
+                                <span class="cabinet-row-side">@CustomerCabinetQueries.PilotStatusName(pilot.Status)</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card-shell">
+            <div class="card-body">
+                <div class="cabinet-card-head">
+                    <h2>Документы</h2>
+                    <a class="cabinet-card-more" href="/cabinet/customer/documents">Все документы</a>
+                </div>
+                @if (Model.RecentDocuments.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("Документов пока нет.")" />
+                }
+                else
+                {
+                    <div class="cabinet-rows">
+                        @foreach (var document in Model.RecentDocuments)
+                        {
+                            <div class="cabinet-row">
+                                <span class="cabinet-row-main">
+                                    <span class="cabinet-row-title">@CustomerCabinetQueries.KindName(document.Kind) @document.Number</span>
+                                    <span class="cabinet-row-note">
+                                        @document.PilotTitle · @(document.IssuedAtUtc ?? document.CreatedAtUtc).ToString("dd.MM.yyyy") ·
+                                        @CustomerCabinetQueries.DocumentStatusName(document.Status)
+                                    </span>
+                                </span>
+                                <span class="cabinet-row-side">@((document.AmountKopecks / 100m).ToString("N0")) ₽</span>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}

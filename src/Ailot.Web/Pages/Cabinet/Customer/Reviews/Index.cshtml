@@ -1,0 +1,50 @@
+@page "/cabinet/customer/reviews"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Cabinet.Customer.Reviews.IndexModel
+@{
+    ViewData["Title"] = "Мои отзывы";
+}
+
+<h1>Мои отзывы</h1>
+<p class="cabinet-page-lead">
+    Отзывы, которые вы оставили на решения разработчиков. Отзыв виден на витрине после модерации
+    площадкой; здесь — его состояние и текст.
+</p>
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Отзывы появляются в кабинете, когда почта учётной записи совпадёт с почтой клиента площадки.
+    </div>
+}
+else if (Model.Reviews.Count == 0)
+{
+    <div class="cabinet-empty">
+        <strong>Отзывов пока нет</strong>
+        Отзыв можно оставить на странице решения в каталоге; он появится здесь и на витрине после модерации.
+        <p><a href="/catalog">Каталог решений</a></p>
+    </div>
+}
+else
+{
+    <div class="cabinet-rows">
+        @foreach (var review in Model.Reviews)
+        {
+            <div class="cabinet-pilot">
+                <div class="cabinet-row no-border">
+                    <span class="cabinet-row-main">
+                        <span class="cabinet-row-title">@review.ProductName</span>
+                        <span class="cabinet-row-note">@review.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</span>
+                    </span>
+                    <span class="cabinet-row-side">
+                        <span class="state-badge @(review.Status == ReviewStatus.Published ? "is-active" : review.Status == ReviewStatus.Pending ? "is-pending" : "is-muted")">
+                            @(review.Status == ReviewStatus.Published ? "опубликован" : review.Status == ReviewStatus.Pending ? "на модерации" : "скрыт")
+                        </span>
+                    </span>
+                </div>
+                <p>@review.Text</p>
+            </div>
+        }
+    </div>
+}

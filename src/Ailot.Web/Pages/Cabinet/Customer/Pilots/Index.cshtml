@@ -1,0 +1,134 @@
+@page "/cabinet/customer/pilots"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Cabinet.Customer.Pilots.IndexModel
+@{
+    ViewData["Title"] = "Пилоты и оплаты";
+    var held = Model.Escrows.Where(e => e.Status is EscrowStatus.Held or EscrowStatus.Dispute).Sum(e => e.AmountKopecks);
+    var paid = Model.Escrows.Where(e => e.Status == EscrowStatus.Paid).Sum(e => e.AmountKopecks);
+    var refunded = Model.Escrows.Where(e => e.Status == EscrowStatus.Refunded).Sum(e => e.AmountKopecks);
+}
+
+<h1>Пилоты и оплаты</h1>
+<p class="cabinet-page-lead">
+    Пилотные сделки заказчика: что проверяется, по какому KPI, как идут этапы и удерживаются деньги
+    в эскроу. Связь заказчика с пилотами ведётся по имени клиентской записи — в кабинете видны только
+    сделки с вашим именем.
+</p>
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Пилоты и оплаты появятся в кабинете, когда почта учётной записи совпадёт с почтой клиента площадки.
+    </div>
+}
+else
+{
+    <div class="cabinet-meta">
+        <span>Пилотов: <strong>@Model.Pilots.Count</strong></span>
+        <span>В эскроу: <strong>@((held / 100m).ToString("N0")) ₽</strong></span>
+        <span>Выплачено исполнителям: <strong>@((paid / 100m).ToString("N0")) ₽</strong></span>
+        <span>Возвращено: <strong>@((refunded / 100m).ToString("N0")) ₽</strong></span>
+    </div>
+
+    <div class="cabinet-section">
+        <h2>Пилоты</h2>
+        @if (Model.Pilots.Count == 0)
+        {
+            <div class="cabinet-empty">
+                <strong>Пилотных сделок пока нет</strong>
+                Пилот запускается после согласования KPI с разработчиком; карточка появится здесь сразу,
+                как только сделка будет связана с вашей клиентской записью.
+            </div>
+        }
+        else
+        {
+            <div class="cabinet-pilot-list">
+                @foreach (var pilot in Model.Pilots)
+                {
+                    <div class="cabinet-pilot">
+                        <a class="cabinet-pilot-title" href="/cabinet/customer/pilots/@pilot.Id">@pilot.Title</a>
+                        <div class="cabinet-pilot-facts">
+                            <span class="state-badge @(pilot.Status switch { PilotStatus.Running => "is-active", PilotStatus.Confirmed => "is-muted", PilotStatus.Failed => "is-rejected", _ => "is-pending" })">
+                                @CustomerCabinetQueries.PilotStatusName(pilot.Status)
+                            </span>
+                            <span>KPI: @pilot.Kpi</span>
+                            <span>Этапы: @pilot.StagesDone из @pilot.StageCount</span>
+                            <span>Эскроу: @((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽ — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+                            @if (pilot.MilestonesTotal > 0)
+                            {
+                                <span>Этапов оплаты: @pilot.MilestonesPaid из @pilot.MilestonesTotal</span>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="cabinet-section">
+        <h2>Оплаты и эскроу</h2>
+        @if (Model.Escrows.Count == 0)
+        {
+            <div class="cabinet-empty">
+                <strong>Оплат по пилотам пока нет</strong>
+                Эскроу-запись появляется, когда деньги за пилот приняты площадкой и удерживаются до
+                подтверждения KPI; чек и этапы выплат видны в карточке пилота.
+            </div>
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Дата</th>
+                            <th>Пилот</th>
+                            <th>Сумма</th>
+                            <th>Состояние</th>
+                            <th>Этапы</th>
+                            <th>Оплата</th>
+                            <th>Чек</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+@foreach (var escrow in Model.Escrows)
+{
+                        <tr>
+                            <td class="cell-id">@escrow.CreatedAtUtc.ToString("dd.MM.yyyy")</td>
+                            <td class="cell-wide">
+                                @if (escrow.PilotId is { } pilotId)
+                                {
+                                    <a href="/cabinet/customer/pilots/@pilotId">@escrow.PilotTitle</a>
+                                }
+                                else
+                                {
+                                    <span class="field-hint">пилот не привязан</span>
+                                }
+                            </td>
+                            <td class="cell-num">@((escrow.AmountKopecks / 100m).ToString("N0")) ₽</td>
+                            <td>@CustomerCabinetQueries.EscrowStatusName(escrow.Status)</td>
+                            <td class="cell-num">@(escrow.MilestonesTotal > 0 ? $"{escrow.MilestonesPaid} из {escrow.MilestonesTotal}" : "—")</td>
+                            <td>@(escrow.Status == EscrowStatus.None ? "—" : CustomerCabinetQueries.PaymentMethodName(escrow.PaymentMethod))</td>
+                            <td class="cell-id">
+                                @if (escrow.ReceiptNumber is { } number)
+                                {
+                                    <text>@number</text>
+                                    @if (escrow.ReceiptRegisteredAtUtc is { } registeredAt)
+                                    {
+                                        <span class="field-hint">@registeredAt.ToString("dd.MM.yyyy HH:mm")</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <text>—</text>
+                                }
+                            </td>
+                        </tr>
+}
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+}

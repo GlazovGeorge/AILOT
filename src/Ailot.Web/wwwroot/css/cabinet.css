@@ -278,6 +278,7 @@
   font-size: 14px;
 }
 .cabinet-row:first-child { border-top: none; }
+.cabinet-row.no-border { border-top: none; padding-top: 0; }
 .cabinet-row-main { min-width: 0; }
 .cabinet-row-title {
   color: var(--ink);
@@ -334,6 +335,25 @@
 }
 .cabinet-pilot-title:hover { color: var(--accent-ink); }
 .cabinet-pilot-facts { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+
+/* Ответ разработчика на вопрос заказчика — тише вопроса, но с собственной рамкой-меткой. */
+.cabinet-answer {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--accent);
+  background: var(--surface-2);
+  font-size: 13.5px;
+}
+.cabinet-answer strong {
+  display: block;
+  margin-bottom: 3px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.06em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.cabinet-answer p { margin: 0; }
 
 .cabinet-doc-badge {
   display: inline-block;

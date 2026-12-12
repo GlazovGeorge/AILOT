@@ -135,6 +135,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Cash receipts of received pilot payments.</summary>
     public DbSet<PaymentReceipt> PaymentReceipts => Set<PaymentReceipt>();
 
+    /// <summary>Partner installment plans of pilots.</summary>
+    public DbSet<InstallmentPlan> InstallmentPlans => Set<InstallmentPlan>();
+
+    /// <summary>Payments of installment plans.</summary>
+    public DbSet<InstallmentPayment> InstallmentPayments => Set<InstallmentPayment>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

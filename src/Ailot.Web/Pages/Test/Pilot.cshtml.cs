@@ -71,6 +71,103 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Cash receipts of the pilot payment.</summary>
     public IReadOnlyList<PaymentReceipt> Receipts { get; private set; } = [];
 
+    /// <summary>Partner installment plan of the pilot, if any.</summary>
+    public InstallmentPlan? InstallmentPlan { get; private set; }
+
+    /// <summary>Installment partner, a platform setting.</summary>
+    public string InstallmentPartner { get; private set; } = "Демо-Банк";
+
+    /// <summary>Default installment term in months, a platform setting.</summary>
+    public int InstallmentMonths { get; private set; } = 6;
+
+    /// <summary>Default down payment share, a platform setting.</summary>
+    public int InstallmentDownPaymentPercent { get; private set; } = 30;
+
+    /// <summary>
+    /// Creates the partner installment plan: the partner pays the pilot to the platform, the customer
+    /// repays the schedule. The partner is simulated, the schedule is the real object of the card.
+    /// </summary>
+    public async Task<IActionResult> OnPostCreateInstallmentAsync(Guid id, int months, int downPercent, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is null)
+        {
+            return RedirectToPage();
+        }
+
+        var partner = configuration.GetValue("Platform:Payments:InstallmentPartner", "Демо-Банк");
+        var planMonths = months is >= 1 and <= InstallmentPlan.MaxMonths
+            ? months
+            : configuration.GetValue("Platform:Payments:InstallmentMonths", 6);
+        var planDownPercent = downPercent is >= 0 and <= 90
+            ? downPercent
+            : configuration.GetValue("Platform:Payments:InstallmentDownPaymentPercent", 30);
+        var now = DateTime.UtcNow;
+
+        if (pilot.Status == PilotStatus.Draft)
+        {
+            var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == id, cancellationToken);
+            if (escrow is null)
+            {
+                escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, now);
+                db.Escrows.Add(escrow);
+            }
+
+            escrow.Hold(now, PaymentMethod.Invoice);
+            if (!escrow.HasMilestones)
+            {
+                var created = escrow.PlanMilestones(EscrowMilestoneSettings.Read(configuration));
+                db.EscrowMilestones.AddRange(created);
+            }
+
+            var plan = new InstallmentPlan(id, escrow.AmountKopecks, planDownPercent, planMonths, partner, now);
+            db.InstallmentPlans.Add(plan);
+
+            var receiptSequence = await db.PaymentReceipts.CountAsync(cancellationToken) + 1;
+            var receiptPrefix = configuration.GetValue("Platform:Payments:ReceiptPrefix", "AILOT");
+            db.PaymentReceipts.Add(new PaymentReceipt(
+                escrow.Id,
+                id,
+                escrow.AmountKopecks,
+                PaymentMethod.Invoice,
+                PaymentReceiptNumbering.Format(receiptPrefix, now.Year, receiptSequence),
+                DemoFiscalData.For(receiptSequence),
+                now));
+
+            pilot.Start(now);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        else if (pilot.Status == PilotStatus.Running)
+        {
+            var exists = await db.InstallmentPlans.AnyAsync(p => p.PilotId == id, cancellationToken);
+            var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == id, cancellationToken);
+            if (!exists && escrow is { Status: EscrowStatus.Held })
+            {
+                db.InstallmentPlans.Add(new InstallmentPlan(id, escrow.AmountKopecks, planDownPercent, planMonths, partner, now));
+                await db.SaveChangesAsync(cancellationToken);
+            }
+        }
+
+        return RedirectToPage();
+    }
+
+    /// <summary>Marks the next scheduled installment payment as paid.</summary>
+    public async Task<IActionResult> OnPostPayInstallmentAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var plan = await db.InstallmentPlans
+            .Include(p => p.Payments)
+            .Where(p => p.PilotId == id)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+        if (plan is not null && !plan.IsCompleted)
+        {
+            plan.PayNext(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage();
+    }
+
     /// <summary>Name of the executor shown in the documents.</summary>
     public string ExecutorName { get; private set; } = "Исполнитель AILOT";
 
@@ -406,6 +503,14 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
                 .Where(receipt => receipt.PilotId == Pilot.Id)
                 .OrderByDescending(receipt => receipt.RegisteredAtUtc)
                 .ToListAsync(cancellationToken);
+            InstallmentPlan = await db.InstallmentPlans
+                .Include(plan => plan.Payments)
+                .Where(plan => plan.PilotId == Pilot.Id)
+                .OrderByDescending(plan => plan.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken);
+            InstallmentPartner = configuration.GetValue("Platform:Payments:InstallmentPartner", "Демо-Банк");
+            InstallmentMonths = configuration.GetValue("Platform:Payments:InstallmentMonths", 6);
+            InstallmentDownPaymentPercent = configuration.GetValue("Platform:Payments:InstallmentDownPaymentPercent", 30);
             ExecutorName = await LoadExecutorNameAsync(cancellationToken);
             ContractTemplates = LoadContractTemplates();
             ContractDefaultDays = LoadContractDefaultDays();

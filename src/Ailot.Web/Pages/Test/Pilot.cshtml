@@ -218,6 +218,59 @@
         </div>
         <div class="sys-card" style="margin-top:16px">
             <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Рассрочка на пилот</div>
+                <span class="sys-small sys-faint">партнёрская программа</span>
+            </div>
+            @if (Model.InstallmentPlan is null)
+            {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">Оплата частями через партнёра: первый взнос и равные месячные платежи, график виден заказчику. Партнёр — @Model.InstallmentPartner (демонстрационный, банк не подключён).</div>
+                <form method="post" asp-page-handler="CreateInstallment" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, месяцев</label>
+                        <select name="months" class="sys-input" style="max-width:130px">
+                            <option value="3">3</option>
+                            <option value="6" selected>6</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Первый взнос, %</label>
+                        <input name="downPercent" type="number" min="0" max="90" value="@Model.InstallmentDownPaymentPercent" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оформить рассрочку</button>
+                </form>
+            }
+            else
+            {
+                var plan = Model.InstallmentPlan;
+                var nextPending = plan.Payments.FirstOrDefault(p => p.Status == Ailot.Domain.InstallmentPaymentStatus.Pending)?.Sequence ?? 0;
+                <div class="sys-kv"><span class="k">Партнёр</span><span class="v">@plan.PartnerName</span></div>
+                <div class="sys-kv"><span class="k">Сумма пилота</span><span class="v sys-money">@((plan.TotalKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-kv"><span class="k">Первый взнос</span><span class="v">@((plan.DownPaymentKopecks / 100).ToString("N0")) ₽ (@plan.DownPaymentPercent %)</span></div>
+                <div class="sys-kv"><span class="k">Оплачено по графику</span><span class="v">@((plan.PaidKopecks / 100).ToString("N0")) ₽ из @((plan.TotalKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@((int)(plan.PaidKopecks * 100 / plan.TotalKopecks))%"></div></div>
+                @foreach (var payment in plan.Payments.OrderBy(p => p.Sequence))
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>Платёж № @payment.Sequence</strong> · @((payment.AmountKopecks / 100).ToString("N0")) ₽</div>
+                            <div class="sys-small sys-muted">срок @payment.DueDate.ToString("dd.MM.yyyy") · @InstallmentStatusLabel(payment.Status)</div>
+                        </div>
+                        @if (payment.Status == Ailot.Domain.InstallmentPaymentStatus.Pending && payment.Sequence == nextPending)
+                        {
+                            <form method="post" asp-page-handler="PayInstallment">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Оплатить взнос</button>
+                            </form>
+                        }
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">График демонстрационный: партнёр-банк не подключён, платёж отмечается вручную; деньги пилота уже удерживаются платформой.</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
                 <div class="sys-sub" style="margin:0">Документы пилота</div>
                 <span class="sys-small sys-faint">счёт и акт собираются из данных сделки</span>
             </div>
@@ -441,5 +494,11 @@
         Ailot.Domain.PaymentMethod.Sbp => "СБП",
         Ailot.Domain.PaymentMethod.Card => "банковская карта",
         _ => "по счёту",
+    };
+
+    static string InstallmentStatusLabel(Ailot.Domain.InstallmentPaymentStatus status) => status switch
+    {
+        Ailot.Domain.InstallmentPaymentStatus.Paid => "оплачен",
+        _ => "ожидает оплаты",
     };
 }

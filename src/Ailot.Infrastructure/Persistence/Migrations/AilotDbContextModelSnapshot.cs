@@ -586,6 +586,74 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("InfoPages");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.InstallmentPayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("DueDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("PaidAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("PlanId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlanId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("InstallmentPayments", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.InstallmentPlan", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("DownPaymentKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("DownPaymentPercent")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Months")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PartnerName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("PilotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("TotalKopecks")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PilotId");
+
+                    b.ToTable("InstallmentPlans", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Lead", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2281,6 +2349,15 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.InstallmentPayment", b =>
+                {
+                    b.HasOne("Ailot.Domain.InstallmentPlan", null)
+                        .WithMany("Payments")
+                        .HasForeignKey("PlanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ailot.Domain.Order", b =>
                 {
                     b.HasOne("Ailot.Domain.Customer", null)
@@ -2698,6 +2775,11 @@ namespace Ailot.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Ailot.Domain.Escrow", b =>
                 {
                     b.Navigation("Milestones");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.InstallmentPlan", b =>
+                {
+                    b.Navigation("Payments");
                 });
 
             modelBuilder.Entity("Ailot.Domain.Order", b =>

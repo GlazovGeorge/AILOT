@@ -25,7 +25,18 @@
                     <span>аттестованных исполнителей</span>
                 </div>
             </div>
-            <a class="landing-cabinet" href="/cabinet">Кабинет</a>
+            @* Выход на виду и на главной: страница не кешируется, поэтому состояние входа
+               можно нарисовать сервером; ссылка, а не форма с маркером — витрина не должна
+               кешировать чужой antiforgery-токен. *@
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a class="landing-cabinet" href="/cabinet">Кабинет</a>
+                <a class="landing-cabinet" href="/account/logout">Выйти</a>
+            }
+            else
+            {
+                <a class="landing-cabinet" href="/cabinet">Кабинет</a>
+            }
         </div>
         <nav class="landing-categories" aria-label="Категории каталога">
             <a href="/catalog">Все решения</a>

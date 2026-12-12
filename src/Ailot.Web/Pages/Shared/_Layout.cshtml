@@ -88,15 +88,16 @@
     <style>
         .header-account { display: flex; align-items: center; gap: 8px; }
         @@media (min-width: 900px) { .header-account { order: 10; } }
-        .header-logout { margin: 0; }
-        .header-logout button {
+        .header-logout {
             display: inline-flex; align-items: center; justify-content: center;
             min-width: 44px; min-height: 44px; padding: 0 12px;
-            border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
-            font-family: var(--font-mono); font-size: 11px;
+            border: 1px solid var(--line); background: transparent; color: var(--ink);
+            cursor: pointer; font-family: var(--font-mono); font-size: 11px;
             letter-spacing: calc(.08em * var(--label-spread)); text-transform: uppercase;
+            text-decoration: none;
         }
-        .header-logout button:hover { border-color: var(--accent); color: var(--accent-ink); }
+        .header-logout[hidden] { display: none; }
+        .header-logout:hover { border-color: var(--accent); color: var(--accent-ink); }
     </style>
 </head>
 <body class="@ViewData["BodyClass"]">
@@ -128,12 +129,11 @@
                     <svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg>
                     <span class="header-label">Кабинет</span>
                 </a>
-                @if (Context.User.Identity?.IsAuthenticated == true)
-                {
-                    <form method="post" asp-page="/Account/Logout" class="header-logout">
-                        <button type="submit">Выйти</button>
-                    </form>
-                }
+                @* Выход в шапке: страницы витрины лежат в выходном кеше, поэтому разметка
+                   одинаковая для всех, а состояние входа подтягивает скрипт внизу страницы
+                   некэшируемым запросом /account/state. Ссылка, а не форма: antiforgery-маркер
+                   в закешированной странице оказался бы чужим. *@
+                <a class="header-logout" href="/account/logout" data-header-logout hidden>Выйти</a>
             </div>
             <div class="header-panel" id="site-nav" data-nav-panel>
                 <nav class="main-nav" aria-label="Разделы">
@@ -258,6 +258,22 @@
             }).catch(function () { });
         });
     }
+    // Кнопка выхода в шапке: страницы витрины кешируются, поэтому состояние входа
+    // спрашивается отдельным некэшируемым запросом, а не рисуется сервером.
+    (function () {
+        var controls = document.querySelectorAll('[data-header-logout]');
+        if (!controls.length) {
+            return;
+        }
+        fetch('/account/state', { headers: { 'Accept': 'application/json' }, cache: 'no-store', credentials: 'same-origin' })
+            .then(function (response) { return response.ok ? response.json() : null; })
+            .then(function (state) {
+                if (state && state.authenticated) {
+                    controls.forEach(function (control) { control.hidden = false; });
+                }
+            })
+            .catch(function () { /* без ответа кнопка не показывается */ });
+    })();
 </script>
 </body>
 </html>

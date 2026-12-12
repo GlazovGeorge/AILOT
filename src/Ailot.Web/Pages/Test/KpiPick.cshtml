@@ -1,0 +1,78 @@
+@page
+@model Ailot.Web.Pages.Test.KpiPickModel
+@{
+    ViewData["Title"] = "Подбор KPI — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Подбор KPI</span>
+        <span class="sys-tag sys-tag-ex">метрики и baseline</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Какие метрики подходят задаче</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Площадка предлагает метрики, способ замера baseline и подсказку цели; выбранная метрика применяется к пилоту как согласованный порог KPI.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.AppliedMessage is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.AppliedMessage</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" asp-page-handler="Suggest">
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Описание задачи</label>
+                <textarea asp-for="BriefInput" class="sys-input" rows="4" style="width:100%"></textarea>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Предложить метрики</button>
+        </form>
+    </div>
+    @if (Model.Suggestions.Count > 0)
+    {
+        <form method="post" asp-page-handler="Apply">
+            <input type="hidden" asp-for="BriefInput" />
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-sub" style="margin-bottom:8px">Применить к пилоту</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <div class="sys-field" style="margin:0;min-width:260px">
+                        <label class="sys-b sys-small">Пилот</label>
+                        <select asp-for="SelectedPilotId" class="sys-input">
+                            @foreach (var pilot in Model.Pilots)
+                            {
+                                <option value="@pilot.Id">@pilot.Title · @pilot.Status</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Порог</label>
+                        <input asp-for="ThresholdValueInput" class="sys-input" style="max-width:120px" placeholder="30" />
+                    </div>
+                    <div class="sys-field" style="margin:0;min-width:150px">
+                        <label class="sys-b sys-small">Направление</label>
+                        <select asp-for="Direction" class="sys-input">
+                            <option value="AtLeast">не ниже</option>
+                            <option value="AtMost">не выше</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            @foreach (var suggestion in Model.Suggestions)
+            {
+                <label class="sys-card" style="display:block;margin-bottom:10px;cursor:pointer">
+                    <div class="sys-spread" style="margin-bottom:6px">
+                        <div class="sys-b">
+                            <input type="radio" name="Metric" value="@suggestion.Metric" data-unit="@suggestion.Unit" checked="@(Model.Metric == suggestion.Metric)" onchange="document.getElementById('MetricUnit').value = this.dataset.unit" />
+                            @suggestion.Metric, @suggestion.Unit
+                        </div>
+                        <span class="sys-chip">сигнал: @suggestion.Signal</span>
+                    </div>
+                    <div class="sys-small sys-muted">Baseline: @suggestion.BaselineHint</div>
+                    <div class="sys-small sys-muted">Цель: @suggestion.TargetHint</div>
+                </label>
+            }
+            <input type="hidden" id="MetricUnit" name="MetricUnit" value="@Model.MetricUnit" />
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Применить метрику к пилоту</button>
+        </form>
+    }
+    <div class="sys-small sys-faint">Подбор шаблонный по ключевым словам: ИИ-модель не подключена. Применение меняет согласованный порог KPI пилота — дальше обычный замер факта и автоприёмка по порогу.</div>
+</section>

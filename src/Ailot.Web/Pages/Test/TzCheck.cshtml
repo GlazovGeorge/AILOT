@@ -1,0 +1,53 @@
+@page
+@model Ailot.Web.Pages.Test.TzCheckModel
+@{
+    ViewData["Title"] = "Проверка ТЗ — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Проверка ТЗ</span>
+        <span class="sys-tag sys-tag-ex">полнота критериев</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Что в ТЗ пропущено или размыто</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Проверка ищет обязательные разделы, измеримый KPI, срок и слова, за которыми нет критериев. Замечания — с предложением, что дописать.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px">
+            <div class="sys-field" style="margin:0;min-width:340px">
+                <label class="sys-b sys-small">Черновик с ТЗ</label>
+                <select name="draftId" class="sys-input" onchange="this.form.submit()">
+                    @foreach (var draft in Model.Drafts)
+                    {
+                        <option value="@draft.Id" selected="@(Model.CurrentDraftId == draft.Id)">@draft.Title</option>
+                    }
+                </select>
+            </div>
+        </form>
+        <form method="post">
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Текст ТЗ</label>
+                <textarea asp-for="TzInput" class="sys-input" rows="16" style="width:100%;font-family:monospace;font-size:12.5px"></textarea>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Проверить ТЗ</button>
+        </form>
+    </div>
+    @if (Model.Report is { } report)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div class="sys-sub" style="margin:0">Оценка полноты: @report.Score из 100</div>
+                <span class="sys-chip">ошибок: @report.ErrorCount · предупреждений: @report.WarningCount</span>
+            </div>
+        </div>
+        @foreach (var finding in report.Findings)
+        {
+            <div class="sys-card" style="margin-bottom:10px">
+                <div class="sys-spread" style="margin-bottom:4px">
+                    <div class="sys-b">@finding.Title</div>
+                    <span class="sys-pill @(finding.Severity == "error" ? "sys-st-run" : finding.Severity == "warning" ? "sys-st-gray" : "sys-st-ok")"><span class="dot"></span>@(finding.Severity == "error" ? "ошибка" : finding.Severity == "warning" ? "предупреждение" : "ок")</span>
+                </div>
+                <div class="sys-small sys-muted">@finding.Advice</div>
+            </div>
+        }
+    }
+    <div class="sys-small sys-faint">Проверка шаблонная по чек-листу: ИИ-модель не подключена, смысловые противоречия ловятся только по явным словам. Замечания не правят ТЗ автоматически.</div>
+</section>

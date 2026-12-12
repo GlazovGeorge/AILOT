@@ -1,0 +1,125 @@
+@page "/console/solutions/new"
+@model Ailot.Web.Pages.Console.Solutions.NewModel
+@using Ailot.Domain
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новое решение";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Решения", "/console/solutions"), ("Новое решение", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Карточка") };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<h1>Новое решение</h1>
+
+<p class="cs-hint">Карточка заводится у активного разработчика. Фотографии, варианты и документы
+    добавляются в его кабинете после первого сохранения.</p>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => "?tab=general")">
+        <label class="required-label">
+            Название
+            <input asp-for="Input.Name" required maxlength="200" />
+        </label>
+        <div class="form-row">
+            <label>
+                Адрес страницы
+                <input asp-for="Input.Slug" maxlength="100" placeholder="например: ai-audit" />
+                <span class="field-hint">Необязательно — без него адрес вырабатывается из названия.</span>
+            </label>
+            <label>
+                Артикул
+                <input asp-for="Input.Sku" maxlength="80" />
+            </label>
+        </div>
+        <div class="form-row">
+            <label class="required-label">
+                Разработчик
+                <select asp-for="Input.SellerId">
+                    <option value="">— выберите —</option>
+                    @foreach (var seller in Model.Sellers)
+                    {
+                        <option value="@seller.Id">@seller.Name</option>
+                    }
+                </select>
+            </label>
+            <label class="required-label">
+                Категория
+                <select asp-for="Input.CategoryId">
+                    <option value="">— выберите —</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id">@category.Name</option>
+                    }
+                </select>
+            </label>
+        </div>
+        <label>
+            Краткое описание
+            <textarea asp-for="Input.ShortDescription" maxlength="500"></textarea>
+        </label>
+        <label>
+            Развёрнутое описание (HTML: абзацы, списки, таблицы)
+            <textarea asp-for="Input.DescriptionHtml"></textarea>
+            <span class="field-hint">Разрешены абзацы, списки, таблицы, заголовки h2–h4 и ссылки; скрипты вырезаются.</span>
+        </label>
+        <div class="form-row">
+            <label class="required-label">
+                Цена, ₽
+                <input asp-for="Input.Price" required inputmode="decimal" />
+            </label>
+            <label>
+                Остаток на складе
+                <input asp-for="Input.StockQuantity" type="number" min="0" />
+            </label>
+            <label>
+                Наличие
+                <select asp-for="Input.Availability">
+                    <option value="InStock">Со склада — по остатку</option>
+                    <option value="MadeToOrder">Под заказ — остаток не важен</option>
+                </select>
+            </label>
+            <label>
+                Срок, дней
+                <input asp-for="Input.LeadTimeDays" type="number" min="1" max="365" />
+            </label>
+        </div>
+        <label>
+            Производитель
+            <input asp-for="Input.Manufacturer" maxlength="120" />
+        </label>
+        <fieldset>
+            <legend>Реестровые атрибуты</legend>
+            <label>
+                Отрасль
+                <input asp-for="Input.Industry" maxlength="120" />
+            </label>
+            <label>
+                Стек технологий
+                <input asp-for="Input.Stack" maxlength="300" />
+            </label>
+            <label>
+                Зрелость
+                <input asp-for="Input.Maturity" maxlength="60" placeholder="пилот, продукт, тираж" />
+            </label>
+            <label>
+                Ограничения
+                <textarea asp-for="Input.Limitations" maxlength="500"></textarea>
+            </label>
+        </fieldset>
+        <label>
+            <input asp-for="Input.IsActive" type="checkbox" />
+            Опубликовано — видно на витрине
+        </label>
+    </card-shell>
+</form>

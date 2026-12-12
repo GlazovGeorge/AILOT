@@ -1,0 +1,38 @@
+@page "/console/solutions/{id:int}/delete"
+@model Ailot.Web.Pages.Console.Solutions.DeleteModel
+@{
+    ViewData["Title"] = "Удаление решения";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Решения", "/console/solutions"),
+        (Model.ProductName, $"/console/solutions/{Model.ProductId}"), ("Удаление", null),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<h1>Удалить решение «@Model.ProductName»?</h1>
+
+<div class="confirm-page">
+    <p>Действие необратимо: удаляются карточка, варианты и фотографии (файлы с диска тоже).
+        Решение, которое уже фигурирует в заявках, удалить нельзя — его снимают с витрины,
+        история покупок сохраняется.</p>
+    <p class="cs-hint">Заявок с этим решением: @Model.OrderCount · фотографий: @Model.ImageCount</p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <partial name="_ErrorState" model="Model.Error" />
+    }
+
+    <form method="post" class="confirm-form">
+        <label>
+            Чтобы подтвердить, наберите название решения точно как оно есть:
+            <strong>@Model.ProductName</strong>
+            <input asp-for="Confirmation" required autocomplete="off" />
+        </label>
+        <button type="submit" class="btn-danger">Удалить решение</button>
+        <a href="/console/solutions/@Model.ProductId">Отмена</a>
+    </form>
+</div>

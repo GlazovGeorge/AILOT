@@ -25,6 +25,9 @@ public class DetailsModel(
     /// <summary>Право менять состояние: при нём показываются формы действий и ссылки правки/удаления.</summary>
     public bool CanManage { get; private set; }
 
+    /// <summary>Право заводить карточки решений — ссылка «создать решение» в блоке решений.</summary>
+    public bool CanCreateSolution { get; private set; }
+
     public SellerConsoleProfile? Seller { get; private set; }
 
     [TempData]
@@ -42,6 +45,7 @@ public class DetailsModel(
         }
 
         CanManage = await consoleAccess.HasAsync(CurrentUserId, ConsolePermissions.SellersManage, cancellationToken);
+        CanCreateSolution = await consoleAccess.HasAsync(CurrentUserId, ConsolePermissions.ProductsEdit, cancellationToken);
         Seller = await sellerAdmin.GetProfileAsync(id, cancellationToken);
         return Seller is null ? NotFound() : Page();
     }

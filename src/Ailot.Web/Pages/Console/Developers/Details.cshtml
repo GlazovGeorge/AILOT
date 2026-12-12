@@ -156,7 +156,12 @@ else if (Model.Seller is { } seller)
                     {
                         <p class="cs-hint">Показаны первые @seller.Products.Count из @seller.ProductCount — полный список в разделе «Решения».</p>
                     }
-                    <p><a href="/console/solutions?sellerId=@seller.Id">Все решения разработчика →</a></p>
+                    <p><a href="/console/solutions?sellerId=@seller.Id">Все решения разработчика →</a>
+                        @if (Model.CanCreateSolution)
+                        {
+                            <span> · <a href="/console/solutions/new?sellerId=@seller.Id">Создать решение →</a></span>
+                        }
+                    </p>
                 }
             </section>
 

@@ -27,6 +27,23 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>KPI templates of the platform: ready metrics with thresholds, a settings list.</summary>
     public IReadOnlyList<(string Metric, string Threshold)> KpiTemplates { get; private set; } = [];
 
+    /// <summary>Baseline entered by the customer.</summary>
+    [BindProperty]
+    public string BaselineInput { get; set; } = string.Empty;
+
+    /// <summary>Records the baseline measurement of the pilot.</summary>
+    public async Task<IActionResult> OnPostBaselineAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && !string.IsNullOrWhiteSpace(BaselineInput))
+        {
+            pilot.SetBaseline(BaselineInput);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot");
+    }
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         SlaAnswerHours = configuration.GetValue("Platform:SlaAnswerHours", 24);

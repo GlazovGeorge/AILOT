@@ -117,6 +117,20 @@ public sealed class Pilot
     /// <summary>Number of finished stages, from 0 to <see cref="StageCount"/>.</summary>
     public int StagesDone { get; private set; }
 
+    /// <summary>Baseline measurement before the pilot: metrics and how they were obtained.</summary>
+    public string? Baseline { get; private set; }
+
+    /// <summary>Records the baseline; without it the KPI fact cannot be judged.</summary>
+    public void SetBaseline(string baseline)
+    {
+        if (string.IsNullOrWhiteSpace(baseline))
+        {
+            throw new ArgumentException("Baseline не может быть пустым.", nameof(baseline));
+        }
+
+        Baseline = baseline.Trim();
+    }
+
     /// <summary>Marks the next stage as finished; only a running pilot has stages.</summary>
     public void AdvanceStage(DateTime updatedAtUtc)
     {

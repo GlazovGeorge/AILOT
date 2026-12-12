@@ -22,6 +22,14 @@
         <div class="sys-small sys-muted" style="margin-bottom:16px">@pilot.Title</div>
         <div class="sys-card" style="margin-bottom:16px">
             <div class="sys-kv"><span class="k">KPI</span><span class="v">@pilot.Kpi</span></div>
+            @if (pilot.Baseline is null)
+            {
+                <div class="sys-note sys-note-warn" style="margin-top:12px"><div>Baseline не зафиксирован: без метрик «до» KPI не считается. Вернитесь в карточку пилота и сохраните baseline.</div></div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Baseline</span><span class="v">@pilot.Baseline</span></div>
+            }
             <div class="sys-kv"><span class="k">Статус</span><span class="v">
                 @if (pilot.Status == Ailot.Domain.PilotStatus.Confirmed) { <span class="sys-pill sys-st-ok"><span class="dot"></span>Подтверждён</span> }
                 else if (pilot.Status == Ailot.Domain.PilotStatus.Running) { <span class="sys-pill sys-st-amber"><span class="dot"></span>Ожидает подписей</span> }

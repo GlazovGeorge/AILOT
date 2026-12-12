@@ -101,6 +101,24 @@
                 <div class="sys-kv"><span class="k">@template.Metric</span><span class="v">@template.Threshold</span></div>
             }
         </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Baseline до пилота</div>
+            @if (pilot.Baseline is null)
+            {
+                <form method="post" asp-page-handler="Baseline">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field">
+                        <label class="sys-b sys-small">Метрики до пилота и способ замера</label>
+                        <textarea asp-for="BaselineInput" class="sys-input" rows="2"></textarea>
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit" style="margin-top:8px">Сохранить baseline</button>
+                </form>
+            }
+            else
+            {
+                <div class="sys-small">@pilot.Baseline</div>
+            }
+        </div>
 @*keep*@
         </div>
         @if (pilot.MentorUserId is not null)

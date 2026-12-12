@@ -147,6 +147,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Published post-pilot reports.</summary>
     public DbSet<PilotReport> PilotReports => Set<PilotReport>();
 
+    /// <summary>Verification of executors: legal form, requisites and the account owner.</summary>
+    public DbSet<ExecutorVerification> ExecutorVerifications => Set<ExecutorVerification>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

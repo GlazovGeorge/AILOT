@@ -1,19 +1,24 @@
 using Ailot.Application;
 using Ailot.Domain;
+using Ailot.Infrastructure.Persistence;
 using Ailot.Web.Caching;
 using Ailot.Web.Catalog;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.AspNetCore.OutputCaching;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 
 namespace Ailot.Web.Pages;
 
 [OutputCache(PolicyName = "Seller")]
 [EnableRateLimiting("dynamic")]
-public class SellerModel(ISellerQueries sellerQueries, ICatalogQueries catalogQueries) : PageModel
+public class SellerModel(ISellerQueries sellerQueries, ICatalogQueries catalogQueries, AilotDbContext db) : PageModel
 {
     public Seller Seller { get; private set; } = null!;
+
+    /// <summary>Verification record of the executor, if submitted.</summary>
+    public ExecutorVerification? Verification { get; private set; }
 
     public Paged<Product> Products { get; private set; } = null!;
 
@@ -43,6 +48,8 @@ public class SellerModel(ISellerQueries sellerQueries, ICatalogQueries catalogQu
 
         Seller = seller;
         (Products, Facets, Prices) = listing.Value;
+        Verification = await db.ExecutorVerifications
+            .FirstOrDefaultAsync(verification => verification.SellerId == seller.Id, cancellationToken);
         HttpContext.AddCacheTag($"seller:{seller.Slug.Value}");
 
         ViewData["Title"] = $"{seller.Name} — товары и условия";

@@ -20,6 +20,38 @@
     <p>@Model.Seller.Description</p>
 }
 
+@if (Model.Verification is { } verification)
+{
+    <section>
+        <h2>Проверка исполнителя</h2>
+        @if (verification.Status == Ailot.Domain.ExecutorVerificationStatus.Verified)
+        {
+            <p class="sys-chips">
+                <span class="sys-pill sys-st-ok"><span class="dot"></span>исполнитель проверен</span>
+                <span class="sys-chip">реквизиты и личность владельца подтверждены</span>
+            </p>
+        }
+        else if (verification.Status == Ailot.Domain.ExecutorVerificationStatus.Pending)
+        {
+            <p class="sys-chips"><span class="sys-pill sys-st-amber"><span class="dot"></span>реквизиты на проверке</span></p>
+        }
+        else
+        {
+            <p class="sys-chips"><span class="sys-pill sys-st-bad"><span class="dot"></span>реквизиты не подтверждены</span></p>
+        }
+        <p class="sys-small sys-muted">
+            Юрформа: @(verification.LegalForm switch
+            {
+                Ailot.Domain.ExecutorLegalForm.Company => "юридическое лицо",
+                Ailot.Domain.ExecutorLegalForm.IndividualEntrepreneur => "ИП",
+                Ailot.Domain.ExecutorLegalForm.SelfEmployed => "самозанятый",
+                _ => "физическое лицо",
+            })
+            · ИНН @verification.Inn · ОГРН @verification.Ogrn
+        </p>
+    </section>
+}
+
 @if (!string.IsNullOrWhiteSpace(Model.Seller.PaymentTerms))
 {
     <section>

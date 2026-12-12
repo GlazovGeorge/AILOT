@@ -12,6 +12,12 @@ namespace Ailot.Infrastructure.Catalog;
 /// </summary>
 public static class PilotSeeder
 {
+    /// <summary>
+    /// Executor id used when the fresh database has no signed-up user yet: the pilots and the cases are the
+    /// demo content of the prototype and must be visible before anybody registers.
+    /// </summary>
+    private const string DemoExecutorUserId = "demo-executor";
+
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
         var db = services.GetRequiredService<AilotDbContext>();
@@ -20,14 +26,11 @@ public static class PilotSeeder
         {
             await EnsureDraftPilotAsync(db, cancellationToken);
             await EnsureWarrantyAsync(db, configuration, cancellationToken);
+            await EnsureTaskDraftAsync(db, cancellationToken);
             return;
         }
 
-        var userId = await db.Users.Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
-        if (userId is null)
-        {
-            return;
-        }
+        var userId = await ResolveExecutorAsync(db, cancellationToken);
 
         var now = DateTime.UtcNow;
         var running = new Pilot("ИИ-ассистент входящих обращений", "Снижение времени ответа на 40 %", userId, now);
@@ -43,6 +46,7 @@ public static class PilotSeeder
             new ConfirmedCase("ИИ-ассистент поддержки", "Время ответа −40 %", "2 недели", userId, now));
         await db.SaveChangesAsync(cancellationToken);
         await EnsureWarrantyAsync(db, configuration, cancellationToken);
+        await EnsureTaskDraftAsync(db, cancellationToken);
     }
 
     /// <summary>
@@ -84,13 +88,38 @@ public static class PilotSeeder
             return;
         }
 
-        var userId = await db.Users.Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
-        if (userId is null)
+        var userId = await ResolveExecutorAsync(db, cancellationToken);
+        db.Pilots.Add(new Pilot("ИИ-отчётность для главбуха", "Закрытие месяца быстрее на 40 %", userId, DateTime.UtcNow));
+        await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// Keeps one demo task draft in the data: the matching, the estimate and the TZ screens need a brief to
+    /// show before the visitor creates their own.
+    /// </summary>
+    private static async Task EnsureTaskDraftAsync(AilotDbContext db, CancellationToken cancellationToken)
+    {
+        if (await db.TaskDrafts.AnyAsync(cancellationToken))
         {
             return;
         }
 
-        db.Pilots.Add(new Pilot("ИИ-отчётность для главбуха", "Закрытие месяца быстрее на 40 %", userId, DateTime.UtcNow));
+        db.TaskDrafts.Add(new TaskDraft(
+            "Сократить время ответа клиенту",
+            "Долгий первый ответ на заявку\nМенеджеры перегружены ручными ответами",
+            "ИИ-ассистент первой линии с передачей сложных обращений оператору",
+            "Ответ в 3 раза быстрее",
+            null,
+            DateTime.UtcNow));
         await db.SaveChangesAsync(cancellationToken);
+    }
+
+    /// <summary>
+    /// First signed-up user as the executor, or the demo executor id on a fresh database.
+    /// </summary>
+    private static async Task<string> ResolveExecutorAsync(AilotDbContext db, CancellationToken cancellationToken)
+    {
+        var userId = await db.Users.Select(u => u.Id).FirstOrDefaultAsync(cancellationToken);
+        return userId ?? DemoExecutorUserId;
     }
 }

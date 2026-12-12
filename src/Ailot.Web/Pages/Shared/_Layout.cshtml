@@ -217,7 +217,19 @@
 <script>
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-            navigator.serviceWorker.register('/sw.js').catch(function () { });
+            navigator.serviceWorker.register('/sw.js').then(function (registration) {
+                registration.update().catch(function () { });
+            }).catch(function () { });
+        });
+    }
+    // Старые кеши service worker (до v2) могли держать страницу входа с просроченным
+    // antiforgery-токеном — чистим их в любой открытой вкладке, как только загрузилась новая версия.
+    if ('caches' in window) {
+        window.addEventListener('load', function () {
+            caches.keys().then(function (keys) {
+                keys.filter(function (key) { return key !== 'ailot-v2'; })
+                    .forEach(function (key) { caches.delete(key); });
+            }).catch(function () { });
         });
     }
 </script>

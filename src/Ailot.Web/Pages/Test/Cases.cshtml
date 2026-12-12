@@ -25,6 +25,12 @@
                 <div class="sys-kv"><span class="k">Результат KPI</span><span class="v" style="color:var(--sys-ok);font-weight:600">@item.Result</span></div>
                 <div class="sys-kv"><span class="k">Срок</span><span class="v">@item.Term</span></div>
                 <div class="sys-kv"><span class="k">Дата</span><span class="v">@item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+                @if (Model.ReportsByCase.TryGetValue(item.Id, out var report))
+                {
+                    <div class="sys-small" style="margin-top:8px">
+                        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/PilotReport?pilotId=@report.PilotId">Пост-пилотный отчёт</a>
+                    </div>
+                }
             </div>
         }
     </div>

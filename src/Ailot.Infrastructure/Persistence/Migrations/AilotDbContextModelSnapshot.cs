@@ -1105,6 +1105,55 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("PilotDocuments", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.PilotReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Baseline")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("Conclusion")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("ConfirmedCaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CustomerSignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("ExecutorSignedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kpi")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("PilotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("PublishedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PilotId")
+                        .IsUnique();
+
+                    b.ToTable("PilotReports", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.PilotVariant", b =>
                 {
                     b.Property<Guid>("Id")

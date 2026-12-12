@@ -144,6 +144,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Variants (groups) of A/B pilots.</summary>
     public DbSet<PilotVariant> PilotVariants => Set<PilotVariant>();
 
+    /// <summary>Published post-pilot reports.</summary>
+    public DbSet<PilotReport> PilotReports => Set<PilotReport>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

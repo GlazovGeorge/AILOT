@@ -576,6 +576,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
                 pilot.StartWarranty(warrantyDays, DateTime.UtcNow);
             }
 
+            await PilotReportPublisher.PublishAsync(db, pilot, DateTime.UtcNow, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
         }
 

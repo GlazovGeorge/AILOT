@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Ailot.Domain;
+using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -220,20 +221,15 @@ public sealed partial class KpiModel(AilotDbContext db) : PageModel
             : KpiDirection.AtLeast;
 
     /// <summary>
-    /// Once both sides signed, the confirmed case is written into the executor's profile exactly once:
-    /// the reputation of the platform is built from confirmed results, never from reviews.
+    /// Once both sides signed, the confirmed case is written into the executor's profile exactly once
+    /// and the post-pilot report is published: the reputation is built from confirmed results, never
+    /// from reviews.
     /// </summary>
-    private async Task CompleteAsync(Pilot pilot, CancellationToken cancellationToken)    {
+    private async Task CompleteAsync(Pilot pilot, CancellationToken cancellationToken)
+    {
         if (pilot.Status == PilotStatus.Confirmed)
         {
-            var exists = await db.ConfirmedCases.AnyAsync(
-                c => c.ExecutorUserId == pilot.ExecutorUserId && c.Title == pilot.Title,
-                cancellationToken);
-            if (!exists)
-            {
-                db.ConfirmedCases.Add(new ConfirmedCase(
-                    pilot.Title, pilot.Kpi, "по пилоту", pilot.ExecutorUserId, DateTime.UtcNow));
-            }
+            await PilotReportPublisher.PublishAsync(db, pilot, DateTime.UtcNow, cancellationToken);
         }
 
         await db.SaveChangesAsync(cancellationToken);

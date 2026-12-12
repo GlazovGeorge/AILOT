@@ -101,6 +101,8 @@
         .header-logout:hover { border-color: var(--accent); color: var(--accent-ink); }
     </style>
     <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market-home.css" asp-append-version="true" />
 </head>
 <body class="@ViewData["BodyClass"]">
     <a class="skip-link" href="#main-content">К содержимому</a>
@@ -128,6 +130,7 @@
                 <span class="header-label">Меню</span>
             </button>
             <div class="header-account">
+                <partial name="_AiAnalystLaunch" />
                 <a class="header-cart" href="/cabinet" aria-label="Личный кабинет">
                     <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20v-1.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                     <span class="header-label">Кабинет</span>
@@ -142,7 +145,6 @@
             <div class="header-panel" id="site-nav" data-nav-panel>
                 <nav class="main-nav" aria-label="Разделы">
                     <a asp-page="/Index" aria-current="@NavCurrent("/")">Главная</a>
-                    <a href="/#diagnostic">Диагностика</a>
                     <a asp-page="/Catalog" aria-current="@NavCurrent("/catalog")">Каталог</a>
                     <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Исполнители</a>
                     <a asp-page="/Manufacturers" aria-current="@NavCurrent("/manufacturers")">Разработчики</a>
@@ -162,6 +164,7 @@
     <main id="main-content" class="container">
         @RenderBody()
     </main>
+    <partial name="_AiAnalystDialog" />
     <footer class="site-footer">
         <div class="container">
             <div class="footer-cols">
@@ -243,6 +246,7 @@
     <script src="~/js/element-inspector.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 <script>

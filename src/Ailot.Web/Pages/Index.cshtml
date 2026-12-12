@@ -1,102 +1,55 @@
 @page
 @model Ailot.Web.Pages.IndexModel
+@using Ailot.Web.ViewModels
 @{
-    ViewData["Title"] = "ИИ, который работает на ваш бизнес";
-    ViewData["Description"] = "AILOT — платформа осознанного внедрения ИИ: диагностика, подбор решений и пилот с измеримым результатом.";
-    ViewData["BodyClass"] = "modern-home";
+    ViewData["Title"] = Model.SelectedCategory?.Name ?? "Готовые ИИ-решения для бизнеса";
+    ViewData["Description"] = "Каталог готовых ИИ-решений для бизнеса: сравните предложения, цены и исполнителей на AILOT.";
+    ViewData["BodyClass"] = "modern-home home-market-page";
 }
 
-@section Styles {
-    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
-}
-<div class="hn">
+<div class="home-market" data-analyst-first-visit>
+    <section class="market-lead" aria-labelledby="market-title">
+        <div>
+            <span class="market-eyebrow"><span class="market-live-dot" aria-hidden="true"></span> Маркетплейс внедрения ИИ</span>
+            <h1 id="market-title">Готовые ИИ-решения<br class="market-title-break" /> для вашего бизнеса.</h1>
+            <p>Выбирайте продукты, сравнивайте предложения и запускайте пилот с измеримым результатом.</p>
+        </div>
+        <a href="/?analyst=open" data-analyst-open class="market-assistant">
+            <span class="market-assistant-icon" aria-hidden="true">✦</span>
+            <span><strong>Не знаете, что выбрать?</strong><small>Задайте вопрос ИИ-аналитику бесплатно</small></span>
+            <span class="market-assistant-arrow" aria-hidden="true">↗</span>
+        </a>
+    </section>
 
-        <section class="hn-wrap hn-hero" aria-labelledby="hero-title">
-            <div class="hn-hero-copy">
-                <span class="hn-eyebrow"><span class="hn-status-dot"></span> Платформа внедрения ИИ</span>
-                <h1 id="hero-title">ИИ, который работает<br class="hn-desktop-break" /> <span>на ваш бизнес.</span></h1>
-                <p>Найдите, где ИИ действительно принесёт пользу. AILOT поможет сформулировать задачу, подобрать исполнителя и двигаться к измеримому результату.</p>
-                <div class="hn-hero-actions">
-                    <a class="hn-button" href="#diagnostic">Начать диагностику <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-                    <a class="hn-button hn-button-secondary" href="/catalog">Смотреть решения <span aria-hidden="true">↗</span></a>
-                </div>
-                <p class="hn-hero-note"><span>✓</span> Бесплатная первичная диагностика <span class="hn-note-separator"></span> Без сложного ТЗ</p>
-            </div>
-            <div class="hn-hero-visual" aria-label="Пример пути от задачи к решению">
-                <div class="hn-visual-grid" aria-hidden="true"></div>
-                <div class="hn-orbit hn-orbit-1" aria-hidden="true"></div><div class="hn-orbit hn-orbit-2" aria-hidden="true"></div>
-                <div class="hn-visual-top"><span><i></i> AILOT / АНАЛИТИК</span><span>ПРИМЕР</span></div>
-                <div class="hn-preview">
-                    <div class="hn-preview-header"><div class="hn-preview-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8M18.4 5.6l-2.8 2.8m-7.2 7.2-2.8 2.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div><div><strong>Диагностика бизнеса</strong><small>От гипотезы к решению</small></div><span class="hn-preview-pill">Анализ</span></div>
-                    <div class="hn-preview-divider"></div>
-                    <div class="hn-preview-task"><span>ВАША ЗАДАЧА</span><strong>Ускорить обработку заявок клиентов</strong><div><i></i> Потенциал автоматизации</div></div>
-                    <div class="hn-preview-label">ПОДХОДЯЩИЕ НАПРАВЛЕНИЯ <span>01 / 02</span></div>
-                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-mint"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><strong>Поддержка клиентов</strong><small>ИИ-ассистент для обращений</small></div><span class="hn-preview-arrow">↗</span></div>
-                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-blue"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17V7m0 10h14M8 13l4-4 3 3 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Аналитика процессов</strong><small>Измерение эффективности</small></div><span class="hn-preview-arrow">↗</span></div>
-                </div>
-                <div class="hn-visual-bottom"><span>Задача</span><i></i><span>Решение</span><i></i><span>Результат</span></div>
-            </div>
-        </section>
+    <nav class="market-categories" aria-label="Категории решений">
+        <a class="market-category @(Model.SelectedCategory is null ? "is-active" : "")" href="/" aria-current="@(Model.SelectedCategory is null ? "page" : null)">Все решения <span>@Model.ProductCount</span></a>
+        @foreach (var category in Model.Categories)
+        {
+            var selected = Model.SelectedCategory?.Id == category.Id;
+            <a class="market-category @(selected ? "is-active" : "")" asp-page="/Index" asp-route-category="@category.Slug.Value" aria-current="@(selected ? "page" : null)">@category.Name</a>
+        }
+    </nav>
 
-        <section class="hn-trust" aria-label="Принципы платформы">
-            <div class="hn-wrap hn-trust-inner">
-                <span class="hn-trust-title">В центре — эффект для бизнеса</span>
-                <span><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 8 3v6c0 4.2-3.6 7-8 9-4.4-2-8-4.8-8-9V6l8-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.4 2.4 4.7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Проверка исполнителей</span>
-                <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Измеримые KPI</span>
-                <span><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8V6a4 4 0 1 1 8 0v2m-4 5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Пилот до внедрения</span>
+    <section class="market-showcase" aria-labelledby="showcase-title">
+        <div class="market-showcase-head">
+            <div>
+                <h2 id="showcase-title">@(Model.SelectedCategory?.Name ?? "Новые решения")</h2>
+                <p>Предложения от исполнителей AILOT · подборка из каталога</p>
             </div>
-        </section>
-
-        <section class="hn-wrap hn-market" aria-labelledby="market-title">
-            <div class="hn-market-intro"><div><span class="hn-eyebrow hn-blue">ВОЗМОЖНОСТИ AILOT</span><h2 id="market-title">Решения для вашего бизнеса.</h2></div><a href="/catalog" class="hn-text-link">Весь каталог <span>↗</span></a></div>
-            <div class="hn-market-grid">
-                @foreach (var category in Model.Categories)
-                {
-                    <a class="hn-market-category" asp-page="/Category" asp-route-slug="@category.Slug"><span>@category.Name</span><span aria-hidden="true">↗</span></a>
-                }
-            </div>
-            <div class="hn-live-stats" aria-label="Показатели площадки">
-                <div><strong>@Model.ProductCount</strong><span>решений в каталоге</span></div>
-                <div><strong>@Model.ImplementedSolutions</strong><span>подтверждённых кейсов</span></div>
-                <div><strong>@Model.AttestedExecutors</strong><span>проверенных исполнителей</span></div>
-            </div>
-        </section>
-
-        <section class="hn-wrap hn-diagnostic" id="diagnostic" aria-labelledby="diagnostic-title">
-            <div class="hn-diagnostic-copy"><span class="hn-eyebrow hn-blue">01 / ДИАГНОСТИКА</span><h2 id="diagnostic-title">Начнём с вашей задачи.</h2><p>Расскажите о компании или опишите процесс, который хочется улучшить. Сформулируем гипотезы и предложим направления из каталога.</p><p class="hn-diagnostic-note">Первичный анализ основан на введённых данных. Он не заменяет экспертную оценку.</p>
-                @if (User.IsInRole(Ailot.Infrastructure.Identity.IdentityRoles.Owner))
-                {
-                    <a class="hn-text-link" href="/Test">Расширенный анализ по источникам ↗</a>
-                }
-            </div>
-            <div class="hn-form-card">
-                <form id="hn-analysis-form" method="post" action="/?handler=Analyze" novalidate>
-                    @Html.AntiForgeryToken()
-                    <label for="hn-company">Компания, сайт или ИНН <span>необязательно</span></label>
-                    <input id="hn-company" name="company" type="text" maxlength="500" placeholder="Например, example.ru" autocomplete="organization" />
-                    <label for="hn-problem">Что вы хотите улучшить? <span>необязательно, если указана компания</span></label>
-                    <textarea id="hn-problem" name="problem" rows="3" maxlength="4000" placeholder="Например, сотрудники тратят слишком много времени на ручную обработку заявок…"></textarea>
-                    <button type="submit" class="hn-button hn-form-submit">Получить рекомендации <span aria-hidden="true">→</span></button>
-                    <p class="hn-form-status" id="hn-analysis-status" role="status" aria-live="polite"></p>
-                </form>
-                <section id="hn-results" class="hn-results" hidden aria-live="polite" aria-label="Результат анализа"></section>
-                <noscript><p class="hn-form-status">Для интерактивного анализа необходимо включить JavaScript. <a href="/catalog">Открыть каталог</a>.</p></noscript>
-            </div>
-        </section>
-
-        <section class="hn-how" id="how" aria-labelledby="how-title">
-            <div class="hn-wrap"><div class="hn-section-head"><div><span class="hn-eyebrow hn-blue">02 / МАРШРУТ</span><h2 id="how-title">От задачи к результату.</h2></div><p>Понятный процесс внедрения — даже если вы впервые работаете с ИИ.</p></div>
-                <div class="hn-steps">
-                    <article class="hn-step"><span>01</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="14" cy="14" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m19.5 19.5 6 6m-11.5-15v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Диагностика</h3><p>Определяем бизнес-задачу и направления применения ИИ.</p></article>
-                    <article class="hn-step"><span>02</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="7" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 13h18M13 13v12m4-8h5m-5 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Подбор решения</h3><p>Находим подходящие продукты и команды в каталоге.</p></article>
-                    <article class="hn-step"><span>03</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M12 5h8m-6 0v9l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V5m-6 15h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Пилот</h3><p>Согласовываем ключевые показатели и проверяем подход.</p></article>
-                    <article class="hn-step"><span>04</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M6 25h20M10 21v-6m6 6V10m6 11V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Результат</h3><p>Оцениваем достигнутый эффект и принимаем решение о внедрении.</p></article>
-                </div>
-            </div>
-        </section>
-        <section class="hn-wrap hn-final"><div><span class="hn-eyebrow hn-blue">ВАШ СЛЕДУЮЩИЙ ШАГ</span><h2>Знаете, какое решение нужно?</h2><p>Изучите каталог и выберите подходящего исполнителя.</p></div><a class="hn-button" href="/catalog">Открыть каталог <span aria-hidden="true">↗</span></a></section>
-
+            <a class="market-all-link" href="@Model.CatalogUrl">@(Model.SelectedCategory is null ? "Весь каталог" : "Все в категории") <span aria-hidden="true">↗</span></a>
+        </div>
+        <partial name="_ProductGrid" model="new ProductGridViewModel(Model.Products, Model.Prices, _ => Model.CatalogUrl)" />
+        <div class="market-showcase-more">
+            <a class="btn btn-secondary" href="@Model.CatalogUrl">Смотреть все предложения <span aria-hidden="true">→</span></a>
+        </div>
+    </section>
+    <section class="market-proof" aria-label="Показатели площадки">
+        <div class="market-proof-brand"><span class="market-eyebrow">AILOT / ПЛАТФОРМА</span><strong>В центре — эффект для бизнеса.</strong></div>
+        <div><strong>@Model.ProductCount</strong><span>решений в каталоге</span></div>
+        <div><strong>@Model.ImplementedSolutions</strong><span>подтверждённых кейсов</span></div>
+        <div><strong>@Model.AttestedExecutors</strong><span>проверенных исполнителей</span></div>
+    </section>
 </div>
-@section Scripts {
-    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
-}
+<div class="hn home-process">
+    <partial name="_HomeProcess" />
+</div>

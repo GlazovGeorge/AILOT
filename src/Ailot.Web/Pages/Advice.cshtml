@@ -5,7 +5,7 @@
     ViewData["Title"] = "Подбор";
 }
 
-<header class="market-page-head"><div><span class="market-eyebrow">AILOT / РЕКОМЕНДАЦИИ</span><h1>Подбор по запросу</h1></div><a class="btn btn-secondary" href="/#diagnostic">Новая диагностика ↗</a></header>
+<header class="market-page-head"><div><span class="market-eyebrow">AILOT / РЕКОМЕНДАЦИИ</span><h1>Подбор по запросу</h1></div><a class="btn btn-secondary" href="/?analyst=open" data-analyst-open>Новая диагностика ↗</a></header>
 @if (!string.IsNullOrWhiteSpace(Model.Query))
 {
     <p>По запросу «@Model.Query»:</p>

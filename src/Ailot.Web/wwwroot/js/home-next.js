@@ -2,15 +2,96 @@
     'use strict';
 
     const form = document.getElementById('hn-analysis-form');
-    if (!form) return;
+    const dialog = document.getElementById('ai-analyst');
+    if (!form || !dialog || typeof dialog.showModal !== 'function') return;
+    const intro = dialog.querySelector('[data-analyst-intro]');
+    const diagnostic = dialog.querySelector('[data-analyst-diagnostic]');
+    const ownerLink = dialog.querySelector('[data-analyst-owner]');
     const company = document.getElementById('hn-company');
     const problem = document.getElementById('hn-problem');
     const status = document.getElementById('hn-analysis-status');
     const results = document.getElementById('hn-results');
     const submit = form.querySelector('button[type="submit"]');
-    const token = form.querySelector('input[name="__RequestVerificationToken"]');
     let lastPayload = null;
     let busy = false;
+    let opener = null;
+    let tokenRequest = null;
+    const visitKey = 'ailot-analyst-intro-v1';
+
+    function hasSeenIntro() {
+        try { if (localStorage.getItem(visitKey) === '1') return true; } catch { /* storage may be disabled */ }
+        try { if (sessionStorage.getItem(visitKey) === '1') return true; } catch { /* storage may be disabled */ }
+        return document.cookie.split(';').some(part => part.trim() === visitKey + '=1');
+    }
+
+    function markSeen() {
+        try { localStorage.setItem(visitKey, '1'); return; } catch { /* fall back without collecting personal data */ }
+        try { sessionStorage.setItem(visitKey, '1'); } catch { /* storage may be disabled */ }
+        document.cookie = visitKey + '=1; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+
+    async function requestToken() {
+        if (!tokenRequest) {
+            tokenRequest = fetch('/?handler=AnalystToken', {
+                credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' }
+            }).then(async response => {
+                if (!response.ok) throw new Error('Не удалось подготовить анализ. Попробуйте ещё раз.');
+                const data = await response.json();
+                if (!data.requestToken) throw new Error('Не удалось подготовить анализ. Попробуйте ещё раз.');
+                ownerLink.hidden = !data.owner;
+                return data.requestToken;
+            }).finally(() => { tokenRequest = null; });
+        }
+        return tokenRequest;
+    }
+
+    function showStep(analyzeStep) {
+        intro.hidden = analyzeStep;
+        diagnostic.hidden = !analyzeStep;
+        dialog.setAttribute('aria-labelledby', analyzeStep ? 'diagnostic-title' : 'analyst-title');
+        dialog.scrollTop = 0;
+        if (analyzeStep) {
+            document.getElementById('diagnostic-title').focus();
+            requestToken().catch(() => { /* submit retries the uncached request */ });
+        } else {
+            dialog.querySelector('[data-analyst-start]').focus();
+        }
+    }
+
+    function openAnalyst(source, analyzeStep) {
+        if (dialog.open) return;
+        opener = source;
+        dialog.showModal();
+        document.documentElement.classList.add('analyst-open');
+        markSeen();
+        showStep(analyzeStep);
+    }
+
+    document.addEventListener('click', event => {
+        const target = event.target.closest('[data-analyst-open]');
+        if (!target || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        openAnalyst(target, true);
+    });
+    dialog.querySelector('[data-analyst-start]').addEventListener('click', () => showStep(true));
+    dialog.querySelector('[data-analyst-back]').addEventListener('click', () => showStep(false));
+    dialog.querySelectorAll('[data-analyst-close]').forEach(button => button.addEventListener('click', () => dialog.close()));
+    dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+    dialog.addEventListener('close', () => {
+        document.documentElement.classList.remove('analyst-open');
+        if (opener && opener.isConnected) opener.focus();
+        opener = null;
+    });
+
+    const parameters = new URLSearchParams(location.search);
+    if (parameters.get('analyst') === 'open' || location.hash === '#diagnostic') {
+        openAnalyst(null, true);
+        parameters.delete('analyst');
+        const query = parameters.toString();
+        history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + (location.hash === '#diagnostic' ? '' : location.hash));
+    } else if (document.querySelector('[data-analyst-first-visit]') && !hasSeenIntro()) {
+        window.setTimeout(() => { if (!hasSeenIntro() && !dialog.open) openAnalyst(null, false); }, 850);
+    }
 
     function node(tag, text, className) {
         const element = document.createElement(tag);
@@ -89,9 +170,11 @@
         form.setAttribute('aria-busy', 'true');
         message('Анализируем задачу и подбираем направления…');
         try {
+            const token = await requestToken();
             const response = await fetch('/?handler=Analyze', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token.value },
+                credentials: 'same-origin', cache: 'no-store',
+                headers: { 'Content-Type': 'application/json', 'RequestVerificationToken': token },
                 body: JSON.stringify(payload)
             });
             const data = await response.json().catch(() => null);
@@ -101,6 +184,12 @@
             lastPayload = payload;
             render(data);
             message('Анализ готов.');
+            if (dialog.open && !diagnostic.hidden) {
+                const heading = results.querySelector('h3');
+                heading.tabIndex = -1;
+                heading.focus({ preventScroll: true });
+                results.scrollIntoView({ block: 'start' });
+            }
         } catch (error) {
             message(error.message || 'Не удалось получить анализ. Попробуйте ещё раз.', true);
         } finally {

@@ -76,6 +76,8 @@
     <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
     <partial name="_DesignTokens" />
     <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market-home.css" asp-append-version="true" />
 </head>
 <body class="cabinet">
     <div class="cabinet-shell">
@@ -127,6 +129,7 @@
                         <a class="cabinet-topbar-link" href="/cabinet/customer">Кабинет заказчика</a>
                     }
                     <a class="cabinet-topbar-link" href="/catalog">Каталог решений</a>
+                    <partial name="_AiAnalystLaunch" />
                     @* Выход — видимой кнопкой вне выпадающего профиля: в кабинете он должен
                        находиться сразу, а не только после раскрытия меню учётной записи. *@
                     <form method="post" asp-page="/Account/Logout" class="cabinet-topbar-logout">
@@ -152,8 +155,10 @@
         </div>
     </div>
 
+    <partial name="_AiAnalystDialog" />
     <script src="~/js/element-inspector.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

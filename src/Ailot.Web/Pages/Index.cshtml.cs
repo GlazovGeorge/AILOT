@@ -2,6 +2,8 @@ using System.Text.Json;
 using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
+using Ailot.Web.Catalog;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -15,10 +17,14 @@ namespace Ailot.Web.Pages;
 /// solution cards. The analyst uses the optional external model or a heuristic based on the visitor's input.
 /// </summary>
 [EnableRateLimiting("dynamic")]
-public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : PageModel
+public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient, ICatalogQueries catalogQueries) : PageModel
 {
     /// <summary>Categories of the catalog menu.</summary>
-    public IReadOnlyList<CategoryLink> Categories { get; private set; } = [];
+    public IReadOnlyList<Category> Categories { get; private set; } = [];
+    public Category? SelectedCategory { get; private set; }
+    public Paged<Product> Products { get; private set; } = new([], 1, 1);
+    public IReadOnlyDictionary<int, PriceQuote> Prices { get; private set; } = new Dictionary<int, PriceQuote>();
+    public string CatalogUrl => SelectedCategory is null ? "/catalog" : "/category/" + SelectedCategory.Slug.Value;
 
     /// <summary>Number of the implemented solutions: the published confirmed cases.</summary>
     public int ImplementedSolutions { get; private set; }
@@ -29,17 +35,18 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
     /// <summary>Number of the active solution cards, the search placeholder hint.</summary>
     public int ProductCount { get; private set; }
 
-    /// <summary>Link of the home catalog menu.</summary>
-    public sealed record CategoryLink(string Name, string Slug);
-
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task<IActionResult> OnGetAsync(string? category, CancellationToken cancellationToken)
     {
-        Categories = await db.Categories
-            .Where(category => category.IsActive)
-            .OrderBy(category => category.DisplayOrder)
-            .ThenBy(category => category.Name)
-            .Select(category => new CategoryLink(category.Name, category.Slug.Value))
-            .ToListAsync(cancellationToken);
+        Categories = await catalogQueries.GetCategoriesAsync(cancellationToken);
+        if (!string.IsNullOrEmpty(category))
+        {
+            SelectedCategory = Categories.FirstOrDefault(item => string.Equals(item.Slug.Value, category, StringComparison.OrdinalIgnoreCase));
+            if (SelectedCategory is null) return NotFound();
+        }
+        // The homepage is a compact preview; the full catalog handles paging and advanced filters.
+        var listing = await catalogQueries.QueryAsync(new CatalogQuery(CategoryId: SelectedCategory?.Id, Sort: CatalogSort.Newest), 1, cancellationToken);
+        Products = new Paged<Product>(listing.Items.Take(12).ToList(), 1, 1);
+        Prices = await StorefrontPrices.QuoteAsync(catalogQueries, Products.Items, cancellationToken);
         ImplementedSolutions = await db.ConfirmedCases.CountAsync(cancellationToken);
         var verifiedSellerIds = await db.ExecutorVerifications
             .Where(verification => verification.Status == ExecutorVerificationStatus.Verified)
@@ -50,6 +57,19 @@ public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : Pa
             seller => seller.VerifiedAtUtc != null || verifiedSellerIds.Contains(seller.Id),
             cancellationToken);
         ProductCount = await db.Products.CountAsync(product => product.IsActive && !product.HiddenByOwner && product.Seller.State == SellerState.Active, cancellationToken);
+        return Page();
+    }
+
+    /// <summary>Generate a per-browser token on demand, never in the cached storefront HTML.</summary>
+    public IActionResult OnGetAnalystToken([FromServices] IAntiforgery antiforgery)
+    {
+        var tokens = antiforgery.GetAndStoreTokens(HttpContext);
+        Response.Headers.CacheControl = "no-store";
+        return new JsonResult(new
+        {
+            requestToken = tokens.RequestToken,
+            owner = User.IsInRole(Ailot.Infrastructure.Identity.IdentityRoles.Owner),
+        });
     }
 
     /// <summary>Analysis request of the funnel.</summary>

@@ -52,6 +52,8 @@
     <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
     <partial name="_DesignTokens" />
     <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market-home.css" asp-append-version="true" />
 </head>
 <body class="console">
     <div class="console-shell">
@@ -112,6 +114,7 @@
                         }
                     </a>
                     <a class="console-topbar-link" href="/console/orders">Заявки</a>
+                    <partial name="_AiAnalystLaunch" />
                     <details class="console-topbar-profile">
                         <summary>@(Context.User.Identity?.Name ?? "Профиль")</summary>
                         <div class="console-topbar-profile-body">
@@ -161,9 +164,11 @@
         </div>
     </div>
 
+    <partial name="_AiAnalystDialog" />
     <script src="~/js/element-inspector.js" asp-append-version="true"></script>
     <script src="~/js/console.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

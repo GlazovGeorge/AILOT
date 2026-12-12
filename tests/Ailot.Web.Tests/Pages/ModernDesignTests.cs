@@ -51,15 +51,38 @@ public sealed class ModernDesignTests
     }
 
     [Fact]
-    public void CanonicalHome_PreservesTheAntiforgeryProtectedAnalysisAndCatalog()
+    public void CanonicalHome_StartsWithProductsAndUsesSharedAnalyst()
     {
         var page = ReadSource("Pages", "Index.cshtml");
+        var model = ReadSource("Pages", "Index.cshtml.cs");
+        var dialog = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
         var script = ReadSource("wwwroot", "js", "home-next.js");
-        Assert.Contains("@Html.AntiForgeryToken()", page);
         Assert.Contains("Model.Categories", page);
         Assert.Contains("Model.ImplementedSolutions", page);
+        Assert.Contains("_ProductGrid", page);
+        Assert.Contains("data-analyst-first-visit", page);
+        Assert.Contains("asp-antiforgery=\"false\"", dialog);
+        Assert.DoesNotContain("AntiForgeryToken()", dialog);
+        Assert.Contains("GetAndStoreTokens(HttpContext)", model);
+        Assert.Contains("no-store", model);
+        Assert.Contains("/?handler=AnalystToken", script);
         Assert.Contains("/?handler=Analyze", script);
         Assert.Contains("RequestVerificationToken", script);
+        Assert.Contains("localStorage.setItem(visitKey", script);
+        Assert.Contains("!hasSeenIntro()", script);
+        Assert.Contains("dialog.showModal()", script);
+    }
+
+    [Theory]
+    [InlineData("_Layout.cshtml")]
+    [InlineData("_CabinetLayout.cshtml")]
+    [InlineData("_ConsoleLayout.cshtml")]
+    public void AllSharedLayouts_AllowManualAnalystLaunch(string file)
+    {
+        var page = ReadSource("Pages", "Shared", file);
+        Assert.Contains("_AiAnalystLaunch", page);
+        Assert.Contains("_AiAnalystDialog", page);
+        Assert.Contains("/js/home-next.js", page);
     }
 
     private static string ReadSource(params string[] path)

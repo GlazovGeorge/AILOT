@@ -27,6 +27,9 @@ public class ProductModel(ICatalogQueries catalogQueries, IReviewService reviews
     /// <summary>Compliance requirements of the solution with the checked status.</summary>
     public IReadOnlyList<(string Code, string Title, ComplianceStatus Status)> Compliance { get; private set; } = [];
 
+    /// <summary>Implementation partners linked to the solution.</summary>
+    public IReadOnlyList<(string Name, decimal Rating, string Region, string Responsibility)> Integrators { get; private set; } = [];
+
     public async Task<IActionResult> OnGetAsync(string slug, CancellationToken cancellationToken)
     {
         var product = await catalogQueries.GetProductAsync(slug, cancellationToken);
@@ -45,6 +48,17 @@ public class ProductModel(ICatalogQueries catalogQueries, IReviewService reviews
             .ToListAsync(cancellationToken);
         Compliance = complianceRows
             .Select(row => (row.Code, row.Title, row.Status))
+            .ToList();
+        var integratorRows = await db.IntegratorProducts
+            .Where(link => link.ProductId == product.Id)
+            .Join(
+                db.Integrators,
+                link => link.IntegratorId,
+                integrator => integrator.Id,
+                (link, integrator) => new { integrator.Name, integrator.Rating, integrator.Region, integrator.Responsibility })
+            .ToListAsync(cancellationToken);
+        Integrators = integratorRows
+            .Select(row => (row.Name, row.Rating, row.Region, row.Responsibility))
             .ToList();
 
         Product = product;

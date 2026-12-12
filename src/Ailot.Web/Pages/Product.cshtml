@@ -181,6 +181,21 @@
             </div>
         }
 
+        @if (Model.Integrators.Count > 0)
+        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Партнёры внедрения</span>
+                <table class="specs-table">
+                    <tbody>
+                        @foreach (var integrator in Model.Integrators)
+                        {
+                            <tr><th>@integrator.Name</th><td>рейтинг @integrator.Rating.ToString("0.0") из 5 · @integrator.Region · @integrator.Responsibility</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
         @if (parameters.Count > 0)        {
             <div class="spec-peek">
                 <span class="buy-board-label">Ключевые характеристики</span>

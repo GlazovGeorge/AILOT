@@ -252,6 +252,21 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Answers of the forum questions.</summary>
     public DbSet<ForumAnswer> ForumAnswers => Set<ForumAnswer>();
 
+    /// <summary>Integration partners with the rating and the responsibility zone.</summary>
+    public DbSet<Integrator> Integrators => Set<Integrator>();
+
+    /// <summary>Links of the integrators to the solution cards.</summary>
+    public DbSet<IntegratorProduct> IntegratorProducts => Set<IntegratorProduct>();
+
+    /// <summary>Partner consultants with the referral codes.</summary>
+    public DbSet<PartnerConsultant> PartnerConsultants => Set<PartnerConsultant>();
+
+    /// <summary>Visits by the partner referral links.</summary>
+    public DbSet<PartnerClick> PartnerClicks => Set<PartnerClick>();
+
+    /// <summary>Deals brought by the partners.</summary>
+    public DbSet<PartnerDeal> PartnerDeals => Set<PartnerDeal>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

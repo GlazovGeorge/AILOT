@@ -1,0 +1,61 @@
+@page
+@model Ailot.Web.Pages.Test.PartnersModel
+@{
+    ViewData["Title"] = "Партнёрская программа — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Партнёрская программа</span>
+        <span class="sys-tag sys-tag-ex">ссылка и процент</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Партнёрская ссылка и процент от сделки</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Консультант получает ссылку с кодом: переход засчитывается в воронку, сделка по коду приносит процент. Воронка каждого партнёра видна здесь же.</div>
+    @if (Model.ReferralRecorded)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>Переход по партнёрской ссылке засчитан: код @Model.ReferralCode добавлен в воронку.</div></div>
+    }
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Записать сделку по коду партнёра</div>
+        <form method="post" asp-page-handler="RegisterDeal" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Код</label>
+                <input asp-for="DealCode" class="sys-input" placeholder="REF-ALFA" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:160px">
+                <label class="sys-b sys-small">Сумма сделки, ₽</label>
+                <input asp-for="DealAmountInput" class="sys-input" placeholder="450000" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Что за сделка</label>
+                <input asp-for="DealDescription" class="sys-input" placeholder="Пилот ИИ-ассистента" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Записать сделку</button>
+        </form>
+    </div>
+    @foreach (var row in Model.Partners)
+    {
+        var partner = row.Partner;
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@partner.Name</div>
+                <span class="sys-chip">@partner.Percent % от сделки</span>
+            </div>
+            <div class="sys-kv"><span class="k">Компания</span><span class="v">@partner.Company · @partner.Region</span></div>
+            <div class="sys-kv"><span class="k">Код</span><span class="v">@partner.Code</span></div>
+            <div class="sys-kv"><span class="k">Ссылка</span><span class="v"><a href="/Test/Partners?refer=@partner.Code">/Test/Partners?refer=@partner.Code</a></span></div>
+            <div class="sys-sub" style="margin:10px 0 4px">Воронка партнёра</div>
+            <div class="sys-kv"><span class="k">Переходы</span><span class="v">@row.Clicks</span></div>
+            <div class="sys-kv"><span class="k">Сделки</span><span class="v">@row.Deals на @((row.AmountKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Комиссия</span><span class="v sys-money">@((row.CommissionKopecks / 100).ToString("N0")) ₽</span></div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Партнёрская программа демонстрационная: переход засчитывается при открытии ссылки, комиссия считается от суммы сделки; выплаты не проводятся — это бухгалтерия партнёра.</div>
+</section>

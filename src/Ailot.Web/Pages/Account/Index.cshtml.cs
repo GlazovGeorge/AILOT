@@ -83,6 +83,12 @@ public class IndexModel(IBuyerAccountService buyerAccounts) : PageModel
             return LocalRedirect("/console");
         }
 
+        // Профиль заказчика живёт в его кабинете — один очевидный адрес вместо второй копии формы.
+        if (User.IsInRole(IdentityRoles.Buyer))
+        {
+            return LocalRedirect("/cabinet/customer/profile");
+        }
+
         return null;
     }
 

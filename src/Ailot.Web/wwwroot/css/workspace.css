@@ -94,6 +94,12 @@ body.cabinet {
    на телефоне — сворачиваемый блок (см. media-query ниже). */
 .console-menu-panel > summary { display: none; }
 
+/* Пока скрипт не раскрыл панель, на широком экране меню всё равно видно: без этого
+   при выключенном JavaScript кабинет остался бы без навигации. */
+@media (min-width: 901px) {
+  .console-menu-panel > .console-nav { display: flex; }
+}
+
 .console-menu-link {
   display: block;
   padding: 8px 10px;

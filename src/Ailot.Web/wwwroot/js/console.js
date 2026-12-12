@@ -1,4 +1,18 @@
 document.addEventListener('DOMContentLoaded', function () {
+  // Панель разделов кабинета: на широком экране меню всегда раскрыто, на телефоне —
+  // свёрнуто в строку «Разделы кабинета» (иначе список съедает первый экран).
+  var panel = document.querySelector('.console-menu-panel');
+  if (panel) {
+    var wide = window.matchMedia('(min-width: 901px)');
+    var syncPanel = function () { panel.open = wide.matches; };
+    syncPanel();
+    if (wide.addEventListener) {
+      wide.addEventListener('change', syncPanel);
+    } else if (wide.addListener) {
+      wide.addListener(syncPanel);
+    }
+  }
+
   var groups = document.querySelectorAll('[data-console-group]');
   if (!groups.length) {
     return;

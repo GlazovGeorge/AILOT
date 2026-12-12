@@ -67,7 +67,10 @@ public class IndexModel(ISellerAdminService sellerAdmin, IConsoleAccess consoleA
         var page = Math.Max(1, PageNumber);
         var result = await sellerAdmin.ListPageAsync(filter, Sort, Dir, page, effectivePageSize, cancellationToken);
         Rows = result.Items;
-        PendingCount = (await sellerAdmin.ListPendingAsync(cancellationToken)).Count;
+        // Счётчик — все заявки в состоянии «Ожидает решения», включая заведённых без учётной
+        // записи: иначе счётчик в шапке расходился бы с тем, что показывает фильтр того же списка.
+        PendingCount = (await sellerAdmin.ListAllAsync(cancellationToken))
+            .Count(seller => seller.State == SellerState.Pending);
 
         Pager = new PagerViewModel
         {

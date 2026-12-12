@@ -1,0 +1,57 @@
+@page
+@model Ailot.Web.Pages.Test.OperatorModel
+@{
+    ViewData["Title"] = "Региональные операторы — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Партнёры и операторы</span>
+        <span class="sys-tag sys-tag-ex">своя воронка</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">У каждого оператора — свой регион и своя воронка</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Роль оператора ограничена регионом: он видит только свои сделки, чужие воронки скрыты. Права роли перечислены в карточке оператора.</div>
+    @if (Model.Operators.Count == 0)
+    {
+        <div class="sys-note"><div>Операторов пока нет.</div></div>
+    }
+    else
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div class="sys-chips">
+                    @foreach (var operatorItem in Model.Operators)
+                    {
+                        <a class="sys-chip" style="@(Model.Current is not null && Model.Current.Id == operatorItem.Id ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Operator?operatorId=@operatorItem.Id">@operatorItem.Name · @operatorItem.Region</a>
+                    }
+                </div>
+                <span class="sys-small sys-muted">своих сделок: @Model.Deals.Count · скрыто чужих: @Model.HiddenDeals</span>
+            </div>
+        </div>
+        @if (Model.Current is not null)
+        {
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <div class="sys-sub" style="margin:0">@Model.Current.Name</div>
+                    <span class="sys-chip">регион: @Model.Current.Region</span>
+                </div>
+                <div class="sys-kv"><span class="k">Сумма воронки</span><span class="v sys-money">@((Model.VisibleAmountKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-small sys-muted" style="margin-top:8px;white-space:pre-wrap">@Model.Current.Permissions</div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Сделки оператора</div>
+                @if (Model.Deals.Count == 0)
+                {
+                    <div class="sys-small sys-muted">Сделок пока нет.</div>
+                }
+                @foreach (var deal in Model.Deals)
+                {
+                    <div class="sys-kv">
+                        <span class="k">@deal.Title · @deal.CustomerName<div class="sys-small sys-faint">@deal.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div></span>
+                        <span class="v">@((deal.AmountKopecks / 100).ToString("N0")) ₽ · @deal.Stage</span>
+                    </div>
+                }
+            </div>
+        }
+    }
+    <div class="sys-small sys-faint">Воронки разделены по региону и оператору: роль «региональный оператор» видит свои сделки и не видит чужие. Полные права владельца площадки шире — это ограниченная партнёрская роль.</div>
+</section>

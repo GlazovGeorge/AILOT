@@ -1162,6 +1162,43 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("ModerationItems", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.OperatorDeal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomerName")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<Guid>("OperatorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Stage")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OperatorId");
+
+                    b.ToTable("OperatorDeals", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Order", b =>
                 {
                     b.Property<int>("Id")
@@ -2191,6 +2228,35 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.HasIndex("ReferralProgramId", "VisitorHash");
 
                     b.ToTable("ReferralVisits");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.RegionalOperator", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Permissions")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Region")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("RegionalOperators", (string)null);
                 });
 
             modelBuilder.Entity("Ailot.Domain.RegistryRecord", b =>

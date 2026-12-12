@@ -207,6 +207,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Compliance status of the solutions.</summary>
     public DbSet<ProductCompliance> ProductCompliances => Set<ProductCompliance>();
 
+    /// <summary>Regional operators of the platform.</summary>
+    public DbSet<RegionalOperator> RegionalOperators => Set<RegionalOperator>();
+
+    /// <summary>Deals of the operator funnels.</summary>
+    public DbSet<OperatorDeal> OperatorDeals => Set<OperatorDeal>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

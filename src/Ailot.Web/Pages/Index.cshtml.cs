@@ -1,3 +1,5 @@
+using System.Text.Json;
+using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -14,7 +16,7 @@ namespace Ailot.Web.Pages;
 /// visitor wording and the catalog, and says so.
 /// </summary>
 [EnableRateLimiting("dynamic")]
-public sealed class IndexModel(AilotDbContext db) : PageModel
+public sealed class IndexModel(AilotDbContext db, IAiChatClient chatClient) : PageModel
 {
     /// <summary>Categories of the catalog menu.</summary>
     public IReadOnlyList<CategoryLink> Categories { get; private set; } = [];
@@ -84,18 +86,16 @@ public sealed class IndexModel(AilotDbContext db) : PageModel
         var products = await db.Products
             .Where(product => product.IsActive)
             .OrderBy(product => product.Id)
-            .Select(product => new
-            {
+            .Select(product => new CatalogItem(
                 product.Id,
                 product.Name,
                 product.ShortDescription,
                 product.Industry,
                 product.Stack,
                 product.PriceKopecks,
-                Slug = product.Slug.Value,
-                SellerName = product.Seller.Name,
-                CategoryName = product.Category.Name,
-            })
+                product.Slug.Value,
+                product.Seller.Name,
+                product.Category.Name))
             .ToListAsync(cancellationToken);
 
         var corpus = string.Join(' ', new[] { site, text, clarification }).ToLowerInvariant();
@@ -105,12 +105,7 @@ public sealed class IndexModel(AilotDbContext db) : PageModel
 
         var problems = themes
             .Take(3)
-            .Select(theme => new
-            {
-                title = theme.Title,
-                description = theme.Description,
-                question = theme.Question,
-            })
+            .Select(theme => new ProblemCard(theme.Title, theme.Description, theme.Question))
             .ToList();
 
         var scored = products
@@ -152,35 +147,232 @@ public sealed class IndexModel(AilotDbContext db) : PageModel
 
         scored = picked;
 
-        var solutionCards = scored.Select(item => new
-        {
-            name = item.Product.Name,
-            seller = item.Product.SellerName,
-            industry = string.IsNullOrWhiteSpace(item.Product.Industry) ? item.Product.CategoryName : item.Product.Industry,
-            price = item.Product.PriceKopecks,
-            priceLabel = (item.Product.PriceKopecks / 100m).ToString("N0") + " ₽",
-            url = "/product/" + item.Product.Slug,
-            problemTitle = problems.Count == 0 ? string.Empty : problems[Math.Min(item.ThemeIndex, problems.Count - 1)].title,
-        }).ToList();
+        var solutionCards = scored.Select(item => new SolutionCard(
+            item.Product.Name,
+            item.Product.SellerName,
+            string.IsNullOrWhiteSpace(item.Product.Industry) ? item.Product.CategoryName : item.Product.Industry,
+            item.Product.PriceKopecks,
+            (item.Product.PriceKopecks / 100m).ToString("N0") + " ₽",
+            "/product/" + item.Product.Slug,
+            problems.Count == 0 ? string.Empty : problems[Math.Min(item.ThemeIndex, problems.Count - 1)].Title)).ToList();
 
         var sourceLabel = site.Length > 0 ? "сайт " + ShortHost(site) : "ваше описание задачи";
         var sourcePhrase = site.Length > 0 ? "По данным сайта " + ShortHost(site) : "По вашему описанию задачи";
+
+        // The external model is optional: when the gateway is configured and answers valid JSON, its
+        // report replaces the heuristic one. Any failure falls back to the catalog heuristic silently —
+        // the visitor still gets an analysis, and the demo note says which path produced it.
+        var aiResponse = await TryAnalyzeWithAiAsync(
+            site, text, clarification, sourceLabel, products, solutionCards, cancellationToken);
+        if (aiResponse is not null)
+        {
+            return new JsonResult(aiResponse);
+        }
+
         var mainTheme = themes[0];
         var understanding = string.IsNullOrWhiteSpace(clarification)
             ? $"Вижу задачу в направлении «{mainTheme.Title.ToLowerInvariant()}». {sourcePhrase} я собрал(а) гипотезы и подобрал(а) решения каталога, которые закрывают эту задачу."
             : $"Спасибо за уточнение. Пересобрал(а) анализ: {mainTheme.Title.ToLowerInvariant()} — основная задача. Учёл(ла) ваши правки: «{Truncate(clarification, 140)}».";
 
-        return new JsonResult(new
-        {
-            source = sourceLabel,
+        return new JsonResult(new AnalysisResponse(
+            sourceLabel,
             understanding,
-            clarifyQuestion = mainTheme.Question,
-            industry = industryGuess ?? "универсальные задачи",
+            mainTheme.Question,
+            industryGuess ?? "универсальные задачи",
             problems,
-            solutions = solutionCards,
-            demoNote = "ИИ-аналитик работает в демонстрационном режиме: внешняя модель не подключена, отчёт собирается из вашего описания и каталога площадки.",
-        });
+            solutionCards,
+            "ИИ-аналитик работает в демонстрационном режиме: внешняя модель недоступна, отчёт собран из вашего описания и каталога площадки."));
     }
+
+    /// <summary>
+    /// Asks the configured model gateway for the short report: understanding, clarifying question,
+    /// problems and the names of catalog solutions. Returns <c>null</c> on any failure so the caller
+    /// keeps the heuristic report.
+    /// </summary>
+    private async Task<AnalysisResponse?> TryAnalyzeWithAiAsync(
+        string site,
+        string text,
+        string clarification,
+        string sourceLabel,
+        IReadOnlyList<CatalogItem> products,
+        IReadOnlyList<SolutionCard> fallbackSolutions,
+        CancellationToken cancellationToken)
+    {
+        if (!chatClient.IsConfigured)
+        {
+            return null;
+        }
+
+        try
+        {
+            var catalog = string.Join(
+                '\n',
+                products.Take(30).Select(item => $"- {item.Name} — {item.ShortDescription} ({item.Industry})"));
+            const string systemPrompt = """
+                Ты — ИИ-аналитик площадки AILOT. Анализируешь задачу бизнеса и предлагаешь решения из каталога.
+                Отвечай только одним JSON-объектом без markdown и без текста вокруг него, строго такого вида:
+                {"understanding":"2-3 предложения, что ты понял о задаче","clarifyQuestion":"один уточняющий вопрос с вариантом подтверждения","industry":"отрасль или 'универсальные задачи'","problems":[{"title":"короткое название проблемы","description":"1-2 предложения: что происходит и почему это больно","question":"уточняющий вопрос именно по этой проблеме"}],"solutionNames":["точное название решения из каталога"]}
+                В problems дай 2-3 проблемы и в каждой заполни все три поля: title, description, question. В solutionNames выбери 3-4 решения ТОЛЬКО из списка каталога, точно как они названы.
+                Пиши по-русски, кратко, без выдуманных цифр и без обещаний результата.
+                """;
+            var userPrompt = $"""
+                Сайт: {(site.Length == 0 ? "не указан" : site)}
+                Описание задачи: {(text.Length == 0 ? "не указано" : text)}
+                Уточнение от пользователя: {(clarification.Length == 0 ? "нет" : clarification)}
+
+                Каталог решений (название — краткое описание (отрасль)):
+                {catalog}
+                """;
+            var rawAnswer = await chatClient.CompleteAsync(systemPrompt, userPrompt, 1200, cancellationToken);
+            var json = ExtractJsonObject(rawAnswer);
+            if (json is null)
+            {
+                return null;
+            }
+
+            using var document = JsonDocument.Parse(json);
+            var root = document.RootElement;
+            var understanding = ReadString(root, "understanding");
+            if (string.IsNullOrWhiteSpace(understanding))
+            {
+                return null;
+            }
+
+            var problems = new List<ProblemCard>();
+            if (root.TryGetProperty("problems", out var problemsElement) && problemsElement.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var problemElement in problemsElement.EnumerateArray())
+                {
+                    var title = ReadString(problemElement, "title");
+                    if (string.IsNullOrWhiteSpace(title))
+                    {
+                        continue;
+                    }
+
+                    var question = ReadString(problemElement, "question");
+                    if (string.IsNullOrWhiteSpace(question))
+                    {
+                        question = "Правильно ли я понял(а), что проблема в этом: " + title.ToLowerInvariant() + "?";
+                    }
+
+                    problems.Add(new ProblemCard(
+                        title,
+                        ReadString(problemElement, "description"),
+                        question));
+                }
+            }
+
+            if (problems.Count == 0)
+            {
+                return null;
+            }
+
+            var pickedNames = new List<string>();
+            if (root.TryGetProperty("solutionNames", out var namesElement) && namesElement.ValueKind == JsonValueKind.Array)
+            {
+                pickedNames.AddRange(namesElement.EnumerateArray()
+                    .Where(item => item.ValueKind == JsonValueKind.String)
+                    .Select(item => item.GetString() ?? string.Empty)
+                    .Where(name => name.Length > 0));
+            }
+
+            var picked = new List<SolutionCard>();
+            foreach (var candidate in pickedNames)
+            {
+                if (picked.Count >= 4)
+                {
+                    break;
+                }
+
+                var product = products.FirstOrDefault(item =>
+                    item.Name.Equals(candidate.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || item.Name.Contains(candidate.Trim(), StringComparison.OrdinalIgnoreCase)
+                    || candidate.Contains(item.Name, StringComparison.OrdinalIgnoreCase));
+                if (product is null || picked.Any(card => card.Name == product.Name))
+                {
+                    continue;
+                }
+
+                picked.Add(new SolutionCard(
+                    product.Name,
+                    product.SellerName,
+                    string.IsNullOrWhiteSpace(product.Industry) ? product.CategoryName : product.Industry,
+                    product.PriceKopecks,
+                    (product.PriceKopecks / 100m).ToString("N0") + " ₽",
+                    "/product/" + product.Slug,
+                    problems[picked.Count % problems.Count].Title));
+            }
+
+            foreach (var fallback in fallbackSolutions)
+            {
+                if (picked.Count >= 4)
+                {
+                    break;
+                }
+
+                if (picked.All(card => card.Name != fallback.Name))
+                {
+                    picked.Add(fallback);
+                }
+            }
+
+            var clarifyQuestion = ReadString(root, "clarifyQuestion");
+            if (string.IsNullOrWhiteSpace(clarifyQuestion))
+            {
+                clarifyQuestion = problems[0].Question;
+            }
+
+            return new AnalysisResponse(
+                sourceLabel,
+                understanding.Trim(),
+                clarifyQuestion,
+                string.IsNullOrWhiteSpace(ReadString(root, "industry")) ? "универсальные задачи" : ReadString(root, "industry"),
+                problems.Take(3).ToList(),
+                picked,
+                "Отчёт собран внешней моделью через AI-шлюз площадки; карточки решений — из каталога AILOT.");
+        }
+        catch (Exception)
+        {
+            // The gateway is optional: a timeout, an error or unparsable JSON keeps the heuristic report.
+            return null;
+        }
+    }
+
+    private static string ReadString(JsonElement element, string propertyName) =>
+        element.TryGetProperty(propertyName, out var value) && value.ValueKind == JsonValueKind.String
+            ? value.GetString() ?? string.Empty
+            : string.Empty;
+
+    private static string? ExtractJsonObject(string raw)
+    {
+        var start = raw.IndexOf('{');
+        var end = raw.LastIndexOf('}');
+        return start >= 0 && end > start ? raw[start..(end + 1)] : null;
+    }
+
+    private sealed record CatalogItem(
+        int Id,
+        string Name,
+        string ShortDescription,
+        string Industry,
+        string Stack,
+        long PriceKopecks,
+        string Slug,
+        string SellerName,
+        string CategoryName);
+
+    public sealed record ProblemCard(string Title, string Description, string Question);
+
+    public sealed record SolutionCard(string Name, string Seller, string Industry, long Price, string PriceLabel, string Url, string ProblemTitle);
+
+    public sealed record AnalysisResponse(
+        string Source,
+        string Understanding,
+        string ClarifyQuestion,
+        string Industry,
+        IReadOnlyList<ProblemCard> Problems,
+        IReadOnlyList<SolutionCard> Solutions,
+        string DemoNote);
 
     /// <summary>«N товаров» по правилам русского языка — подпись плитки категории и каталога.</summary>
     public static string CountLabel(int count) => Plural(count, "товар", "товара", "товаров");

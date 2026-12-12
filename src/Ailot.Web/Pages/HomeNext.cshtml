@@ -1,0 +1,106 @@
+@page "/home-next"
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <meta name="description" content="AILOT — платформа для осознанного внедрения ИИ в бизнес. От задачи до результата." />
+    <meta name="robots" content="noindex, follow" />
+    <title>AILOT — ИИ, который работает на ваш бизнес</title>
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="stylesheet" href="/fonts/fonts.css" asp-append-version="true" />
+    <link rel="stylesheet" href="/css/home-next.css" asp-append-version="true" />
+</head>
+<body class="hn">
+    <a class="hn-skip" href="#main">К содержимому</a>
+    <header class="hn-header">
+        <div class="hn-wrap hn-nav">
+            <a class="hn-brand" href="/home-next" aria-label="AILOT — главная">
+                <svg class="hn-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#192B54"/><path d="M10 29 20 10l10 19M15 23h10" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="11" r="3" fill="#92E5C3"/></svg>
+                <span>AILOT<span class="hn-brand-dot">.</span></span>
+            </a>
+            <nav class="hn-nav-links" aria-label="Основная навигация">
+                <a href="#how">Как это работает</a>
+                <a href="/catalog">Решения</a>
+                <a href="/page/prodavtsam">Исполнителям</a>
+            </nav>
+            <div class="hn-nav-actions">
+                <a class="hn-login" href="/cabinet">Личный кабинет <span aria-hidden="true">↗</span></a>
+                <a class="hn-button hn-button-small" href="#diagnostic">Начать <span aria-hidden="true">→</span></a>
+            </div>
+        </div>
+    </header>
+
+    <main id="main">
+        <section class="hn-wrap hn-hero" aria-labelledby="hero-title">
+            <div class="hn-hero-copy">
+                <span class="hn-eyebrow"><span class="hn-status-dot"></span> Платформа внедрения ИИ</span>
+                <h1 id="hero-title">ИИ, который работает<br class="hn-desktop-break" /> <span>на ваш бизнес.</span></h1>
+                <p>Найдите, где ИИ действительно принесёт пользу. AILOT поможет сформулировать задачу, подобрать исполнителя и двигаться к измеримому результату.</p>
+                <div class="hn-hero-actions">
+                    <a class="hn-button" href="#diagnostic">Начать диагностику <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a class="hn-button hn-button-secondary" href="/catalog">Смотреть решения <span aria-hidden="true">↗</span></a>
+                </div>
+                <p class="hn-hero-note"><span>✓</span> Бесплатная первичная диагностика <span class="hn-note-separator"></span> Без сложного ТЗ</p>
+            </div>
+            <div class="hn-hero-visual" aria-label="Пример пути от задачи к решению">
+                <div class="hn-visual-grid" aria-hidden="true"></div>
+                <div class="hn-orbit hn-orbit-1" aria-hidden="true"></div><div class="hn-orbit hn-orbit-2" aria-hidden="true"></div>
+                <div class="hn-visual-top"><span><i></i> AILOT / АНАЛИТИК</span><span>ПРИМЕР</span></div>
+                <div class="hn-preview">
+                    <div class="hn-preview-header"><div class="hn-preview-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8M18.4 5.6l-2.8 2.8m-7.2 7.2-2.8 2.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div><div><strong>Диагностика бизнеса</strong><small>От гипотезы к решению</small></div><span class="hn-preview-pill">Анализ</span></div>
+                    <div class="hn-preview-divider"></div>
+                    <div class="hn-preview-task"><span>ВАША ЗАДАЧА</span><strong>Ускорить обработку заявок клиентов</strong><div><i></i> Потенциал автоматизации</div></div>
+                    <div class="hn-preview-label">ПОДХОДЯЩИЕ НАПРАВЛЕНИЯ <span>01 / 02</span></div>
+                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-mint"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><strong>Поддержка клиентов</strong><small>ИИ-ассистент для обращений</small></div><span class="hn-preview-arrow">↗</span></div>
+                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-blue"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17V7m0 10h14M8 13l4-4 3 3 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Аналитика процессов</strong><small>Измерение эффективности</small></div><span class="hn-preview-arrow">↗</span></div>
+                </div>
+                <div class="hn-visual-bottom"><span>Задача</span><i></i><span>Решение</span><i></i><span>Результат</span></div>
+            </div>
+        </section>
+
+        <section class="hn-trust" aria-label="Принципы платформы">
+            <div class="hn-wrap hn-trust-inner">
+                <span class="hn-trust-title">В центре — эффект для бизнеса</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 8 3v6c0 4.2-3.6 7-8 9-4.4-2-8-4.8-8-9V6l8-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.4 2.4 4.7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Проверка исполнителей</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Измеримые KPI</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8V6a4 4 0 1 1 8 0v2m-4 5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Пилот до внедрения</span>
+            </div>
+        </section>
+
+        <section class="hn-wrap hn-diagnostic" id="diagnostic" aria-labelledby="diagnostic-title">
+            <div class="hn-diagnostic-copy"><span class="hn-eyebrow hn-blue">01 / ДИАГНОСТИКА</span><h2 id="diagnostic-title">Начнём с вашей задачи.</h2><p>Расскажите о компании или опишите процесс, который хочется улучшить. Сформулируем гипотезы и предложим направления из каталога.</p><p class="hn-diagnostic-note">Первичный анализ основан на введённых данных. Он не заменяет экспертную оценку.</p></div>
+            <div class="hn-form-card">
+                <form id="hn-analysis-form" novalidate>
+                    @Html.AntiForgeryToken()
+                    <label for="hn-company">Компания, сайт или ИНН <span>необязательно</span></label>
+                    <input id="hn-company" name="company" type="text" maxlength="500" placeholder="Например, example.ru" autocomplete="organization" />
+                    <label for="hn-problem">Что вы хотите улучшить? <span>необязательно, если указана компания</span></label>
+                    <textarea id="hn-problem" name="problem" rows="3" maxlength="4000" placeholder="Например, сотрудники тратят слишком много времени на ручную обработку заявок…"></textarea>
+                    <button type="submit" class="hn-button hn-form-submit">Получить рекомендации <span aria-hidden="true">→</span></button>
+                    <p class="hn-form-status" id="hn-analysis-status" role="status" aria-live="polite"></p>
+                </form>
+                <section id="hn-results" class="hn-results" hidden aria-live="polite" aria-label="Результат анализа"></section>
+            </div>
+        </section>
+
+        <section class="hn-how" id="how" aria-labelledby="how-title">
+            <div class="hn-wrap"><div class="hn-section-head"><div><span class="hn-eyebrow hn-blue">02 / МАРШРУТ</span><h2 id="how-title">От задачи к результату.</h2></div><p>Понятный процесс внедрения — даже если вы впервые работаете с ИИ.</p></div>
+                <div class="hn-steps">
+                    <article class="hn-step"><span>01</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="14" cy="14" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m19.5 19.5 6 6m-11.5-15v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Диагностика</h3><p>Определяем бизнес-задачу и направления применения ИИ.</p></article>
+                    <article class="hn-step"><span>02</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="7" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 13h18M13 13v12m4-8h5m-5 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Подбор решения</h3><p>Находим подходящие продукты и команды в каталоге.</p></article>
+                    <article class="hn-step"><span>03</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M12 5h8m-6 0v9l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V5m-6 15h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Пилот</h3><p>Согласовываем ключевые показатели и проверяем подход.</p></article>
+                    <article class="hn-step"><span>04</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M6 25h20M10 21v-6m6 6V10m6 11V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Результат</h3><p>Оцениваем достигнутый эффект и принимаем решение о внедрении.</p></article>
+                </div>
+            </div>
+        </section>
+        <section class="hn-wrap hn-final"><div><span class="hn-eyebrow hn-blue">ВАШ СЛЕДУЮЩИЙ ШАГ</span><h2>Знаете, какое решение нужно?</h2><p>Изучите каталог и выберите подходящего исполнителя.</p></div><a class="hn-button" href="/catalog">Открыть каталог <span aria-hidden="true">↗</span></a></section>
+    </main>
+    <footer class="hn-footer"><div class="hn-wrap hn-footer-inner"><a class="hn-wordmark" href="/home-next">AILOT<span>.</span></a><span>Маркетплейс ИИ-решений для бизнеса · © 2026</span><div><a href="/page/faq">Помощь</a><a href="/">Текущая главная</a></div></div></footer>
+    <script src="/js/home-next.js" asp-append-version="true" defer></script>
+</body>
+</html>

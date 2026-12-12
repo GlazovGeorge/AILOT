@@ -14,11 +14,15 @@ public sealed class PilotModel(AilotDbContext db) : PageModel
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
-        // The actionable pilot first: the running one is what the stage controls are for.
+        // The actionable pilot first: the running one (stage controls), then a draft (payment), then the newest.
         Pilot = await db.Pilots
             .Where(p => p.Status == PilotStatus.Running)
             .OrderByDescending(p => p.CreatedAtUtc)
             .FirstOrDefaultAsync(cancellationToken)
+            ?? await db.Pilots
+                .Where(p => p.Status == PilotStatus.Draft)
+                .OrderByDescending(p => p.CreatedAtUtc)
+                .FirstOrDefaultAsync(cancellationToken)
             ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
     }
 
@@ -42,6 +46,31 @@ public sealed class PilotModel(AilotDbContext db) : PageModel
         if (pilot is not null && pilot.Status == PilotStatus.Running)
         {
             pilot.Confirm(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot");
+    }
+
+    /// <summary>
+    /// The customer pays for the pilot: the platform is the merchant (decision D-007), the money is
+    /// received by the platform and held in escrow until both sides confirm the KPI. The pilot starts
+    /// after the payment. No real provider is connected in the prototype: the payment is simulated.
+    /// </summary>
+    public async Task<IActionResult> OnPostPayAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Draft)
+        {
+            var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == id, cancellationToken);
+            if (escrow is null)
+            {
+                escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, DateTime.UtcNow);
+                db.Escrows.Add(escrow);
+            }
+
+            escrow.Hold(DateTime.UtcNow);
+            pilot.Start(DateTime.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
         }
 

@@ -51,9 +51,9 @@
                 <div class="sys-actions">
                     @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
                     {
-                        <form method="post" asp-page-handler="Start">
+                        <form method="post" asp-page-handler="Pay">
                             <input type="hidden" name="id" value="@pilot.Id" />
-                            <button class="sys-btn sys-btn-pri" type="submit">Запустить пилот →</button>
+                            <button class="sys-btn sys-btn-pri" type="submit">Оплатить и запустить пилот →</button>
                         </form>
                     }
                     else if (pilot.Status == Ailot.Domain.PilotStatus.Running)

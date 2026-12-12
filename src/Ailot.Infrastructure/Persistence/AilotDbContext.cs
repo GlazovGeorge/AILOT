@@ -297,6 +297,15 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Replies of the operator inbox.</summary>
     public DbSet<InboxReply> InboxReplies => Set<InboxReply>();
 
+    /// <summary>Video meetings of the deals.</summary>
+    public DbSet<VideoMeeting> VideoMeetings => Set<VideoMeeting>();
+
+    /// <summary>Subscribers of the Telegram bot.</summary>
+    public DbSet<BotSubscriber> BotSubscribers => Set<BotSubscriber>();
+
+    /// <summary>Messages of the bot dialog.</summary>
+    public DbSet<BotMessage> BotMessages => Set<BotMessage>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

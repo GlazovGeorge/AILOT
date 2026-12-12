@@ -598,6 +598,61 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("ExecutorVerifications", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.GuaranteeFund", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("BalanceKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("GuaranteeFunds", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.GuaranteeFundOperation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("FundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("PilotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("FundId");
+
+                    b.ToTable("GuaranteeFundOperations", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.InfoPage", b =>
                 {
                     b.Property<int>("Id")
@@ -2537,6 +2592,15 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.GuaranteeFundOperation", b =>
+                {
+                    b.HasOne("Ailot.Domain.GuaranteeFund", null)
+                        .WithMany("Operations")
+                        .HasForeignKey("FundId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ailot.Domain.InfoPage", b =>
                 {
                     b.OwnsOne("Ailot.Domain.SeoFields", "Seo", b1 =>
@@ -3006,6 +3070,11 @@ namespace Ailot.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Ailot.Domain.Escrow", b =>
                 {
                     b.Navigation("Milestones");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.GuaranteeFund", b =>
+                {
+                    b.Navigation("Operations");
                 });
 
             modelBuilder.Entity("Ailot.Domain.InstallmentPlan", b =>

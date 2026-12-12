@@ -10,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Ailot.Web.Pages.Test;
 
 /// <summary>KPI confirmation: the newest pilot with two-sided signatures and data-driven auto acceptance.</summary>
-public sealed partial class KpiModel(AilotDbContext db) : PageModel
+public sealed partial class KpiModel(AilotDbContext db, IConfiguration configuration) : PageModel
 {
     /// <summary>The newest pilot, or <c>null</c> when none exists.</summary>
     public Pilot? Pilot { get; private set; }
@@ -148,7 +148,20 @@ public sealed partial class KpiModel(AilotDbContext db) : PageModel
             pilot.Fail(DateTime.UtcNow);
             var escrow = await db.Escrows.FirstOrDefaultAsync(
                 e => e.PilotId == id && e.Status == EscrowStatus.Held, cancellationToken);
-            escrow?.Refund(DateTime.UtcNow);
+            if (escrow is not null)
+            {
+                escrow.Refund(DateTime.UtcNow);
+            }
+            else
+            {
+                // Деньги уже выплачены исполнителю или спорят: возврат покрывает гарантийный фонд.
+                var paidEscrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == id, cancellationToken);
+                if (paidEscrow is not null)
+                {
+                    await GuaranteeFundService.CoverFailureAsync(db, configuration, pilot, paidEscrow.AmountKopecks, cancellationToken);
+                }
+            }
+
             await db.SaveChangesAsync(cancellationToken);
         }
 

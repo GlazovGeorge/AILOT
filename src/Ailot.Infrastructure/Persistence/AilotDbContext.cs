@@ -153,6 +153,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Paid express audits of solutions.</summary>
     public DbSet<SolutionAudit> SolutionAudits => Set<SolutionAudit>();
 
+    /// <summary>Guarantee fund of the platform.</summary>
+    public DbSet<GuaranteeFund> GuaranteeFunds => Set<GuaranteeFund>();
+
+    /// <summary>Operations of the guarantee fund.</summary>
+    public DbSet<GuaranteeFundOperation> GuaranteeFundOperations => Set<GuaranteeFundOperation>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

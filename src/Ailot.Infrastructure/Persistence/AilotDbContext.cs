@@ -321,6 +321,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Synchronization logs of the CRM connections.</summary>
     public DbSet<CrmSyncLog> CrmSyncLogs => Set<CrmSyncLog>();
 
+    /// <summary>Push subscriptions of the installed PWA.</summary>
+    public DbSet<PwaPushSubscription> PwaPushSubscriptions => Set<PwaPushSubscription>();
+
+    /// <summary>Push messages of the PWA.</summary>
+    public DbSet<PwaPushMessage> PwaPushMessages => Set<PwaPushMessage>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

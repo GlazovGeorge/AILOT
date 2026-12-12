@@ -1,0 +1,99 @@
+@page
+@model Ailot.Web.Pages.Test.PwaModel
+@{
+    ViewData["Title"] = "PWA — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>PWA</span>
+        <span class="sys-tag sys-tag-ex">установка, офлайн, push</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Приложение из браузера</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Манифест и service worker делают площадку устанавливаемой: ключевые экраны кешируются и открываются офлайн, push-подписка сохраняется на площадке.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Готовность PWA</div>
+        <div class="sys-kv"><span class="k">Манифест</span><span class="v"><a href="/manifest.webmanifest">/manifest.webmanifest</a></span></div>
+        <div class="sys-kv"><span class="k">Service worker</span><span class="v"><a href="/sw.js">/sw.js</a> · кеш: /Test/Mobile, /Test/CustomerDashboard</span></div>
+        <div class="sys-kv"><span class="k">Тема</span><span class="v">#0f766e · standalone · start_url /Test/Mobile</span></div>
+        <div class="sys-kv"><span class="k">Статус установки</span><span class="v" id="pwaInstallStatus">проверяем…</span></div>
+        <div class="sys-small sys-muted" style="margin-top:6px" id="pwaSwStatus">Service worker: проверяем регистрацию…</div>
+        <div class="sys-small sys-faint" style="margin-top:6px">Сценарий: открыть площадку на телефоне, «Установить приложение» из меню браузера, затем открыть приложение без сети — закешированные экраны откроются.</div>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Push-подписка</div>
+        @foreach (var subscription in Model.Subscriptions)
+        {
+            <div class="sys-kv">
+                <span class="k">@subscription.Endpoint<div class="sys-small sys-faint">темы: @subscription.Topics · @(subscription.IsActive ? "активна" : "отключена")</div></span>
+                <span class="v">
+                    @if (subscription.IsActive)
+                    {
+                        <form method="post" asp-page-handler="Send" style="display:inline">
+                            <input type="hidden" name="subscriptionId" value="@subscription.Id" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Тестовый push</button>
+                        </form>
+                        <form method="post" asp-page-handler="Cancel" style="display:inline">
+                            <input type="hidden" name="subscriptionId" value="@subscription.Id" />
+                            <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отключить</button>
+                        </form>
+                    }
+                </span>
+            </div>
+        }
+        <form method="post" asp-page-handler="Subscribe" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:10px">
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Темы уведомлений</label>
+                <input asp-for="NewTopics" class="sys-input" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Подписаться на push</button>
+        </form>
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Журнал push</div>
+        @foreach (var row in Model.Pushes)
+        {
+            <div class="sys-kv">
+                <span class="k">@row.Push.Title<div class="sys-small sys-faint">@row.Endpoint · @row.Push.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div></span>
+                <span class="v">@row.Push.Body</span>
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">PWA демонстрационная: service worker кеширует указанные экраны, push-подписка и сообщения хранятся в демо-базе; реальный push через FCM/APNs не отправляется, установка зависит от браузера устройства.</div>
+</section>
+<script>
+    (function () {
+        const installStatus = document.getElementById('pwaInstallStatus');
+        const swStatus = document.getElementById('pwaSwStatus');
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistration('/sw.js').then(function (registration) {
+                if (registration) {
+                    swStatus.textContent = 'Service worker зарегистрирован: ' + (registration.active ? 'active' : 'installing');
+                } else {
+                    navigator.serviceWorker.register('/sw.js').then(function () {
+                        swStatus.textContent = 'Service worker зарегистрирован.';
+                    }).catch(function () {
+                        swStatus.textContent = 'Открыт по HTTP или браузер не поддержал service worker.';
+                    });
+                }
+            }).catch(function () {
+                swStatus.textContent = 'Проверка service worker недоступна.';
+            });
+        } else {
+            swStatus.textContent = 'Браузер не поддерживает service worker — PWA не установится.';
+        }
+
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            installStatus.textContent = 'открыто как установленное приложение';
+        } else {
+            installStatus.textContent = 'в браузере: установка через меню «Установить приложение»';
+        }
+    })();
+</script>

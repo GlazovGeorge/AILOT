@@ -59,6 +59,8 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <title>@ViewData["Title"] — @site.BrandName</title>
     <meta name="description" content="@pageDescription" />
     @if (Context.Response.StatusCode < 400)
@@ -212,5 +214,12 @@
     <script src="~/js/theme.js" asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+            navigator.serviceWorker.register('/sw.js').catch(function () { });
+        });
+    }
+</script>
 </body>
 </html>

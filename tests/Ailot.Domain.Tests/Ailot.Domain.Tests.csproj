@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <IsPackable>false</IsPackable>
@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Ailot.Domain\Ailot.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Ailot.Infrastructure\Ailot.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>

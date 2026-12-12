@@ -16,6 +16,8 @@ public sealed class TaskDraftConfiguration : IEntityTypeConfiguration<TaskDraft>
         builder.Property(t => t.Problems).HasMaxLength(4000).IsRequired();
         builder.Property(t => t.Directions).HasMaxLength(2000).IsRequired();
         builder.Property(t => t.Potential).HasMaxLength(200).IsRequired();
+        builder.Property(t => t.TzText).HasMaxLength(TaskDraft.TzMaxLength);
+        builder.Property(t => t.TzUpdatedAtUtc);
         builder.Property(t => t.Email).HasMaxLength(320);
         builder.Property(t => t.CreatedAtUtc).IsRequired();
     }

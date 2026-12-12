@@ -1,0 +1,57 @@
+@page
+@model Ailot.Web.Pages.Test.TzModel
+@{
+    ViewData["Title"] = "Генератор ТЗ — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>ИИ-генератор ТЗ</span>
+        <span class="sys-tag sys-tag-ex">черновик из брифа</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Из брифа — в черновик технического задания</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Площадка собирает ТЗ из сохранённого брифа: цель, проблемы, решение, ожидаемый результат, этапы, требования и критерии приёмки. Текст правится вручную и сохраняется в черновике.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" asp-page-handler="Generate" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:320px">
+                <label class="sys-b sys-small">Черновик задачи</label>
+                <select asp-for="SelectedDraftId" class="sys-input">
+                    @foreach (var draft in Model.Drafts)
+                    {
+                        <option value="@draft.Id">@draft.Title</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Сгенерировать ТЗ</button>
+            <span class="sys-small sys-muted">черновиков: @Model.Drafts.Count</span>
+        </form>
+    </div>
+    @if (Model.Current is not null)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Model.Current.Title</div>
+                @if (Model.Current.TzText is not null)
+                {
+                    <span class="sys-chip">сохранено @Model.Current.TzUpdatedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                }
+            </div>
+            <form method="post" asp-page-handler="Save">
+                <input type="hidden" asp-for="SelectedDraftId" />
+                <div class="sys-field" style="margin:0 0 8px">
+                    <label class="sys-b sys-small">Текст ТЗ (правится)</label>
+                    <textarea asp-for="TzText" class="sys-input" rows="22" style="width:100%;font-family:monospace;font-size:12.5px"></textarea>
+                </div>
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Сохранить ТЗ в черновике</button>
+            </form>
+        </div>
+    }
+    else
+    {
+        <div class="sys-note"><div>Сохранённых черновиков задач нет — создайте задачу через диагностику.</div></div>
+    }
+    <div class="sys-small sys-faint">Генератор шаблонный: ИИ-модель не подключена, текст собирается из отмеченных проблем и направлений брифа. Сохранённое ТЗ доступно в черновике и передаётся исполнителю.</div>
+</section>

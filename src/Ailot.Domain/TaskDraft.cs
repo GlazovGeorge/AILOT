@@ -47,4 +47,30 @@ public sealed class TaskDraft
 
     /// <summary>Creation moment, UTC.</summary>
     public DateTime CreatedAtUtc { get; private set; }
+
+    /// <summary>Width of the <c>TzText</c> column.</summary>
+    public const int TzMaxLength = 8000;
+
+    /// <summary>Generated and edited technical task of the draft; empty when not generated yet.</summary>
+    public string? TzText { get; private set; }
+
+    /// <summary>Moment the technical task was last saved, UTC.</summary>
+    public DateTime? TzUpdatedAtUtc { get; private set; }
+
+    /// <summary>Saves the technical task of the draft: the generated text is editable.</summary>
+    public void SaveTz(string text, DateTime updatedAtUtc)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+        {
+            throw new ArgumentException("Technical task cannot be empty.", nameof(text));
+        }
+
+        if (text.Length > TzMaxLength)
+        {
+            throw new ArgumentException($"Technical task cannot be longer than {TzMaxLength} characters.", nameof(text));
+        }
+
+        TzText = text.Trim();
+        TzUpdatedAtUtc = updatedAtUtc;
+    }
 }

@@ -190,13 +190,18 @@
                 <div class="sys-sub" style="margin:0">Документы пилота</div>
                 <span class="sys-small sys-faint">счёт и акт собираются из данных сделки</span>
             </div>
-            @if (Model.Documents.Count == 0)
+            @{
+                var dealDocuments = Model.Documents
+                    .Where(d => d.Kind == Ailot.Domain.PilotDocumentKind.Invoice || d.Kind == Ailot.Domain.PilotDocumentKind.Act)
+                    .ToList();
+            }
+            @if (dealDocuments.Count == 0)
             {
                 <div class="sys-small sys-muted" style="margin-bottom:8px">Документов пока нет: счёт выставляется по оплате пилота, акт — по его результату.</div>
             }
             else
             {
-                @foreach (var document in Model.Documents)
+                @foreach (var document in dealDocuments)
                 {
                     <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
                         <div style="min-width:0">
@@ -226,6 +231,65 @@
                 }
             </div>
             <div class="sys-small sys-faint" style="margin-top:8px">Документы демонстрационные: площадка не имеет юрлица и провайдера, юридическая сила не подтверждена. Печать в PDF — кнопкой в документе.</div>
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Договор и NDA</div>
+                <span class="sys-small sys-faint">шаблоны площадки с полями сделки</span>
+            </div>
+            @if (Model.ContractTemplates.Count > 0)
+            {
+                <form method="post" asp-page-handler="CreateContract" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Шаблон</label>
+                        <select name="templateCode" class="sys-input">
+                            @foreach (var template in Model.ContractTemplates)
+                            {
+                                <option value="@template.Code">@template.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, дней</label>
+                        <input name="days" type="number" min="1" max="365" value="@Model.ContractDefaultDays" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Собрать документ</button>
+                </form>
+            }
+            @{
+                var contracts = Model.Documents.Where(d => d.Kind == Ailot.Domain.PilotDocumentKind.Contract || d.Kind == Ailot.Domain.PilotDocumentKind.Nda)
+                    .OrderBy(d => d.CreatedAtUtc).ToList();
+            }
+            @if (contracts.Count > 0)
+            {
+                <div style="margin-top:12px">
+                    @foreach (var contract in contracts)
+                    {
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                            <div style="min-width:0">
+                                <div class="sys-small"><strong>@DocumentKindLabel(contract.Kind) № @contract.Number</strong> · версия @contract.Version</div>
+                                <div class="sys-small sys-muted">@DocumentStatusLabel(contract.Status) · @contract.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                            </div>
+                            <div class="sys-actions">
+                                <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@contract.Id">Скачать</a>
+                                @if (contract.Status != Ailot.Domain.PilotDocumentStatus.Signed)
+                                {
+                                    <form method="post" asp-page-handler="NewContractVersion">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Новая версия</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="sys-small sys-muted" style="margin-top:8px">Договор ещё не собран: выберите шаблон и срок.</div>
+            }
+            <div class="sys-small sys-faint" style="margin-top:8px">Договор собирается из шаблона платформы: подставлены пилот, KPI, стороны, сумма и срок. Старые версии остаются в истории и скачиваются.</div>
         </div>
         @if (pilot.MentorUserId is not null)
         {

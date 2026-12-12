@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using Ailot.Domain;
 using Ailot.Infrastructure.Catalog;
@@ -70,6 +71,15 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Name of the executor shown in the documents.</summary>
     public string ExecutorName { get; private set; } = "Исполнитель AILOT";
 
+    /// <summary>Contract templates of the platform: the pilot contract and the NDA.</summary>
+    public IReadOnlyList<ContractTemplate> ContractTemplates { get; private set; } = [];
+
+    /// <summary>Default term of a contract in days, a platform setting.</summary>
+    public int ContractDefaultDays { get; private set; } = 30;
+
+    /// <summary>Template of a contract document: code, title, kind and the body with deal placeholders.</summary>
+    public sealed record ContractTemplate(string Code, string Title, PilotDocumentKind Kind, string Body);
+
     /// <summary>Issues the invoice or the act of the pilot: the document is assembled from the deal data.</summary>
     public async Task<IActionResult> OnPostIssueDocumentAsync(Guid id, string kind, CancellationToken cancellationToken)
     {
@@ -87,14 +97,11 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
 
         var escrow = await LoadEscrowAsync(id, cancellationToken);
         var amount = escrow?.AmountKopecks ?? 120_000_00;
-        var prefix = configuration.GetValue("Platform:Documents:NumberPrefix", "AILOT");
         var now = DateTime.UtcNow;
-        var sequence = await db.PilotDocuments
-            .CountAsync(d => d.Kind == documentKind && d.CreatedAtUtc.Year == now.Year, cancellationToken) + 1;
         var document = new PilotDocument(
             id,
             documentKind,
-            PilotDocumentNumbering.Format(prefix, documentKind, now.Year, sequence),
+            await NextDocumentNumberAsync(documentKind, cancellationToken),
             amount,
             now);
         document.Issue(now);
@@ -120,10 +127,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         }
 
         var escrow = await LoadEscrowAsync(pilot.Id, cancellationToken);
-        var executorName = await db.Sellers
-            .OrderBy(s => s.Name)
-            .Select(s => s.Name)
-            .FirstOrDefaultAsync(cancellationToken) ?? "Исполнитель AILOT";
+        var executorName = await LoadExecutorNameAsync(cancellationToken);
         var html = PilotDocumentHtml.Render(
             document,
             pilot,
@@ -135,6 +139,60 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             DateTime.UtcNow);
 
         return File(Encoding.UTF8.GetBytes(html), "text/html; charset=utf-8", PilotDocumentHtml.FileName(document));
+    }
+
+    /// <summary>Builds the pilot contract or the NDA from a platform template and the deal fields.</summary>
+    public async Task<IActionResult> OnPostCreateContractAsync(Guid id, string templateCode, int days, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        var template = LoadContractTemplates().FirstOrDefault(t => t.Code == templateCode);
+        if (pilot is null || template is null)
+        {
+            return RedirectToPage();
+        }
+
+        var termDays = days > 0 ? days : LoadContractDefaultDays();
+        var escrow = await LoadEscrowAsync(id, cancellationToken);
+        var executorName = await LoadExecutorNameAsync(cancellationToken);
+        var content = template.Body
+            .Replace("{executor}", executorName)
+            .Replace("{pilot}", pilot.Title)
+            .Replace("{customer}", escrow?.ClientName ?? "ООО «Ромашка»")
+            .Replace("{kpi}", pilot.Kpi)
+            .Replace("{amount}", ((escrow?.AmountKopecks ?? 120_000_00) / 100).ToString("N0", CultureInfo.GetCultureInfo("ru-RU")))
+            .Replace("{days}", termDays.ToString(CultureInfo.InvariantCulture));
+
+        var now = DateTime.UtcNow;
+        var document = new PilotDocument(
+            id,
+            template.Kind,
+            await NextDocumentNumberAsync(template.Kind, cancellationToken),
+            escrow?.AmountKopecks ?? 120_000_00,
+            now);
+        document.Fill(content, now);
+        document.Issue(now);
+        db.PilotDocuments.Add(document);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return RedirectToPage();
+    }
+
+    /// <summary>Creates the next version of a contract: the previous version stays in the history.</summary>
+    public async Task<IActionResult> OnPostNewContractVersionAsync(Guid documentId, CancellationToken cancellationToken)
+    {
+        var document = await db.PilotDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null || document.Kind is not (PilotDocumentKind.Contract or PilotDocumentKind.Nda))
+        {
+            return RedirectToPage();
+        }
+
+        var now = DateTime.UtcNow;
+        var next = document.NewVersion(now);
+        next.Issue(now);
+        db.PilotDocuments.Add(next);
+        await db.SaveChangesAsync(cancellationToken);
+
+        return RedirectToPage();
     }
 
     /// <summary>Splits the held money of the pilot into milestones from the platform settings.</summary>
@@ -184,6 +242,36 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         await db.Escrows
             .Include(e => e.Milestones)
             .FirstOrDefaultAsync(e => e.PilotId == pilotId, cancellationToken);
+
+    private async Task<string> LoadExecutorNameAsync(CancellationToken cancellationToken) =>
+        await db.Sellers
+            .OrderBy(s => s.Name)
+            .Select(s => s.Name)
+            .FirstOrDefaultAsync(cancellationToken) ?? "Исполнитель AILOT";
+
+    private async Task<string> NextDocumentNumberAsync(PilotDocumentKind kind, CancellationToken cancellationToken)
+    {
+        var prefix = configuration.GetValue("Platform:Documents:NumberPrefix", "AILOT");
+        var now = DateTime.UtcNow;
+        var sequence = await db.PilotDocuments
+            .CountAsync(d => d.Kind == kind && d.CreatedAtUtc.Year == now.Year, cancellationToken) + 1;
+        return PilotDocumentNumbering.Format(prefix, kind, now.Year, sequence);
+    }
+
+    private IReadOnlyList<ContractTemplate> LoadContractTemplates() =>
+        configuration.GetSection("Platform:ContractTemplates").GetChildren()
+            .Select(s => new ContractTemplate(
+                s["Code"] ?? string.Empty,
+                s["Title"] ?? string.Empty,
+                Enum.TryParse<PilotDocumentKind>(s["Kind"], ignoreCase: true, out var kind)
+                    ? kind
+                    : PilotDocumentKind.Contract,
+                s["Body"] ?? string.Empty))
+            .Where(t => t.Code.Length > 0 && t.Title.Length > 0 && t.Body.Length > 0)
+            .ToList();
+
+    private int LoadContractDefaultDays() =>
+        configuration.GetValue("Platform:Documents:ContractDefaultDays", 30);
 
     /// <summary>Records the baseline measurement of the pilot.</summary>
     public async Task<IActionResult> OnPostBaselineAsync(Guid id, CancellationToken cancellationToken)
@@ -235,10 +323,9 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
                 .Where(d => d.PilotId == Pilot.Id)
                 .OrderByDescending(d => d.CreatedAtUtc)
                 .ToListAsync(cancellationToken);
-            ExecutorName = await db.Sellers
-                .OrderBy(s => s.Name)
-                .Select(s => s.Name)
-                .FirstOrDefaultAsync(cancellationToken) ?? "Исполнитель AILOT";
+            ExecutorName = await LoadExecutorNameAsync(cancellationToken);
+            ContractTemplates = LoadContractTemplates();
+            ContractDefaultDays = LoadContractDefaultDays();
         }
     }
 

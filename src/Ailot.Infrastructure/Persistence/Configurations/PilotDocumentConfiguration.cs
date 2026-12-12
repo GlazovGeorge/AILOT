@@ -22,6 +22,6 @@ public sealed class PilotDocumentConfiguration : IEntityTypeConfiguration<PilotD
         builder.Property(d => d.CreatedAtUtc).IsRequired();
         builder.Property(d => d.UpdatedAtUtc).IsRequired();
         builder.HasIndex(d => d.PilotId);
-        builder.HasIndex(d => new { d.Kind, d.Number }).IsUnique();
+        builder.HasIndex(d => new { d.Kind, d.Number, d.Version }).IsUnique();
     }
 }

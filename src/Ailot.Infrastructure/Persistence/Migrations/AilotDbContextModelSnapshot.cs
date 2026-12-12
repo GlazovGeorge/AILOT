@@ -937,7 +937,7 @@ namespace Ailot.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("PilotId");
 
-                    b.HasIndex("Kind", "Number")
+                    b.HasIndex("Kind", "Number", "Version")
                         .IsUnique();
 
                     b.ToTable("PilotDocuments", (string)null);

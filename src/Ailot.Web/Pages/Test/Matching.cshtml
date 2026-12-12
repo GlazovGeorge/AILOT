@@ -77,4 +77,19 @@
             }
         </div>
     }
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписка на новые задачи</div>
+        @if (Model.Subscribed)
+        {
+            <div class="sys-note sys-note-ok"><div>Подписка сохранена — пришлём новые задачи по вашей отрасли.</div></div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Subscribe" class="sys-actions">
+                <input class="sys-input" asp-for="SubscribeEmail" type="email" placeholder="you@company.ru" style="max-width:320px" />
+                <button class="sys-btn sys-btn-pri" type="submit">Подписаться на новые задачи</button>
+            </form>
+            <span asp-validation-for="SubscribeEmail" class="sys-small" style="color:var(--sys-bad)"></span>
+        }
+    </div>
 </section>

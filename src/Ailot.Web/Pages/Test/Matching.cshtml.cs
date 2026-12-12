@@ -36,6 +36,30 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
     /// <summary>True when only verified companies are shown.</summary>
     public bool VerifiedOnly { get; private set; }
 
+    /// <summary>Mail of the new-task subscription.</summary>
+    [BindProperty]
+    public string SubscribeEmail { get; set; } = string.Empty;
+
+    /// <summary>True after the subscription was stored.</summary>
+    public bool Subscribed { get; private set; }
+
+    /// <summary>Stores a subscription to tasks matching the current industry filter.</summary>
+    public async Task<IActionResult> OnPostSubscribeAsync(CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(SubscribeEmail) || !SubscribeEmail.Contains('@', StringComparison.Ordinal))
+        {
+            ModelState.AddModelError(nameof(SubscribeEmail), "Проверьте почту.");
+            await OnGetAsync(null, Industry, VerifiedOnly, cancellationToken);
+            return Page();
+        }
+
+        db.Subscriptions.Add(new Subscription(SubscribeEmail, Industry, DateTime.UtcNow));
+        await db.SaveChangesAsync(cancellationToken);
+        Subscribed = true;
+        await OnGetAsync(null, Industry, VerifiedOnly, cancellationToken);
+        return Page();
+    }
+
     public async Task OnGetAsync(
         Guid? draftId, string? industry, bool verified, CancellationToken cancellationToken)
     {

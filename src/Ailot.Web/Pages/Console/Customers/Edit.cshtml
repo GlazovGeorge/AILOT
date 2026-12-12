@@ -8,7 +8,7 @@
     ViewData["Title"] = Model.CustomerName;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"), (Model.CustomerName, null),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"), (Model.CustomerName, null),
     };
     var tabs = new List<CardTab>
     {
@@ -52,7 +52,7 @@ else if (Model.Errors.Count > 0)
                 Комментарий
                 <textarea asp-for="Input.Comment"></textarea>
             </label>
-            <p>Клиент с @Model.CreatedAtUtc.ToString("dd.MM.yyyy")</p>
+            <p>Заказчик с @Model.CreatedAtUtc.ToString("dd.MM.yyyy")</p>
             <section>
                 <h2>Статус</h2>
                 @if (Model.Status == Ailot.Domain.CustomerStatus.Blocked)
@@ -179,10 +179,10 @@ else if (Model.Errors.Count > 0)
                                         @switch (e.Type)
                                         {
                                             case CustomerJourneyEventType.CustomerCreated:
-                                                @:Клиент создан
+                                                @:Заказчик создан
                                                 break;
                                             case CustomerJourneyEventType.OrderPlaced:
-                                                <a href="/console/orders/@e.OrderId">Заявка №@e.OrderNumber оформлен</a>
+                                                <a href="/console/orders/@e.OrderId">Заявка №@e.OrderNumber оформлена</a>
                                                 break;
                                             case CustomerJourneyEventType.OrderStatusChanged:
                                                 <a href="/console/orders/@e.OrderId">Заявка №@e.OrderNumber: @OrderStatusDisplay.Name(e.FromStatus!.Value) → @OrderStatusDisplay.Name(e.ToStatus!.Value)</a>

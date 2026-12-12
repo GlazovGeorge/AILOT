@@ -2,15 +2,15 @@
 @model Ailot.Web.Pages.Console.Customers.NewModel
 @using Ailot.Web.TagHelpers
 @{
-    ViewData["Title"] = "Новый клиент";
+    ViewData["Title"] = "Новый заказчик";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"), ("Новый клиент", null),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"), ("Новый заказчик", null),
     };
     var tabs = new List<CardTab> { new("general", "Основные") };
 }
 
-<h1>Новый клиент</h1>
+<h1>Новый заказчик</h1>
 
 @if (Model.Errors.Count > 0)
 {

@@ -1,18 +1,18 @@
 @page "/console/customers/edit/{id:int}/block"
 @model Ailot.Web.Pages.Console.Customers.BlockModel
 @{
-    ViewData["Title"] = "Блокировка клиента";
+    ViewData["Title"] = "Блокировка заказчика";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"),
         (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Блокировка", null),
     };
 }
 
-<h1>Заблокировать клиента «@Model.CustomerName»?</h1>
+<h1>Заблокировать заказчика «@Model.CustomerName»?</h1>
 
 <p>
-    Заявкачик не сможет войти в свою учётную запись и оформить заявка под ней. Гостевое оформление
+    Заказчик не сможет войти в свою учётную запись и оформить заявку под ней. Гостевое оформление
     на ту же почту не блокируется — совпадение почты не доказывает, что это тот же человек.
     Действие обратимо — разблокировка вернёт вход и оформление.
 </p>
@@ -25,11 +25,11 @@
 <form method="post">
     <input type="hidden" asp-for="RowVersion" />
     <label>
-        Причина блокировки (обязательно, видна в карточке клиента)
+        Причина блокировки (обязательно, видна в карточке заказчика)
         <textarea asp-for="Reason" required maxlength="@Ailot.Domain.Customer.BlockReasonMaxLength"></textarea>
     </label>
     <label>
-        Чтобы подтвердить, наберите имя клиента точно как оно есть: <strong>@Model.CustomerName</strong>
+        Чтобы подтвердить, наберите имя заказчика точно как оно есть: <strong>@Model.CustomerName</strong>
         <input asp-for="Confirmation" required autocomplete="off" />
     </label>
     <button type="submit">Заблокировать</button>

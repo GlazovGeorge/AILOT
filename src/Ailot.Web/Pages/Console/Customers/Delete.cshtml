@@ -1,19 +1,19 @@
 @page "/console/customers/delete/{id:int}"
 @model Ailot.Web.Pages.Console.Customers.DeleteModel
 @{
-    ViewData["Title"] = "Удаление клиента";
+    ViewData["Title"] = "Удаление заказчика";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"),
         (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Удаление", null),
     };
 }
 
-<h1>Удалить клиента «@Model.CustomerName»?</h1>
+<h1>Удалить заказчика «@Model.CustomerName»?</h1>
 
 <p>
-    Действие необратимо. Заявки клиента не удаляются — контакты в них остаются как были,
-    привязка к клиенту снимается. Чтобы подтвердить, наберите имя клиента точно как оно есть:
+    Действие необратимо. Заявки заказчика не удаляются — контакты в них остаются как были,
+    привязка к заказчику снимается. Чтобы подтвердить, наберите имя заказчика точно как оно есть:
     <strong>@Model.CustomerName</strong>
 </p>
 
@@ -24,7 +24,7 @@
 
 <form method="post">
     <label>
-        Имя клиента
+        Имя заказчика
         <input asp-for="Confirmation" required autocomplete="off" />
     </label>
     <button type="submit">Удалить</button>

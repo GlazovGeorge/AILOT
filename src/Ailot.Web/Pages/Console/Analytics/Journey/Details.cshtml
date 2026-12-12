@@ -7,21 +7,21 @@
     ViewData["Title"] = Model.CustomerName;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Путь клиента", "/console/analytics/journey"), (Model.CustomerName, null),
+        ("Кабинет", "/console"), ("Путь заказчика", "/console/analytics/journey"), (Model.CustomerName, null),
     };
     var selectedTypes = (Model.Types ?? []).ToHashSet();
     static string TypeLabel(CustomerJourneyEventType type) => type switch
     {
-        CustomerJourneyEventType.CustomerCreated => "Клиент создан",
-        CustomerJourneyEventType.OrderPlaced => "Заявка оформлен",
+        CustomerJourneyEventType.CustomerCreated => "Заказчик создан",
+        CustomerJourneyEventType.OrderPlaced => "Заявка оформлена",
         CustomerJourneyEventType.OrderStatusChanged => "Смена статуса заявки",
         CustomerJourneyEventType.ConsoleAction => "Действие консоли",
         _ => type.ToString(),
     };
     static string EventText(CustomerJourneyEvent e) => e.Type switch
     {
-        CustomerJourneyEventType.CustomerCreated => "Клиент создан",
-        CustomerJourneyEventType.OrderPlaced => $"Заявка №{e.OrderNumber} оформлен",
+        CustomerJourneyEventType.CustomerCreated => "Заказчик создан",
+        CustomerJourneyEventType.OrderPlaced => $"Заявка №{e.OrderNumber} оформлена",
         CustomerJourneyEventType.OrderStatusChanged =>
             $"Заявка №{e.OrderNumber}: {OrderStatusDisplay.Name(e.FromStatus!.Value)} → {OrderStatusDisplay.Name(e.ToStatus!.Value)}",
         CustomerJourneyEventType.ConsoleAction => e.AuditDescription ?? string.Empty,
@@ -29,8 +29,8 @@
     };
 }
 
-<p><a href="/console/analytics/journey">← Путь клиента</a></p>
-<p><a href="/console/customers/edit/@Model.Id">Карточка клиента</a></p>
+<p><a href="/console/analytics/journey">← Путь заказчика</a></p>
+<p><a href="/console/customers/edit/@Model.Id">Карточка заказчика</a></p>
 
 <h1>@Model.CustomerName</h1>
 

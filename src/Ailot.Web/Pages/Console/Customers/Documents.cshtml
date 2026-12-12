@@ -5,12 +5,12 @@
     ViewData["Title"] = "Проверка документов";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"),
         (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Проверка документов", null),
     };
 }
 
-<h1>Проверка документов клиента «@Model.CustomerName»</h1>
+<h1>Проверка документов заказчика «@Model.CustomerName»</h1>
 
 <p>
     Отметьте, какой документ вы проверили. Дата и ваше имя проставятся сами. Сами документы сюда

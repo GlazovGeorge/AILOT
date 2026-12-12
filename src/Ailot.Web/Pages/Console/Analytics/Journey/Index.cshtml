@@ -3,21 +3,21 @@
 @using Ailot.Web.Formatting
 @model Ailot.Web.Pages.Console.Analytics.Journey.IndexModel
 @{
-    ViewData["Title"] = "Путь клиента";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Путь клиента", null) };
+    ViewData["Title"] = "Путь заказчика";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Путь заказчика", null) };
     static string LastActionLabel(CustomerJourneyEventType type) => type switch
     {
-        CustomerJourneyEventType.CustomerCreated => "Клиент создан",
+        CustomerJourneyEventType.CustomerCreated => "Заказчик создан",
         CustomerJourneyEventType.OrderStatusChanged => "Заявка",
         CustomerJourneyEventType.ConsoleAction => "Действие консоли",
         _ => type.ToString(),
     };
 }
 
-<list-shell title="Путь клиента">
+<list-shell title="Путь заказчика">
     @if (Model.Rows.Items.Count == 0)
     {
-        <partial name="_EmptyState" model="@("Клиентов пока нет.")" />
+        <partial name="_EmptyState" model="@("Заказчиков пока нет.")" />
     }
     else
     {
@@ -25,7 +25,7 @@
             <table class="data-table">
                 <thead>
                     <tr>
-                        <th>Клиент</th>
+                        <th>Заказчик</th>
                         <th>Последнее действие</th>
                         <th>Когда (@ProjectTimeZone.DisplayLabel)</th>
                     </tr>

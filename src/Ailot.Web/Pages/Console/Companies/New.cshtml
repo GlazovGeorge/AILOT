@@ -21,7 +21,7 @@
 {
     <form method="get">
         <label>
-            Клиент — поиск по имени, почте или телефону
+            Заказчик — поиск по имени, почте или телефону
             <input type="text" name="customerSearch" value="@Model.CustomerSearch" autofocus />
         </label>
         <button type="submit">Найти</button>
@@ -31,7 +31,7 @@
     {
         @if (Model.CustomerOptions.Count == 0)
         {
-            <p>Клиенты не найдены.</p>
+            <p>Заказчики не найдены.</p>
         }
         else
         {
@@ -47,8 +47,8 @@
 else
 {
     <p>
-        Клиент: <strong>@Model.CustomerName</strong>
-        — <a href="/console/companies/new">сменить клиента</a>
+        Заказчик: <strong>@Model.CustomerName</strong>
+        — <a href="/console/companies/new">сменить заказчика</a>
     </p>
 
     <form method="post">

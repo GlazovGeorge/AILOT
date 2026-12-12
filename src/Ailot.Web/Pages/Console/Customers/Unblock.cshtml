@@ -1,17 +1,17 @@
 @page "/console/customers/edit/{id:int}/unblock"
 @model Ailot.Web.Pages.Console.Customers.UnblockModel
 @{
-    ViewData["Title"] = "Разблокировка клиента";
+    ViewData["Title"] = "Разблокировка заказчика";
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Кабинет", "/console"), ("Клиенты", "/console/customers"),
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"),
         (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Разблокировка", null),
     };
 }
 
-<h1>Разблокировать клиента «@Model.CustomerName»?</h1>
+<h1>Разблокировать заказчика «@Model.CustomerName»?</h1>
 
-<p>Заявкачик снова сможет войти в учётную запись и оформлять заявки под ней.</p>
+<p>Заказчик снова сможет войти в учётную запись и оформлять заявки под ней.</p>
 @if (!string.IsNullOrWhiteSpace(Model.BlockReason))
 {
     <p>Причина блокировки: @Model.BlockReason</p>
@@ -25,7 +25,7 @@
 <form method="post">
     <input type="hidden" asp-for="RowVersion" />
     <label>
-        Чтобы подтвердить, наберите имя клиента точно как оно есть: <strong>@Model.CustomerName</strong>
+        Чтобы подтвердить, наберите имя заказчика точно как оно есть: <strong>@Model.CustomerName</strong>
         <input asp-for="Confirmation" required autocomplete="off" />
     </label>
     <button type="submit">Разблокировать</button>

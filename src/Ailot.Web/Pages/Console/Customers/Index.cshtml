@@ -2,8 +2,8 @@
 @model Ailot.Web.Pages.Console.Customers.IndexModel
 @using Ailot.Web.ConsoleShell
 @{
-    ViewData["Title"] = "Клиенты";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Клиенты", null) };
+    ViewData["Title"] = "Заказчики";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Заказчики", null) };
     var columns = new List<TableColumn>
     {
         new("Имя", "name"),
@@ -15,10 +15,10 @@
     };
 }
 
-<list-shell title="Клиенты">
+<list-shell title="Заказчики">
     @if (!Model.HasAccess)
     {
-        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра клиентов.")" />
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра заказчиков.")" />
     }
     else
     {
@@ -41,13 +41,13 @@
             {
                 <a href="?">Сбросить</a>
             }
-            <a href="/console/customers/new">Добавить клиента</a>
+            <a href="/console/customers/new">Добавить заказчика</a>
         </form>
         <partial name="_FilterChips" model="Model.Chips" />
 
         @if (Model.Rows.Count == 0)
         {
-            <partial name="_EmptyState" model="@("Клиентов не найдено.")" />
+            <partial name="_EmptyState" model="@("Заказчиков не найдено.")" />
         }
         else
         {

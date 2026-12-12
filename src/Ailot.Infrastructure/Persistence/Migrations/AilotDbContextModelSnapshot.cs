@@ -2601,6 +2601,58 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("TaskDrafts", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.TeamAssembly", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("TaskTitle")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("TeamAssemblies", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.TeamMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsLead")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("SellerName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid>("TeamId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId", "SellerName")
+                        .IsUnique();
+
+                    b.ToTable("TeamMembers", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Infrastructure.ConsoleAdmin.AuditEntry", b =>
                 {
                     b.Property<int>("Id")
@@ -3521,6 +3573,15 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.TeamMember", b =>
+                {
+                    b.HasOne("Ailot.Domain.TeamAssembly", null)
+                        .WithMany("Members")
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ailot.Infrastructure.ConsoleAdmin.ConsoleRoleAssignment", b =>
                 {
                     b.HasOne("Ailot.Infrastructure.ConsoleAdmin.ConsoleRole", null)
@@ -3648,6 +3709,11 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Invites");
 
                     b.Navigation("Proposals");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.TeamAssembly", b =>
+                {
+                    b.Navigation("Members");
                 });
 #pragma warning restore 612, 618
         }

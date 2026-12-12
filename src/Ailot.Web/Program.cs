@@ -523,6 +523,7 @@ using (var scope = app.Services.CreateScope())
     await RfpSeeder.SeedAsync(scope.ServiceProvider);
     await BlindMatchingSeeder.SeedAsync(scope.ServiceProvider);
     await DemoSlotSeeder.SeedAsync(scope.ServiceProvider);
+    await TeamSeeder.SeedAsync(scope.ServiceProvider);
     await PilotDocumentSeeder.SeedAsync(scope.ServiceProvider);
 
     // Идемпотентно: после первого прогона непривязанных заказов не остаётся (индекс на

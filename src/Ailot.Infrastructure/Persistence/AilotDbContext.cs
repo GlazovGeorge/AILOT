@@ -195,6 +195,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Bookable slots of the executor calendars.</summary>
     public DbSet<DemoSlot> DemoSlots => Set<DemoSlot>();
 
+    /// <summary>Assembled teams for the tasks.</summary>
+    public DbSet<TeamAssembly> TeamAssemblies => Set<TeamAssembly>();
+
+    /// <summary>Members of the assembled teams.</summary>
+    public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

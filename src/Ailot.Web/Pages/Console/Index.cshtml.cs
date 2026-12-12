@@ -6,15 +6,43 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace Ailot.Web.Pages.Console;
 
+/// <summary>
+/// Главная кабинета сотрудника: сводка площадки за выбранный период и быстрые действия.
+/// Кабинет один, вид у него свой у каждого вида сотрудника — заголовок называет роль, разделы
+/// меню и кнопки создания отбираются правами, поэтому менеджер заявок, модератор, контент-менеджер
+/// и владелец видят разные рабочие места.
+/// </summary>
 [ConsoleUserOnly]
 public class IndexModel(IConsoleDashboardService dashboard, IConsoleAccess consoleAccess, ILogger<IndexModel> logger)
     : PageModel
 {
+    /// <summary>
+    /// Право на создание и правку разработчика. Ключ объявлен в <see cref="ConsolePermissions"/>
+    /// вместе с разделом; здесь строка, потому что сводка обязана собираться независимо от того,
+    /// выложен ли уже экран раздела — кнопка просто останется скрытой.
+    /// </summary>
+    private const string SellersManagePermission = "sellers.manage";
+
+    /// <summary>Право на создание решения — ключ раздела «Решения» (см. сноску выше).</summary>
+    private const string ProductsEditPermission = "products.edit";
+
     public bool CanViewOrders { get; private set; }
 
     public bool CanViewSellers { get; private set; }
 
     public bool CanViewProducts { get; private set; }
+
+    public bool CanViewCustomers { get; private set; }
+
+    public bool CanManageSellers { get; private set; }
+
+    public bool CanCreateProducts { get; private set; }
+
+    public bool CanCreateCustomers { get; private set; }
+
+    public string CabinetTitle { get; private set; } = "Кабинет";
+
+    public string RoleName { get; private set; } = "—";
 
     public DashboardMetrics? Metrics { get; private set; }
 
@@ -35,9 +63,13 @@ public class IndexModel(IConsoleDashboardService dashboard, IConsoleAccess conso
 
     public string OrdersListUrl { get; private set; } = string.Empty;
 
-    public string ActiveSellersUrl { get; private set; } = string.Empty;
+    public string DevelopersUrl { get; private set; } = "/console/developers";
 
-    public string PublishedProductsUrl { get; private set; } = string.Empty;
+    public string SolutionsUrl { get; private set; } = "/console/solutions";
+
+    public string CustomersUrl { get; private set; } = "/console/customers";
+
+    public string PendingApplicationsUrl { get; private set; } = "/console/developers?state=Pending";
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -45,14 +77,20 @@ public class IndexModel(IConsoleDashboardService dashboard, IConsoleAccess conso
         CanViewOrders = await consoleAccess.HasAsync(userId, ConsolePermissions.OrdersView, cancellationToken);
         CanViewSellers = await consoleAccess.HasAsync(userId, ConsolePermissions.SellersView, cancellationToken);
         CanViewProducts = await consoleAccess.HasAsync(userId, ConsolePermissions.ProductsView, cancellationToken);
+        CanViewCustomers = await consoleAccess.HasAsync(userId, ConsolePermissions.CustomersView, cancellationToken);
+        CanManageSellers = await consoleAccess.HasAsync(userId, SellersManagePermission, cancellationToken);
+        CanCreateProducts = await consoleAccess.HasAsync(userId, ProductsEditPermission, cancellationToken);
+        CanCreateCustomers = await consoleAccess.HasAsync(userId, ConsolePermissions.CustomersEdit, cancellationToken);
+
+        RoleName = await consoleAccess.GetRoleNameAsync(userId, cancellationToken);
+        var isOwner = await consoleAccess.IsOwnerAsync(userId, cancellationToken);
+        CabinetTitle = isOwner ? "Кабинет владельца" : $"Кабинет · {RoleName}";
 
         (var start, var end) = ResolvePeriod();
         PeriodStart = start;
         PeriodEnd = end;
 
         OrdersListUrl = $"/console/orders?dateFrom={PeriodStart:yyyy-MM-dd}&dateTo={PeriodEnd:yyyy-MM-dd}";
-        ActiveSellersUrl = "/console/sellers/all?state=Active";
-        PublishedProductsUrl = "/console/products?published=true&hidden=false";
 
         try
         {
@@ -62,8 +100,8 @@ public class IndexModel(IConsoleDashboardService dashboard, IConsoleAccess conso
         {
             // Единственное оправданное «на всякий случай» на этой странице: карточка прямо
             // требует различать «период пуст» (нули) и «данные не получены» (ошибка) —
-            // без общего перехвата дашборд не смог бы показать это отдельное состояние.
-            logger.LogError(ex, "Не удалось получить показатели дашборда консоли за {Start}..{End}", start, end);
+            // без общего перехвата сводка не смогла бы показать это отдельное состояние.
+            logger.LogError(ex, "Не удалось получить показатели кабинета за {Start}..{End}", start, end);
             HasError = true;
         }
     }

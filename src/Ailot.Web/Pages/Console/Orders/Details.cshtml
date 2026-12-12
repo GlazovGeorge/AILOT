@@ -5,7 +5,7 @@
     ViewData["Title"] = "Заявка " + (Model.Order?.Number ?? Model.Id.ToString());
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Заявки", "/console/orders"), (Model.Order?.Number ?? "Заявка", null),
+        ("Кабинет", "/console"), ("Заявки", "/console/orders"), (Model.Order?.Number ?? "Заявка", null),
     };
 }
 
@@ -118,7 +118,7 @@ else if (Model.Order is { } order)
             <dt>Дата</dt>
             <dd>@order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</dd>
             <dt>Исполнитель</dt>
-            <dd><a href="/console/sellers/all/@order.SellerId">@order.SellerName</a></dd>
+            <dd><a href="/console/developers/@order.SellerId">@order.SellerName</a></dd>
             <dt>Статус</dt>
             <dd>@OrderStatusDisplay.Name(order.Status)</dd>
             <dt>Сумма</dt>

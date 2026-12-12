@@ -27,6 +27,13 @@
     var sessionExpiresAtUtc = sessionTicket.Properties?.ExpiresUtc;
     // 5 минут до конца — порог предупреждения из карточки задачи, не выдуманное число.
     var sessionExpiresSoon = sessionExpiresAtUtc is { } expires && expires - DateTimeOffset.UtcNow < TimeSpan.FromMinutes(5);
+
+    // Корень кабинета совпадает только сам с собой: иначе «/console» подсвечивался бы
+    // активным на каждом разделе (начало любого адреса консоли).
+    bool IsActive(string url) => url == "/console"
+        ? currentPath.Equals("/console", StringComparison.OrdinalIgnoreCase)
+            || currentPath.Equals("/console/", StringComparison.OrdinalIgnoreCase)
+        : currentPath.StartsWith(url, StringComparison.OrdinalIgnoreCase);
 }
 <!DOCTYPE html>
 <html lang="ru">
@@ -34,45 +41,57 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] — консоль — @site.BrandName</title>
+    <title>@ViewData["Title"] — кабинет — @site.BrandName</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
 </head>
 <body class="console">
     <div class="console-shell">
-        <nav class="console-menu" aria-label="Меню консоли">
-            <a class="console-brand" href="/console">@site.BrandShortName — консоль</a>
-            <partial name="_ThemeSwitcher" />
-            @foreach (var group in menuGroups)
+        <nav class="console-menu" aria-label="Меню кабинета">
+            <a class="console-brand" href="/console">
+                <span class="console-brand-name">@site.BrandShortName</span>
+                <span class="console-brand-caption">Кабинет</span>
+            </a>
+            @if (currentUserId is not null)
             {
-                if (group.Items.Count == 0)
-                {
-                    var isActive = currentPath == group.Url;
-                    <a href="@group.Url" class="console-menu-link@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@group.Text</a>
-                }
-                else
-                {
-                    var groupIsActive = group.Items.Any(i => currentPath.StartsWith(i.Url, StringComparison.Ordinal));
-                    <details class="console-menu-group" data-console-group="@group.Text" open>
-                        <summary>@group.Text</summary>
-                        <div>
-                            @foreach (var item in group.Items)
-                            {
-                                var itemIsActive = currentPath.StartsWith(item.Url, StringComparison.Ordinal);
-                                <a href="@item.Url" class="console-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
-                            }
-                        </div>
-                    </details>
-                }
+                <p class="console-brand-role" title="Роль в команде">@roleName</p>
             }
-            <a class="console-menu-exit" href="/">← Вернуться на витрину</a>
+            <partial name="_ThemeSwitcher" />
+            <div class="console-nav">
+                @foreach (var group in menuGroups)
+                {
+                    if (group.Items.Count == 0)
+                    {
+                        var url = group.Url ?? "/console";
+                        var isActive = IsActive(url);
+                        <a href="@url" class="console-menu-link console-menu-root@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@group.Text</a>
+                    }
+                    else
+                    {
+                        var groupIsActive = group.Items.Any(i => IsActive(i.Url));
+                        <details class="console-menu-group" data-console-group="@group.Text" open="@(groupIsActive ? "open" : null)">
+                            <summary><span>@group.Text</span></summary>
+                            <div>
+                                @foreach (var item in group.Items)
+                                {
+                                    var itemIsActive = IsActive(item.Url);
+                                    <a href="@item.Url" class="console-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
+                                }
+                            </div>
+                        </details>
+                    }
+                }
+            </div>
+            <a class="console-menu-exit" href="/">← На витрину</a>
         </nav>
         <div class="console-content">
             @if (currentUserId is not null)
             {
                 <header class="console-topbar">
+                    <span class="console-topbar-role">Кабинет · @roleName</span>
                     <a class="console-topbar-jobs" href="/console/jobs">
                         Фоновые операции
                         @if (activeJobCount > 0)
@@ -81,7 +100,6 @@
                         }
                     </a>
                     <a class="console-topbar-link" href="/console/orders">Заявки</a>
-                    <a class="console-topbar-link" href="/cabinet">Кабинет</a>
                     <details class="console-topbar-profile">
                         <summary>@(Context.User.Identity?.Name ?? "Профиль")</summary>
                         <div class="console-topbar-profile-body">

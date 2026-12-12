@@ -2,7 +2,7 @@
 @model Ailot.Web.Pages.Console.Questions.IndexModel
 @{
     ViewData["Title"] = "Вопросы о решениях";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Вопросы о решениях", null) };
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Вопросы о решениях", null) };
 }
 
 <list-shell title="Вопросы о решениях">
@@ -40,7 +40,7 @@
                     @foreach (var question in Model.Rows.Items)
                     {
                         <tr>
-                            <td><a href="/console/products/@question.ProductId">@question.ProductName</a></td>
+                            <td><a href="/console/solutions/@question.ProductId">@question.ProductName</a></td>
                             <td>@question.SellerName</td>
                             <td>@question.AuthorName</td>
                             <td class="cell-wide">@question.Text</td>

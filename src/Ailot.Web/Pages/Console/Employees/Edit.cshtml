@@ -5,7 +5,7 @@
     ViewData["Title"] = Model.Email;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Сотрудники", "/console/employees"), (Model.Email, null),
+        ("Кабинет", "/console"), ("Сотрудники", "/console/employees"), (Model.Email, null),
     };
     var statusText = Model.Status switch
     {

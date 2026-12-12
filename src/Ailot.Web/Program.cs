@@ -48,7 +48,20 @@ if (!string.IsNullOrWhiteSpace(settingsConnectionString))
 // Add services to the container.
 builder.Services.AddRazorPages(options =>
 {
-    options.Conventions.AuthorizeFolder("/Cabinet", "ActiveSeller");
+    // Кабинет: вход обязателен для всего, а /cabinet сам разводит по роли. Страницы разработчика
+    // остаются за ActiveSeller, страницы заказчика — только роль Buyer (каждая ещё и defence in depth
+    // атрибутом на модели страницы).
+    options.Conventions.AuthorizeFolder("/Cabinet");
+    options.Conventions.AuthorizeFolder("/Cabinet/Customer", "BuyerCabinet");
+    foreach (var folder in new[]
+             {
+                 "Products", "Orders", "Pilots", "Cases", "Diagnostics", "MicroTasks", "Mentor",
+                 "Reviews", "Questions", "Promotions", "PromoCodes", "Profile",
+             })
+    {
+        options.Conventions.AuthorizeFolder($"/Cabinet/{folder}", "ActiveSeller");
+    }
+
     // Права по ключу — не эта конвенция (складывалась бы с ней через «И», см. XML-doc
     // ConsolePermissionPageFilter); папка требует только вход, право проверяет фильтр.
     options.Conventions.AuthorizeFolder("/Console");
@@ -110,6 +123,9 @@ builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy(IdentityRoles.Owner, policy => policy.RequireRole(IdentityRoles.Owner));
     options.AddPolicy("ActiveSeller", policy => policy.Requirements.Add(new ActiveSellerRequirement()));
+    // Кабинет заказчика: отдельная политика, чтобы конвенции /Cabinet/Customer не зависели от входа
+    // по роли Seller (у заказчика её нет по определению).
+    options.AddPolicy("BuyerCabinet", policy => policy.RequireRole(IdentityRoles.Buyer));
 });
 
 var cacheOptions = builder.Configuration.GetSection("Cache").Get<CacheOptions>() ?? new CacheOptions();

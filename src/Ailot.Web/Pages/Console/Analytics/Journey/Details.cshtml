@@ -7,7 +7,7 @@
     ViewData["Title"] = Model.CustomerName;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Путь клиента", "/console/analytics/journey"), (Model.CustomerName, null),
+        ("Кабинет", "/console"), ("Путь клиента", "/console/analytics/journey"), (Model.CustomerName, null),
     };
     var selectedTypes = (Model.Types ?? []).ToHashSet();
     static string TypeLabel(CustomerJourneyEventType type) => type switch

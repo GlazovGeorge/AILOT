@@ -6,7 +6,7 @@
     ViewData["Title"] = Model.CategoryName;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Категории", "/console/categories"), (Model.CategoryName, null),
+        ("Кабинет", "/console"), ("Категории", "/console/categories"), (Model.CategoryName, null),
     };
     var tabs = new List<CardTab> { new("general", "Общее"), new("seo", "SEO") };
     var tabUrl = (Func<string, string>)(tab => $"/console/categories/edit/{Model.Input.Id}?tab={tab}");

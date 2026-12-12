@@ -21,7 +21,7 @@ public static class ConsolePermissionCatalog
         ["customers"] = "Клиенты",
         ["orders"] = "Заявки",
         ["products"] = "Решения",
-        ["sellers"] = "Исполнители",
+        ["sellers"] = "Разработчики",
         ["categories"] = "Направления",
         ["pages"] = "Страницы",
         ["settings"] = "Настройки",

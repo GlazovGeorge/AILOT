@@ -2,7 +2,7 @@
 @model Ailot.Web.Pages.Console.Collections.EditModel
 @{
     ViewData["Title"] = "Подборка";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Подборки", "/console/collections"), ("Правка", null) };
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Подборки", "/console/collections"), ("Правка", null) };
 }
 
 <p><a href="/console/collections">← Подборки</a></p>
@@ -48,7 +48,7 @@ else
         @foreach (var product in Model.Collection.Products)
         {
             <tr>
-                <td><a href="/console/products/@product.ProductId">@product.ProductName</a></td>
+                <td><a href="/console/solutions/@product.ProductId">@product.ProductName</a></td>
                 <td>@product.SellerName</td>
                 <td>
                     <div class="row-actions">

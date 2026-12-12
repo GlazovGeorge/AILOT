@@ -86,6 +86,9 @@ public sealed class Seller
         VerifiedAtUtc = verifiedAtUtc;
     }
 
+    /// <summary>Снимает отметку проверки — исполнитель снова не проверен.</summary>
+    public void Unverify() => VerifiedAtUtc = null;
+
     /// <summary>Условия оплаты — свободный текст, задаёт сам продавец.</summary>
     public string PaymentTerms { get; private set; } = string.Empty;
 

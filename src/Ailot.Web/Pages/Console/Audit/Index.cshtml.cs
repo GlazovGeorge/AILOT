@@ -93,11 +93,11 @@ public class IndexModel(IConsoleAuditQueries auditQueries, IConsoleAccess consol
 
         return objectType switch
         {
-            "Product" => $"/console/products/{objectId}",
+            "Product" => $"/console/solutions/{objectId}",
             "Customer" => $"/console/customers/edit/{objectId}",
             "CustomerCompany" => $"/console/companies/edit/{objectId}",
             "Order" => $"/console/orders/{objectId}",
-            "Seller" => $"/console/sellers/all/{objectId}",
+            "Seller" => $"/console/developers/{objectId}",
             "Category" => $"/console/categories/edit/{objectId}",
             _ => string.Empty,
         };

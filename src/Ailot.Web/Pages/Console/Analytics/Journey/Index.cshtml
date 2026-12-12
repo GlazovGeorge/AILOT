@@ -4,7 +4,7 @@
 @model Ailot.Web.Pages.Console.Analytics.Journey.IndexModel
 @{
     ViewData["Title"] = "Путь клиента";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Путь клиента", null) };
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Путь клиента", null) };
     static string LastActionLabel(CustomerJourneyEventType type) => type switch
     {
         CustomerJourneyEventType.CustomerCreated => "Клиент создан",

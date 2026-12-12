@@ -33,4 +33,5 @@ public sealed record DashboardMetrics(
     DashboardPeriodMoney OrderSum,
     int SellerApplicationsPending,
     int ActiveSellersCount,
-    int PublishedProductsCount);
+    int PublishedProductsCount,
+    int CustomersCount);

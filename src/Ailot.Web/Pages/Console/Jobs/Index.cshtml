@@ -4,7 +4,7 @@
 @model Ailot.Web.Pages.Console.Jobs.IndexModel
 @{
     ViewData["Title"] = "Фоновые операции";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Фоновые операции", null) };
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Фоновые операции", null) };
     static string StatusName(BackgroundJobStatus status) => status switch
     {
         BackgroundJobStatus.Queued => "в очереди",

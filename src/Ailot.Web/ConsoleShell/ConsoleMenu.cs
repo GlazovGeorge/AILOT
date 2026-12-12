@@ -10,54 +10,52 @@ namespace Ailot.Web.ConsoleShell;
 public sealed record ConsoleNavItem(string Text, string Url, string? PermissionKey = null);
 
 /// <summary>
-/// Группа меню консоли. С <see cref="Url"/> — прямая ссылка (например, «Дашборд»); с непустым
+/// Группа меню консоли. С <see cref="Url"/> — прямая ссылка (например, «Обзор»); с непустым
 /// <see cref="Items"/> — раскрываемая группа, видимость которой считается по её пунктам (группа
 /// без ни одного видимого пункта не рисуется вовсе). Раскрытость групп хранится в
-/// <c>localStorage</c> браузером, не сервером.
+/// <c>localStorage</c> браузером, не сервером; по умолчанию раскрыта только группа текущего раздела.
 /// </summary>
 public sealed record ConsoleNavGroup(string Text, string? Url, string? PermissionKey, IReadOnlyList<ConsoleNavItem> Items);
 
 /// <summary>
-/// Меню левой панели консоли — преемственность со старой админкой (порядок групп сохранён).
+/// Меню левой панели кабинета сотрудника. Порядок — от ежедневной работы к редкой: сначала три
+/// рабочих раздела (обзор, разработчики, решения), затем заказчики и сделки, и только потом
+/// модерация, команда, маркетинг, аналитика и системные настройки. Два одноимённых «Заявки» из
+/// прежней навигации (заявки разработчиков и заявки заказчиков) разведены по своим разделам:
+/// заявка на регистрацию разработчика — фильтр раздела «Разработчики», заявка заказчика — «Сделки».
 /// Группа или пункт, ведущий на ещё не построенный экран, в списке не значится — в навигации
-/// только готовое; экран, который заводит новая работу, дописывает сюда свой пункт.
+/// только готовое; экран, который заводит новая работа, дописывает сюда свой пункт.
 /// </summary>
 public static class ConsoleMenu
 {
     public static readonly IReadOnlyList<ConsoleNavGroup> Groups =
     [
-        new ConsoleNavGroup("Дашборд", "/console", null, []),
-        new ConsoleNavGroup("Каталог", null, null,
-        [
-            new ConsoleNavItem("Заявки", "/console/sellers", ConsolePermissions.SellersView),
-            new ConsoleNavItem("Исполнители", "/console/sellers/all", ConsolePermissions.SellersView),
-            new ConsoleNavItem("Направления", "/console/categories", ConsolePermissions.CategoriesEdit),
-            new ConsoleNavItem("Решения", "/console/products", ConsolePermissions.ProductsView),
-            new ConsoleNavItem("Страницы", "/console/pages", ConsolePermissions.PagesEdit),
-        ]),
-        new ConsoleNavGroup("Доверие", null, null,
-        [
-            new ConsoleNavItem("Пилоты и кейсы", "/console/trust", ConsolePermissions.ProductsView),
-        ]),
-        new ConsoleNavGroup("Заявки", null, null,
-        [
-            new ConsoleNavItem("Заявки", "/console/orders", ConsolePermissions.OrdersView),
-            new ConsoleNavItem("Календарь заявок", "/console/orders/calendar", ConsolePermissions.OrdersView),
-        ]),
-        new ConsoleNavGroup("Клиенты", null, null,
+        new ConsoleNavGroup("Обзор", "/console", null, []),
+        new ConsoleNavGroup("Разработчики", "/console/developers", ConsolePermissions.SellersView, []),
+        new ConsoleNavGroup("Решения", "/console/solutions", ConsolePermissions.ProductsView, []),
+        new ConsoleNavGroup("Заказчики", null, null,
         [
             new ConsoleNavItem("Клиенты", "/console/customers", ConsolePermissions.CustomersView),
             new ConsoleNavItem("Юрлица", "/console/companies", ConsolePermissions.CustomersView),
         ]),
+        new ConsoleNavGroup("Сделки", null, null,
+        [
+            new ConsoleNavItem("Заявки", "/console/orders", ConsolePermissions.OrdersView),
+            new ConsoleNavItem("Календарь заявок", "/console/orders/calendar", ConsolePermissions.OrdersView),
+            new ConsoleNavItem("Пилоты и кейсы", "/console/trust", ConsolePermissions.ProductsView),
+        ]),
+        new ConsoleNavGroup("Модерация", null, null,
+        [
+            new ConsoleNavItem("Отзывы", "/console/reviews", ConsolePermissions.ReviewsModerate),
+            new ConsoleNavItem("Вопросы о решениях", "/console/questions", ConsolePermissions.QuestionsDelete),
+        ]),
         new ConsoleNavGroup("Команда", null, null,
         [
             new ConsoleNavItem("Сотрудники", "/console/employees", ConsolePermissions.TeamManage),
-            new ConsoleNavItem("Роли", "/console/roles", ConsolePermissions.TeamManage),
+            new ConsoleNavItem("Роли и права", "/console/roles", ConsolePermissions.TeamManage),
         ]),
         new ConsoleNavGroup("Маркетинг", null, null,
         [
-            new ConsoleNavItem("Отзывы", "/console/reviews", ConsolePermissions.ReviewsModerate),
-            new ConsoleNavItem("Вопросы о товарах", "/console/questions", ConsolePermissions.QuestionsDelete),
             new ConsoleNavItem("Баннеры", "/console/banners", ConsolePermissions.PromoEdit),
             new ConsoleNavItem("Подборки", "/console/collections", ConsolePermissions.PromoEdit),
             new ConsoleNavItem("Реферальные программы", "/console/referrals", ConsolePermissions.ReferralsEdit),
@@ -65,17 +63,17 @@ public static class ConsoleMenu
         ]),
         new ConsoleNavGroup("Аналитика", null, null,
         [
-            new ConsoleNavItem("Путь клиента", "/console/analytics/journey", ConsolePermissions.CustomersView),
             new ConsoleNavItem("Отчёты", "/console/reports", ConsolePermissions.ReportsView),
+            new ConsoleNavItem("Путь клиента", "/console/analytics/journey", ConsolePermissions.CustomersView),
         ]),
         new ConsoleNavGroup("Система", null, null,
         [
             new ConsoleNavItem("Словари", "/console/dictionaries", ConsolePermissions.DictionariesEdit),
             new ConsoleNavItem("Фоновые операции", "/console/jobs", ConsolePermissions.JobsRetry),
+            new ConsoleNavItem("Дизайн", "/console/design", ConsolePermissions.DesignView),
+            new ConsoleNavItem("Лог действий", "/console/audit", ConsolePermissions.AuditView),
+            new ConsoleNavItem("Настройки", "/console/settings", ConsolePermissions.SettingsView),
         ]),
-        new ConsoleNavGroup("Дизайн", "/console/design", ConsolePermissions.DesignView, []),
-        new ConsoleNavGroup("Лог действий", "/console/audit", ConsolePermissions.AuditView, []),
-        new ConsoleNavGroup("Настройки", "/console/settings", ConsolePermissions.SettingsView, []),
     ];
 
     /// <summary>

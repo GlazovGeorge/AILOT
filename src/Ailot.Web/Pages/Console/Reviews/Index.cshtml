@@ -3,7 +3,7 @@
 @model Ailot.Web.Pages.Console.Reviews.IndexModel
 @{
     ViewData["Title"] = "Отзывы";
-    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Консоль", "/console"), ("Отзывы", null) };
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Отзывы", null) };
     static string StatusName(ReviewStatus status) => status switch
     {
         ReviewStatus.Pending => "на модерации",
@@ -65,7 +65,7 @@
                     @foreach (var review in Model.Rows.Items)
                     {
                         <tr>
-                            <td><a href="/console/products/@review.ProductId">@review.ProductName</a></td>
+                            <td><a href="/console/solutions/@review.ProductId">@review.ProductName</a></td>
                             <td>@review.AuthorName</td>
                             <td class="cell-wide">@review.Text</td>
                             <td class="cell-id">@review.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>

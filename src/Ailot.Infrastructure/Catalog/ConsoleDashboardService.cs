@@ -56,10 +56,12 @@ internal sealed class ConsoleDashboardService(AilotDbContext db) : IConsoleDashb
             .CountAsync(s => s.State == SellerState.Active, cancellationToken);
         var publishedProductsCount = await db.Products.AsNoTracking()
             .CountAsync(p => p.IsActive && !p.HiddenByOwner, cancellationToken);
+        // Клиентская база ведётся отдельно от заказов: показывает размер площадки, не оборот.
+        var customersCount = await db.Customers.AsNoTracking().CountAsync(cancellationToken);
 
         return new DashboardMetrics(
             ordersCreated, ordersByStatus, orderSum, sellerApplicationsPending, activeSellersCount,
-            publishedProductsCount);
+            publishedProductsCount, customersCount);
     }
 
     private IQueryable<Order> OrdersInRange(DateTime fromUtc, DateTime toExclusiveUtc) =>

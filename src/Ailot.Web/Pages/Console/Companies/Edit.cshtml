@@ -5,7 +5,7 @@
     ViewData["Title"] = Model.CompanyName;
     ViewData["Breadcrumbs"] = new List<(string, string?)>
     {
-        ("Консоль", "/console"), ("Юрлица", "/console/companies"), (Model.CompanyName, null),
+        ("Кабинет", "/console"), ("Юрлица", "/console/companies"), (Model.CompanyName, null),
     };
     var tabs = new List<CardTab> { new("general", "Общее") };
 }

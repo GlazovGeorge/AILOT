@@ -1,0 +1,140 @@
+@page "/console/solutions"
+@model Ailot.Web.Pages.Console.Solutions.IndexModel
+@using Ailot.Web.ConsoleShell
+@using Ailot.Web.Formatting
+@{
+    ViewData["Title"] = "Решения";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Решения", null) };
+    var columns = new List<TableColumn>
+    {
+        new("Решение", "name"),
+        new("Разработчик", "seller"),
+        new("Категория", "category"),
+        new("Цена", "price"),
+        new("Состояние"),
+        new("Заявок", "orders"),
+        new("Сумма", "revenue"),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<list-shell title="Решения" action-text="Создать решение" action-url="/console/solutions/new">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра решений.")" />
+    }
+    else
+    {
+        <p class="cs-list-meta">
+            <span>Всего: <strong>@Model.Pager.TotalCount</strong></span>
+            <a href="/console/developers">Разработчики →</a>
+        </p>
+
+        <form method="get" class="cs-filters" role="search">
+            <label>
+                Поиск
+                <input type="search" name="search" value="@Model.Search" placeholder="Название или артикул" />
+            </label>
+            <label>
+                Разработчик
+                <select name="sellerId">
+                    <option value="">Все</option>
+                    @foreach (var seller in Model.Sellers)
+                    {
+                        <option value="@seller.Id" selected="@(Model.SellerId == seller.Id)">@seller.Name</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Категория
+                <select name="categoryId">
+                    <option value="">Все</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+                    }
+                </select>
+            </label>
+            <label>
+                Публикация
+                <select name="published">
+                    <option value="">Все</option>
+                    <option value="true" selected="@(Model.Published == "true")">Опубликовано</option>
+                    <option value="false" selected="@(Model.Published == "false")">Скрыто автором</option>
+                </select>
+            </label>
+            <label>
+                Скрыто владельцем
+                <select name="hidden">
+                    <option value="">Все</option>
+                    <option value="true" selected="@(Model.Hidden == "true")">Да</option>
+                    <option value="false" selected="@(Model.Hidden == "false")">Нет</option>
+                </select>
+            </label>
+            <label>
+                Проверено площадкой
+                <select name="verified">
+                    <option value="">Все</option>
+                    <option value="true" selected="@(Model.Verified == "true")">Да</option>
+                    <option value="false" selected="@(Model.Verified == "false")">Нет</option>
+                </select>
+            </label>
+            <div class="cs-filters-actions">
+                <button type="submit">Найти</button>
+                @if (!string.IsNullOrEmpty(Model.Search) || Model.SellerId is not null || Model.CategoryId is not null
+                    || !string.IsNullOrEmpty(Model.Published) || !string.IsNullOrEmpty(Model.Hidden) || !string.IsNullOrEmpty(Model.Verified))
+                {
+                    <a href="?">Сбросить</a>
+                }
+            </div>
+        </form>
+        <partial name="_FilterChips" model="Model.Chips" />
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Решений не найдено.")" />
+        }
+        else
+        {
+            <data-table columns="columns" sort-key="Model.Sort" sort-direction="Model.Dir" build-sort-url="Model.BuildSortUrl">
+                @foreach (var product in Model.Rows)
+                {
+                    <tr>
+                        <td>
+                            <a href="/console/solutions/@product.Id">@product.Name</a>
+                            @if (!string.IsNullOrWhiteSpace(product.Sku))
+                            {
+                                <div class="cs-hint">@product.Sku</div>
+                            }
+                        </td>
+                        <td><a href="/console/developers/@product.SellerId">@product.SellerName</a></td>
+                        <td>@product.CategoryName</td>
+                        <td class="cell-num">@((product.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+                        <td>
+                            <div class="cs-badge-row">
+                                <span class="state-badge @(product.Published ? "is-active" : "is-muted")">
+                                    @(product.Published ? "Опубликовано" : "Скрыто автором")
+                                </span>
+                                @if (product.HiddenByOwner)
+                                {
+                                    <span class="state-badge is-blocked">Скрыто владельцем</span>
+                                }
+                                @if (product.VerifiedByOwner)
+                                {
+                                    <span class="state-badge is-active">Проверено</span>
+                                }
+                            </div>
+                        </td>
+                        <td class="cell-num">@product.OrderCount</td>
+                        <td class="cell-num">@((product.RevenueKopecks / 100m).ToString("0.00")) ₽</td>
+                    </tr>
+                }
+            </data-table>
+
+            <partial name="_Pager" model="Model.Pager" />
+        }
+    }
+</list-shell>

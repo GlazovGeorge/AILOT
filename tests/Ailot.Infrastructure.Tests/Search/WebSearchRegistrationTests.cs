@@ -60,6 +60,78 @@ public class WebSearchRegistrationTests
     }
 
     [Fact]
+    public void AddInfrastructure_BingProvider_RegistersKeylessBingSearch()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            ["Search:Provider"] = "bing",
+        });
+
+        var search = provider.GetRequiredService<IWebSearch>();
+
+        Assert.IsType<BingWebSearch>(search);
+        Assert.True(search.IsConfigured);
+    }
+
+    [Fact]
+    public void AddInfrastructure_OneContProvider_RegistersRegistryCompanySearch()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            ["Search:Provider"] = "onecont",
+        });
+
+        var search = provider.GetRequiredService<IWebSearch>();
+
+        Assert.IsType<OneContWebSearch>(search);
+        Assert.True(search.IsConfigured);
+    }
+
+    [Fact]
+    public void AddInfrastructure_InvalidOneContEndpoint_FailsValidationAtStartup()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            ["Search:Provider"] = "onecont",
+            ["Search:OneContEndpoint"] = "not a url",
+        });
+
+        var exception = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IStartupValidator>().Validate());
+
+        Assert.Contains("OneContEndpoint", exception.Message);
+    }
+
+    [Fact]
+    public void AddInfrastructure_UnknownProvider_FailsValidationAtStartup()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            ["Search:Provider"] = "google",
+        });
+
+        var exception = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IStartupValidator>().Validate());
+
+        Assert.Contains("Provider", exception.Message);
+    }
+
+    [Fact]
+    public void AddInfrastructure_InvalidBingEndpoint_FailsValidationAtStartup()
+    {
+        using var provider = BuildProvider(new Dictionary<string, string?>
+        {
+            ["Search:Provider"] = "bing",
+            ["Search:BingEndpoint"] = "not a url",
+        });
+
+        var exception = Assert.Throws<OptionsValidationException>(
+            () => provider.GetRequiredService<IStartupValidator>().Validate());
+
+        Assert.Contains("BingEndpoint", exception.Message);
+    }
+
+    [Fact]
     public void AddInfrastructure_InvalidTimeout_FailsValidationAtStartup()
     {
         using var provider = BuildProvider(new Dictionary<string, string?>

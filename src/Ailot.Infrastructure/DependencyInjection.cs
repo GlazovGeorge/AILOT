@@ -140,17 +140,51 @@ public static class DependencyInjection
             });
         }
 
+        var searchProvider = (configuration["Search:Provider"] ?? "brave").Trim().ToLowerInvariant();
+
         services.AddOptions<SearchOptions>()
             .Bind(configuration.GetSection("Search"))
             .Validate(o => o.MaxResults > 0, "Search:MaxResults must be positive.")
             .Validate(o => o.TimeoutSeconds > 0, "Search:TimeoutSeconds must be positive.")
             .Validate(
-                o => Uri.TryCreate(o.Endpoint, UriKind.Absolute, out var endpoint) &&
-                     (endpoint.Scheme == Uri.UriSchemeHttp || endpoint.Scheme == Uri.UriSchemeHttps),
+                o => string.Equals(o.Provider, "brave", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(o.Provider, "bing", StringComparison.OrdinalIgnoreCase) ||
+                     string.Equals(o.Provider, "onecont", StringComparison.OrdinalIgnoreCase),
+                "Search:Provider must be brave, bing or onecont.")
+            .Validate(
+                o => !string.Equals(o.Provider, "brave", StringComparison.OrdinalIgnoreCase) ||
+                     (Uri.TryCreate(o.Endpoint, UriKind.Absolute, out var endpoint) &&
+                      (endpoint.Scheme == Uri.UriSchemeHttp || endpoint.Scheme == Uri.UriSchemeHttps)),
                 "Search:Endpoint must be an absolute http or https URL.")
+            .Validate(
+                o => !string.Equals(o.Provider, "bing", StringComparison.OrdinalIgnoreCase) ||
+                     (Uri.TryCreate(o.BingEndpoint, UriKind.Absolute, out var bingEndpoint) &&
+                      (bingEndpoint.Scheme == Uri.UriSchemeHttp || bingEndpoint.Scheme == Uri.UriSchemeHttps)),
+                "Search:BingEndpoint must be an absolute http or https URL.")
+            .Validate(
+                o => !string.Equals(o.Provider, "onecont", StringComparison.OrdinalIgnoreCase) ||
+                     (Uri.TryCreate(o.OneContEndpoint, UriKind.Absolute, out var oneContEndpoint) &&
+                      (oneContEndpoint.Scheme == Uri.UriSchemeHttp || oneContEndpoint.Scheme == Uri.UriSchemeHttps)),
+                "Search:OneContEndpoint must be an absolute http or https URL.")
             .ValidateOnStart();
 
-        if (string.IsNullOrWhiteSpace(configuration["Search:ApiKey"]))
+        if (searchProvider == "onecont")
+        {
+            // Registry-backed company search for the first stage: no key, only an open HTML page.
+            services.AddHttpClient<IWebSearch, OneContWebSearch>(client =>
+            {
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            });
+        }
+        else if (searchProvider == "bing")
+        {
+            // Keyless provider for the first stage: no secret to configure, the HTML endpoint is a setting.
+            services.AddHttpClient<IWebSearch, BingWebSearch>(client =>
+            {
+                client.Timeout = Timeout.InfiniteTimeSpan;
+            });
+        }
+        else if (string.IsNullOrWhiteSpace(configuration["Search:ApiKey"]))
         {
             services.AddScoped<IWebSearch, NotConfiguredWebSearch>();
         }

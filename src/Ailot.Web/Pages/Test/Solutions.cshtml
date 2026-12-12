@@ -1,0 +1,88 @@
+@page
+@model Ailot.Web.Pages.Test.SolutionsModel
+@{
+    ViewData["Title"] = "Реестр решений — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Реестр решений</span>
+        <span class="sys-tag sys-tag-ex">расширенные атрибуты</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Карточки с паспортом решения</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Отрасль, стек, зрелость и ограничения заполняются в кабинете площадки и фильтруют реестр; на публичной карточке они показаны блоком «Паспорт решения».</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Отрасль</label>
+                <select name="industry" class="sys-input">
+                    <option value="">Все отрасли</option>
+                    @foreach (var industry in Model.Industries)
+                    {
+                        <option value="@industry" selected="@(Model.Industry == industry)">@industry</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:180px">
+                <label class="sys-b sys-small">Зрелость</label>
+                <select name="maturity" class="sys-input">
+                    <option value="">Любая</option>
+                    @foreach (var maturity in Model.Maturities)
+                    {
+                        <option value="@maturity" selected="@(Model.Maturity == maturity)">@maturity</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Показать</button>
+            <span class="sys-small sys-muted">найдено решений: @Model.Rows.Count</span>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Заполнить атрибуты</div>
+        <form method="post" asp-page-handler="Save" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Решение</label>
+                <select asp-for="SelectedProductId" class="sys-input">
+                    @foreach (var row in Model.Rows)
+                    {
+                        <option value="@row.Product.Id">@row.Product.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Отрасль</label>
+                <input asp-for="IndustryInput" class="sys-input" placeholder="Производство и логистика" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Стек</label>
+                <input asp-for="StackInput" class="sys-input" placeholder="LLM, RAG, API" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:130px">
+                <label class="sys-b sys-small">Зрелость</label>
+                <input asp-for="MaturityInput" class="sys-input" placeholder="Продукт" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Ограничения</label>
+                <input asp-for="LimitationsInput" class="sys-input" placeholder="Что решение не делает" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Сохранить атрибуты</button>
+        </form>
+    </div>
+    @foreach (var row in Model.Rows)
+    {
+        var product = row.Product;
+        <div class="sys-card" style="margin-bottom:12px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@product.Name</div>
+                <span class="sys-chip">@row.SellerName@(!string.IsNullOrWhiteSpace(product.Maturity) ? $" · {product.Maturity}" : string.Empty)</span>
+            </div>
+            <div class="sys-kv"><span class="k">Отрасль</span><span class="v">@(string.IsNullOrWhiteSpace(product.Industry) ? "не заполнена" : product.Industry)</span></div>
+            <div class="sys-kv"><span class="k">Стек</span><span class="v">@(string.IsNullOrWhiteSpace(product.Stack) ? "не заполнен" : product.Stack)</span></div>
+            <div class="sys-kv"><span class="k">Ограничения</span><span class="v">@(string.IsNullOrWhiteSpace(product.Limitations) ? "не заполнены" : product.Limitations)</span></div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Атрибуты реестра — источник для фильтров каталога решений и паспорта карточки; справочники значений задаются площадкой.</div>
+</section>

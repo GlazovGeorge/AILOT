@@ -364,6 +364,51 @@ public sealed class Product
         Manufacturer = trimmed;
     }
 
+    /// <summary>Largest industry value length — the column width.</summary>
+    public const int MaxIndustryLength = 120;
+
+    /// <summary>Largest stack value length — the column width.</summary>
+    public const int MaxStackLength = 300;
+
+    /// <summary>Largest maturity value length — the column width.</summary>
+    public const int MaxMaturityLength = 60;
+
+    /// <summary>Largest limitations value length — the column width.</summary>
+    public const int MaxLimitationsLength = 500;
+
+    /// <summary>Industry of the solution for the registry filters; empty when not filled.</summary>
+    public string Industry { get; private set; } = string.Empty;
+
+    /// <summary>Technology stack of the solution; empty when not filled.</summary>
+    public string Stack { get; private set; } = string.Empty;
+
+    /// <summary>Maturity of the solution: pilot, product, rollout; empty when not filled.</summary>
+    public string Maturity { get; private set; } = string.Empty;
+
+    /// <summary>Known limitations of the solution; empty when not filled.</summary>
+    public string Limitations { get; private set; } = string.Empty;
+
+    /// <summary>Fills the registry attributes of the solution card.</summary>
+    /// <exception cref="ArgumentException">A value is longer than its column.</exception>
+    public void SetRegistryAttributes(string industry, string stack, string maturity, string limitations)
+    {
+        Industry = TrimTo(industry, MaxIndustryLength, nameof(industry));
+        Stack = TrimTo(stack, MaxStackLength, nameof(stack));
+        Maturity = TrimTo(maturity, MaxMaturityLength, nameof(maturity));
+        Limitations = TrimTo(limitations, MaxLimitationsLength, nameof(limitations));
+    }
+
+    private static string TrimTo(string? value, int maxLength, string parameterName)
+    {
+        var trimmed = (value ?? string.Empty).Trim();
+        if (trimmed.Length > maxLength)
+        {
+            throw new ArgumentException($"Value cannot be longer than {maxLength} characters.", parameterName);
+        }
+
+        return trimmed;
+    }
+
     /// <summary>Ставит отметку «Проверено площадкой».</summary>
     public void VerifyByOwner() => VerifiedByOwner = true;
 

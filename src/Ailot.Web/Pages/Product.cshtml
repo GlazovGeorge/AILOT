@@ -151,6 +151,21 @@
             </div>
         </div>
 
+        @if (!string.IsNullOrWhiteSpace(Model.Product.Industry) || !string.IsNullOrWhiteSpace(Model.Product.Stack) || !string.IsNullOrWhiteSpace(Model.Product.Maturity) || !string.IsNullOrWhiteSpace(Model.Product.Limitations))
+        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Паспорт решения</span>
+                <table class="specs-table">
+                    <tbody>
+                        <tr><th>Отрасль</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Industry) ? "—" : Model.Product.Industry)</td></tr>
+                        <tr><th>Стек</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Stack) ? "—" : Model.Product.Stack)</td></tr>
+                        <tr><th>Зрелость</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Maturity) ? "—" : Model.Product.Maturity)</td></tr>
+                        <tr><th>Ограничения</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Limitations) ? "—" : Model.Product.Limitations)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+
         @if (parameters.Count > 0)
         {
             <div class="spec-peek">

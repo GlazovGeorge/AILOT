@@ -1509,17 +1509,38 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasDefaultValue("");
 
+                    b.Property<string>("Industry")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasDefaultValue("");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
                     b.Property<int?>("LeadTimeDays")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Limitations")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasDefaultValue("");
+
                     b.Property<string>("Manufacturer")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
                         .HasMaxLength(120)
                         .HasColumnType("character varying(120)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Maturity")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
                         .HasDefaultValue("");
 
                     b.Property<string>("Name")
@@ -1548,6 +1569,13 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Stack")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasDefaultValue("");
 
                     b.Property<int>("StockQuantity")
                         .HasColumnType("integer");

@@ -29,6 +29,10 @@ internal sealed class ProductConfiguration : IEntityTypeConfiguration<Product>
         builder.Property(x => x.HiddenByOwner).IsRequired().HasDefaultValue(false);
         builder.Property(x => x.HiddenReason).IsRequired().HasDefaultValue(string.Empty);
         builder.Property(x => x.Manufacturer).HasMaxLength(Product.MaxManufacturerLength).IsRequired().HasDefaultValue(string.Empty);
+        builder.Property(x => x.Industry).HasMaxLength(Product.MaxIndustryLength).IsRequired().HasDefaultValue(string.Empty);
+        builder.Property(x => x.Stack).HasMaxLength(Product.MaxStackLength).IsRequired().HasDefaultValue(string.Empty);
+        builder.Property(x => x.Maturity).HasMaxLength(Product.MaxMaturityLength).IsRequired().HasDefaultValue(string.Empty);
+        builder.Property(x => x.Limitations).HasMaxLength(Product.MaxLimitationsLength).IsRequired().HasDefaultValue(string.Empty);
         builder.Property(x => x.VerifiedByOwner).IsRequired().HasDefaultValue(false);
         builder.OwnsOne(x => x.Seo, seo => seo.ConfigureSeo());
 

@@ -1,3 +1,4 @@
+using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -11,7 +12,7 @@ namespace Ailot.Web.Pages.Test;
 /// term, the customer picks one bid and the history stays public. The money does not move here: after
 /// the pick the deal goes through the usual pilot and escrow.
 /// </summary>
-public sealed class AuctionModel(AilotDbContext db) : PageModel
+public sealed class AuctionModel(AilotDbContext db, ISettingsStore settingsStore) : PageModel
 {
     /// <summary>Auctions with their bids, newest first.</summary>
     public IReadOnlyList<ReverseAuction> Auctions { get; private set; } = [];
@@ -49,6 +50,9 @@ public sealed class AuctionModel(AilotDbContext db) : PageModel
 
     /// <summary>Last error of the screen.</summary>
     public string? Error { get; private set; }
+
+    /// <summary>True when the auction mechanics is switched off by the platform feature flag.</summary>
+    public bool AuctionDisabledByFlag { get; private set; }
 
     public async Task OnGetAsync(CancellationToken cancellationToken) => await LoadAsync(cancellationToken);
 
@@ -148,5 +152,12 @@ public sealed class AuctionModel(AilotDbContext db) : PageModel
             .OrderBy(seller => seller.Name)
             .Select(seller => seller.Name)
             .ToListAsync(cancellationToken);
+
+        var auctionFlag = await settingsStore.GetAsync("feature:auction", cancellationToken);
+        if (string.Equals(auctionFlag, "false", StringComparison.OrdinalIgnoreCase))
+        {
+            Auctions = [];
+            AuctionDisabledByFlag = true;
+        }
     }
 }

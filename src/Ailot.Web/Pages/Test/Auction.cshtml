@@ -14,6 +14,12 @@
     {
         <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
     }
+    @if (Model.AuctionDisabledByFlag)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>Обратный аукцион выключен флагом платформы. <a href="/Test/Flags">Экран флагов</a></div></div>
+    }
+    else
+    {
     <div class="sys-card" style="margin-bottom:16px">
         <div class="sys-sub" style="margin-bottom:8px">Опубликовать задачу</div>
         <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
@@ -32,6 +38,8 @@
             <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Опубликовать задачу</button>
         </form>
     </div>
+    }
+
     @foreach (var auction in Model.Auctions)
     {
         var winner = auction.WinningBid;

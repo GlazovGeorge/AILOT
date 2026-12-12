@@ -22,7 +22,13 @@
             <span class="sys-chip">Медиана цены решения: @((Model.MedianPriceKopecks / 100).ToString("N0")) ₽</span>
         </div>
     </div>
-    @if (Model.Matches.Count == 0)
+    @if (Model.MatchingDisabledByFlag)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Подбор исполнителей временно выключен флагом платформы. <a href="/Test/Flags">Экран флагов</a></div>
+        </div>
+    }
+    else if (Model.Matches.Count == 0)
     {
         <div class="sys-note sys-note-warn">
             <div>Подходящих исполнителей пока нет — каталог наполняется.</div>

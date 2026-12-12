@@ -1,3 +1,4 @@
+using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
@@ -23,7 +24,7 @@ public sealed record SellerMatch(
 /// Executor matching: active executors ranked by confirmed pilots and catalog coverage, the task
 /// wording taken from the saved draft.
 /// </summary>
-public sealed class MatchingModel(AilotDbContext db) : PageModel
+public sealed class MatchingModel(AilotDbContext db, ISettingsStore settingsStore) : PageModel
 {
     /// <summary>Executors offered for the task, best first.</summary>
     public IReadOnlyList<SellerMatch> Matches { get; private set; } = [];
@@ -36,6 +37,9 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
 
     /// <summary>True when only verified companies are shown.</summary>
     public bool VerifiedOnly { get; private set; }
+
+    /// <summary>True when the matching mechanics is switched off by the platform feature flag.</summary>
+    public bool MatchingDisabledByFlag { get; private set; }
 
     /// <summary>Mail of the new-task subscription.</summary>
     [BindProperty]
@@ -135,6 +139,13 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
             .ToListAsync(cancellationToken);
         prices.Sort();
         MedianPriceKopecks = prices.Count == 0 ? 0 : prices[prices.Count / 2];
+
+        var matchingFlag = await settingsStore.GetAsync("feature:matching", cancellationToken);
+        if (string.Equals(matchingFlag, "false", StringComparison.OrdinalIgnoreCase))
+        {
+            Matches = [];
+            MatchingDisabledByFlag = true;
+        }
     }
 
     /// <summary>Two-letter avatar caption.</summary>

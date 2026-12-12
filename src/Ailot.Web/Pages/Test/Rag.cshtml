@@ -1,0 +1,43 @@
+@page
+@model Ailot.Web.Pages.Test.RagModel
+@{
+    ViewData["Title"] = "RAG-поиск — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>RAG-поиск</span>
+        <span class="sys-tag sys-tag-ex">ответ со ссылками на источники</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Поиск по кейсам, решениям и исполнителям</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Поиск идёт по демо-базе площадки: подтверждённые кейсы, карточки решений и исполнители. Каждый результат показывает источник и совпавшие слова — без «чёрного ящика».</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;flex:1;min-width:280px">
+                <label class="sys-b sys-small">Запрос</label>
+                <input asp-for="Query" class="sys-input" style="width:100%" placeholder="например, контроль качества на производстве" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Искать</button>
+            <span class="sys-small sys-muted">документов в базе: @Model.DocumentCount</span>
+        </form>
+    </div>
+    @if (Model.Searched)
+    {
+        <div class="sys-small sys-muted" style="margin-bottom:8px">Слова запроса: @(Model.Terms.Count == 0 ? "нет содержательных слов" : string.Join(", ", Model.Terms)) · найдено: @Model.Hits.Count</div>
+        @if (Model.Hits.Count == 0)
+        {
+            <div class="sys-note sys-note-warn"><div>По запросу ничего не найдено — попробуйте другие слова.</div></div>
+        }
+        @foreach (var hit in Model.Hits)
+        {
+            <div class="sys-card" style="margin-bottom:10px">
+                <div class="sys-spread" style="margin-bottom:4px">
+                    <div class="sys-b">@hit.Document.Title</div>
+                    <span class="sys-pill sys-st-gray"><span class="dot"></span>@hit.Document.Source · совпадение @hit.Score</span>
+                </div>
+                <div class="sys-small sys-muted" style="margin-bottom:4px">@hit.Document.Text</div>
+                <div class="sys-small">Совпало: @string.Join(", ", hit.Terms) · <a href="@hit.Document.Url">источник</a></div>
+            </div>
+        }
+    }
+    <div class="sys-small sys-faint">Поиск демонстрационный: векторов и внешней модели нет, ранжирование по совпадению слов (заголовок весит больше текста). В рабочей версии — эмбеддинги и ссылки на кейсы.</div>
+</section>

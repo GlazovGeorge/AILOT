@@ -1,0 +1,55 @@
+@page
+@model Ailot.Web.Pages.Test.AssistantModel
+@{
+    ViewData["Title"] = "ИИ-ассистент ЛПР — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>ИИ-ассистент ЛПР</span>
+        <span class="sys-tag sys-tag-ex">ответ по данным площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Спросите площадку — ответ со ссылками</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Ассистент отвечает по каталогу, кейсам и требованиям: исполнители, подтверждённые результаты, цены, compliance. Каждый ответ ссылается на источник.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;flex:1;min-width:280px">
+                <label class="sys-b sys-small">Вопрос</label>
+                <input asp-for="Question" class="sys-input" style="width:100%" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Спросить</button>
+        </form>
+        <div class="sys-chips" style="margin-top:10px">
+            @foreach (var example in Model.Examples)
+            {
+                <form method="post" asp-page-handler="Example" style="display:inline">
+                    <input type="hidden" name="question" value="@example" />
+                    <button class="sys-chip" type="submit" style="cursor:pointer">@example</button>
+                </form>
+            }
+        </div>
+    </div>
+    @if (Model.Answer is { } answer)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Ответ ассистента</div>
+                <span class="sys-chip">тема: @answer.Intent</span>
+            </div>
+            <div class="sys-body">@answer.Text</div>
+        </div>
+        @if (answer.Sources.Count > 0)
+        {
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Источники</div>
+                @foreach (var source in answer.Sources)
+                {
+                    <div class="sys-kv">
+                        <span class="k">@source.Source · @source.Title</span>
+                        <span class="v"><a href="@source.Url">открыть</a></span>
+                    </div>
+                }
+            </div>
+        }
+    }
+    <div class="sys-small sys-faint">Ассистент демонстрационный: внешняя модель не подключена, тема определяется по ключевым словам, ответ собирается из данных площадки. Юридических выводов не даёт — по compliance нужен аудит.</div>
+</section>

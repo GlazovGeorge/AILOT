@@ -138,6 +138,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             if (escrow is null)
             {
                 escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, now);
+                await AttachCustomerAsync(escrow, pilot, cancellationToken);
                 db.Escrows.Add(escrow);
             }
 
@@ -447,6 +448,20 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             .Include(e => e.Milestones)
             .FirstOrDefaultAsync(e => e.PilotId == pilotId, cancellationToken);
 
+    /// <summary>
+    /// Привязывает эскроу к клиентской записи, если заказчик с таким именем уже есть в клиентской
+    /// базе, и того же заказчика — пилоту (у пилота нет своего снимка имени). Нет совпадения —
+    /// обе строки остаются со снимком, оформление не падает.
+    /// </summary>
+    private async Task AttachCustomerAsync(Escrow escrow, Pilot pilot, CancellationToken cancellationToken)
+    {
+        var customer = await CustomerLinks.AttachToCustomerByNameAsync(db, escrow, cancellationToken);
+        if (customer is not null && pilot.CustomerId is null)
+        {
+            pilot.AttachCustomer(customer);
+        }
+    }
+
     /// <summary>The actionable pilot first: the running one, then a draft (payment), then the newest.</summary>
     private async Task<Pilot?> PickDefaultPilotAsync(CancellationToken cancellationToken) =>
         await db.Pilots
@@ -637,6 +652,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             if (escrow is null)
             {
                 escrow = new Escrow(id, "ООО «Ромашка»", 120_000_00, now);
+                await AttachCustomerAsync(escrow, pilot, cancellationToken);
                 db.Escrows.Add(escrow);
             }
 

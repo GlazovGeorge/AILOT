@@ -43,6 +43,10 @@ public static class EscrowSeeder
         }
 
         await BackfillMilestonesAsync(db, plan, cancellationToken);
+
+        // Демо-имена эскроу, совпадающие с клиентской базой (заказчик уже заведён другой частью
+        // демо-данных), получают настоящую связь; остальные остаются со снимком имени.
+        await CustomerLinks.LinkEscrowsByNameAsync(db, cancellationToken);
     }
 
     /// <summary>

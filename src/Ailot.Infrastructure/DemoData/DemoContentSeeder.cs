@@ -52,7 +52,15 @@ public static class DemoContentSeeder
         await SeedOrdersAsync(db, products, promotionsByProduct, customers, sellers, now, logger, cancellationToken);
         await SeedReviewsAsync(db, products, customers, now, logger, cancellationToken);
         await SeedQuestionsAsync(db, products, customers, now, logger, cancellationToken);
-        await SeedEscrowsAsync(db, configuration, now, logger, cancellationToken);
+        await SeedEscrowsAsync(db, configuration, customers, now, logger, cancellationToken);
+
+        // Заказчик пилота/эскроу — настоящая связь, не совпадение текста. Сначала добираем строки,
+        // созданные другими сеялками до появления клиентской базы (их видно по точному имени), затем
+        // пилотов через их эскроу, затем — иллюстративные пилоты демо-покупателей: у пилота нет
+        // снимка имени заказчика, и без этой привязки кабинет заказчика показывал бы пусто.
+        await CustomerLinks.LinkEscrowsByNameAsync(db, cancellationToken);
+        await CustomerLinks.LinkPilotsByEscrowAsync(db, cancellationToken);
+        await SeedPilotCustomersAsync(db, customers, logger, cancellationToken);
 
         logger.LogInformation(
             "Демо-контент: товаров {Products}, заказов {Orders}, отзывов {Reviews}, вопросов {Questions}, баннеров {Banners}, подборок {Collections}, акций {Promotions}, промокодов {PromoCodes}, эскроу {Escrows}.",
@@ -534,6 +542,7 @@ public static class DemoContentSeeder
     private static async Task SeedEscrowsAsync(
         AilotDbContext db,
         IConfiguration configuration,
+        IReadOnlyDictionary<string, Customer> customers,
         DateTime now,
         ILogger logger,
         CancellationToken cancellationToken)
@@ -553,6 +562,15 @@ public static class DemoContentSeeder
             var createdAtUtc = now.AddDays(-seed.CreatedDaysAgo);
             var paidAtUtc = createdAtUtc.AddDays(1);
             var escrow = new Escrow(null, seed.ClientName, seed.AmountKopecks, createdAtUtc);
+            // Заказчик эскроу — та же демо-клиентская запись, что и у покупателя: связь ставится
+            // сразу при создании, снимок ClientName остаётся текстом регистра.
+            var buyer = DemoSeedData.Buyers.FirstOrDefault(b =>
+                string.Equals(b.Name, seed.ClientName, StringComparison.Ordinal));
+            if (buyer is not null && customers.TryGetValue(buyer.Email, out var escrowCustomer))
+            {
+                escrow.AttachCustomer(escrowCustomer);
+            }
+
             escrow.Hold(paidAtUtc, seed.Method);
             if (seed.IsPaid)
             {
@@ -588,6 +606,39 @@ public static class DemoContentSeeder
             }
 
             logger.LogInformation("Демо-эскроу для «{ClientName}» засеян.", seed.ClientName);
+        }
+    }
+
+    /// <summary>
+    /// Иллюстративные заказчики демо-пилотов: у пилота нет снимка имени клиента, поэтому связь
+    /// задаётся здесь по фиксированной паре «название пилота — покупатель». Идемпотентно: уже
+    /// связанный пилот не трогается.
+    /// </summary>
+    private static async Task SeedPilotCustomersAsync(
+        AilotDbContext db,
+        IReadOnlyDictionary<string, Customer> customers,
+        ILogger logger,
+        CancellationToken cancellationToken)
+    {
+        foreach (var (title, buyerEmail) in PilotCustomerSeeds)
+        {
+            if (!customers.TryGetValue(buyerEmail, out var customer))
+            {
+                continue;
+            }
+
+            var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Title == title, cancellationToken);
+            if (pilot is null)
+            {
+                logger.LogWarning("Демо-пилот «{Title}» не найден: заказчик к нему не привязан.", title);
+                continue;
+            }
+
+            if (pilot.CustomerId is null)
+            {
+                pilot.AttachCustomer(customer);
+                await db.SaveChangesAsync(cancellationToken);
+            }
         }
     }
 
@@ -851,5 +902,13 @@ public static class DemoContentSeeder
         new("ООО «ТехноСклад»", 96_000_00, 28, false, true, PaymentMethod.Invoice, 0, 2),
         new("ООО «Северный Ветер»", 150_000_00, 70, true, false, PaymentMethod.Sbp, 10, 3),
         new("ООО «Гранит-Строй»", 120_000_00, 15, false, false, PaymentMethod.Card, 0, null),
+    ];
+
+    /// <summary>Пилоты демо-данных и их заказчики: имя пилота — фиксированный заголовок сеялки.</summary>
+    private static readonly (string PilotTitle, string BuyerEmail)[] PilotCustomerSeeds =
+    [
+        ("ИИ-ассистент входящих обращений", "buyer2@ailot.demo"),
+        ("Авторазбор заявок в CRM", "buyer3@ailot.demo"),
+        ("Чат-бот первичного отбора", "buyer4@ailot.demo"),
     ];
 }

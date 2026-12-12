@@ -43,6 +43,14 @@ internal sealed class PilotConfiguration : IEntityTypeConfiguration<Pilot>
         // The cabinet lists pilots by executor and state; the card address is the identifier.
         builder.HasIndex(x => new { x.ExecutorUserId, x.Status });
 
+        // Клиентская запись заказчика: удаление клиента снимает связь (SET NULL), пилот остаётся.
+        // Снимка имени у пилота нет — заказчик виден только через эту связь.
+        builder.HasOne(x => x.Customer)
+            .WithMany()
+            .HasForeignKey(x => x.CustomerId)
+            .OnDelete(DeleteBehavior.SetNull);
+        builder.HasIndex(x => x.CustomerId);
+
         builder.UseXminConcurrencyToken();
     }
 }

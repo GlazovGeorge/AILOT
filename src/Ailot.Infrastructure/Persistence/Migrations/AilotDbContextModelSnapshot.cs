@@ -1152,6 +1152,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("MovedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -1168,6 +1171,8 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
 
                     b.HasIndex("Status");
 
@@ -2373,6 +2378,9 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<DateTime?>("CustomerConfirmedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<int?>("CustomerId")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime?>("ExecutorConfirmedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -2455,6 +2463,8 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .HasColumnName("xmin");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CustomerId");
 
                     b.HasIndex("ExecutorUserId", "Status");
 
@@ -4630,6 +4640,16 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Dictionary");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.Escrow", b =>
+                {
+                    b.HasOne("Ailot.Domain.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Customer");
+                });
+
             modelBuilder.Entity("Ailot.Domain.EscrowMilestone", b =>
                 {
                     b.HasOne("Ailot.Domain.Escrow", null)
@@ -4797,6 +4817,16 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .HasForeignKey("EscrowId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Ailot.Domain.Pilot", b =>
+                {
+                    b.HasOne("Ailot.Domain.Customer", "Customer")
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Customer");
                 });
 
             modelBuilder.Entity("Ailot.Domain.Product", b =>

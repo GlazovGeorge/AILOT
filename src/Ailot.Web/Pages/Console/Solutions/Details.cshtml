@@ -72,6 +72,8 @@ else if (Model.Product is { } product)
                     <dd><a href="/console/developers/@product.SellerId">@product.SellerName</a> · <span class="cs-break">/seller/@product.SellerSlug</span></dd>
                     <dt>Категория</dt>
                     <dd>@product.CategoryName</dd>
+                    <dt>Витрина</dt>
+                    <dd><a class="cs-break" href="/product/@product.Slug">/product/@product.Slug</a></dd>
                     <dt>Артикул</dt>
                     <dd class="cs-break">@(string.IsNullOrWhiteSpace(product.Sku) ? "— не указан —" : product.Sku)</dd>
                     <dt>Производитель</dt>

@@ -78,6 +78,20 @@
         </div>
     }
     <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Похожие выполненные задачи</div>
+        @if (Model.Cases.Count == 0)
+        {
+            <p class="sys-small sys-muted" style="margin:0">Подтверждённых кейсов пока нет.</p>
+        }
+        @foreach (var item in Model.Cases)
+        {
+            <div class="sys-kv">
+                <span class="k sys-small"><strong>@item.Title</strong><div class="sys-faint">@item.Result · @item.Term</div></span>
+                <span class="v"><span class="sys-pill sys-st-ok">✓ AILOT</span></span>
+            </div>
+        }
+    </div>
+    <div class="sys-card" style="margin-top:16px">
         <div class="sys-sub" style="margin-bottom:8px">Подписка на новые задачи</div>
         @if (Model.Subscribed)
         {

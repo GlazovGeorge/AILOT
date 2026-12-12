@@ -44,6 +44,9 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
     /// <summary>True after the subscription was stored.</summary>
     public bool Subscribed { get; private set; }
 
+    /// <summary>Confirmed cases already delivered on the platform — precedents for the task.</summary>
+    public IReadOnlyList<ConfirmedCase> Cases { get; private set; } = [];
+
     /// <summary>Stores a subscription to tasks matching the current industry filter.</summary>
     public async Task<IActionResult> OnPostSubscribeAsync(CancellationToken cancellationToken)
     {
@@ -117,6 +120,11 @@ public sealed class MatchingModel(AilotDbContext db) : PageModel
                 .Where(m => m.Industries is not null && m.Industries.Contains(Industry, StringComparison.OrdinalIgnoreCase))
                 .ToList();
         }
+
+        Cases = await db.ConfirmedCases
+            .OrderByDescending(c => c.CreatedAtUtc)
+            .Take(5)
+            .ToListAsync(cancellationToken);
     }
 
     /// <summary>Two-letter avatar caption.</summary>

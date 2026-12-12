@@ -1094,6 +1094,46 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("PilotDocuments", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.PilotVariant", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<decimal>("KpiValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid>("PilotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SampleSize")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PilotId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("PilotVariants", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Product", b =>
                 {
                     b.Property<int>("Id")

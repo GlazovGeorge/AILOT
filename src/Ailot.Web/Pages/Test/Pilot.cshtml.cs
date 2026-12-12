@@ -31,6 +31,18 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     [BindProperty]
     public string BaselineInput { get; set; } = string.Empty;
 
+    /// <summary>Platform commission percent, a platform setting.</summary>
+    public int CommissionPercent { get; private set; }
+
+    /// <summary>Pilot amount in kopecks, from the escrow record.</summary>
+    public long PilotAmountKopecks { get; private set; }
+
+    /// <summary>Commission in kopecks.</summary>
+    public long CommissionKopecks { get; private set; }
+
+    /// <summary>Amount the executor receives after the commission.</summary>
+    public long PayoutKopecks { get; private set; }
+
     /// <summary>Records the baseline measurement of the pilot.</summary>
     public async Task<IActionResult> OnPostBaselineAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -68,6 +80,15 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         IsOverdue = Pilot is not null
             && Pilot.Status == PilotStatus.Running
             && (DateTime.UtcNow - Pilot.CreatedAtUtc).TotalDays > SlaPilotDays;
+
+        CommissionPercent = configuration.GetValue("Platform:CommissionPercent", 3);
+        if (Pilot is not null)
+        {
+            var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == Pilot.Id, cancellationToken);
+            PilotAmountKopecks = escrow?.AmountKopecks ?? 12_000_000;
+            CommissionKopecks = PilotAmountKopecks * CommissionPercent / 100;
+            PayoutKopecks = PilotAmountKopecks - CommissionKopecks;
+        }
     }
 
     /// <summary>Draft → running: the customer has paid and the pilot starts.</summary>

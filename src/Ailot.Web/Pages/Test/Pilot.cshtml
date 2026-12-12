@@ -119,6 +119,13 @@
                 <div class="sys-small">@pilot.Baseline</div>
             }
         </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Расчёт комиссии</div>
+            <div class="sys-kv"><span class="k">Сумма пилота</span><span class="v sys-money">@((Model.PilotAmountKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Комиссия платформы (@Model.CommissionPercent %)</span><span class="v">@((Model.CommissionKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">К выплате исполнителю</span><span class="v" style="color:var(--sys-ok);font-weight:600">@((Model.PayoutKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Расчёт виден заказчику и исполнителю одинаково; комиссия удерживается только при выплате.</div>
+        </div>
 @*keep*@
         </div>
         @if (pilot.MentorUserId is not null)

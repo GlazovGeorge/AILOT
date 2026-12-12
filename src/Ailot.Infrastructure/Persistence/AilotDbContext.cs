@@ -165,6 +165,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Disputes assigned to arbitrators.</summary>
     public DbSet<DisputeArbitration> DisputeArbitrations => Set<DisputeArbitration>();
 
+    /// <summary>Public registry of bad actors.</summary>
+    public DbSet<RegistryRecord> RegistryRecords => Set<RegistryRecord>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

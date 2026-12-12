@@ -1,0 +1,92 @@
+@page
+@model Ailot.Web.Pages.Test.RegistryModel
+@{
+    ViewData["Title"] = "Реестр недобросовестных — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Реестр недобросовестных</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Нарушители правил и право ответа</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Запись живёт @Model.RemovalMonths мес. и снимается по условиям реестра; нарушитель всегда может опубликовать ответ в своей карточке. Реестр публичный — рынок самоочищается.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Добавить запись (оператор)</div>
+        <form method="post" asp-page-handler="Add" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:160px">
+                <label class="sys-b sys-small">Кто</label>
+                <select asp-for="NewSubjectKind" class="sys-input">
+                    <option value="Executor">Исполнитель</option>
+                    <option value="Customer">Заказчик</option>
+                    <option value="User">Пользователь</option>
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Название</label>
+                <input asp-for="NewSubjectName" class="sys-input" placeholder="ООО «…» или ИП …" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:320px">
+                <label class="sys-b sys-small">Причина</label>
+                <input asp-for="NewReason" class="sys-input" placeholder="Что именно нарушено" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Добавить в реестр</button>
+        </form>
+    </div>
+    @if (Model.Records.Count == 0)
+    {
+        <div class="sys-note"><div>Записей пока нет.</div></div>
+    }
+    @foreach (var record in Model.Records)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Ailot.Domain.RegistryRecord.SubjectLabel(record.SubjectKind) · @record.SubjectName</div>
+                <span class="sys-pill @(record.Status == Ailot.Domain.RegistryRecordStatus.Removed ? "sys-st-gray" : "sys-st-bad")"><span class="dot"></span>@RegistryModel.StatusLabel(record.Status)</span>
+            </div>
+            <div class="sys-kv"><span class="k">Причина</span><span class="v">@record.Reason</span></div>
+            <div class="sys-kv"><span class="k">Опубликована</span><span class="v">@record.PublishedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+            @if (record.Status == Ailot.Domain.RegistryRecordStatus.Removed)
+            {
+                <div class="sys-kv"><span class="k">Снята</span><span class="v">@record.RemovedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy") · @record.RemovalReason</span></div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Можно снять с</span><span class="v">@record.RemovalEligibleAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+            }
+            @if (!string.IsNullOrWhiteSpace(record.Response))
+            {
+                <div class="sys-note sys-note-info" style="margin-top:12px">
+                    <div><strong>Ответ нарушителя:</strong> @record.Response</div>
+                    <div class="sys-small sys-muted" style="margin-top:4px">опубликован @record.RespondedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                </div>
+            }
+            else if (record.Status == Ailot.Domain.RegistryRecordStatus.Active)
+            {
+                <form method="post" asp-page-handler="Respond" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                    <input type="hidden" name="id" value="@record.Id" />
+                    <div class="sys-field" style="margin:0;min-width:360px;flex:1">
+                        <label class="sys-b sys-small">Право ответа</label>
+                        <input asp-for="ResponseText" class="sys-input" placeholder="Ответ нарушителя публикуется в этой же карточке" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Опубликовать ответ</button>
+                </form>
+            }
+            @if (record.Status == Ailot.Domain.RegistryRecordStatus.Active)
+            {
+                <form method="post" asp-page-handler="Remove" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                    <input type="hidden" name="id" value="@record.Id" />
+                    <div class="sys-field" style="margin:0;min-width:320px;flex:1">
+                        <label class="sys-b sys-small">Снятие записи</label>
+                        <input asp-for="RemovalReasonText" class="sys-input" placeholder="Основание снятия (например, исправление нарушений)" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Снять запись</button>
+                </form>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Реестр — инструмент самоочищения рынка: запись публичная, ответ обязателен к публикации, снятие — по сроку и условиям. Юридическую силу записи определяют правила площадки.</div>
+</section>

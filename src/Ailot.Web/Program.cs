@@ -18,6 +18,7 @@ using Ailot.Web.Reviews;
 using Ailot.Web.Search;
 using Ailot.Web.Telegram;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OutputCaching;
@@ -60,6 +61,16 @@ builder.Services.Configure<SiteOptions>(builder.Configuration.GetSection("Site")
 builder.Services.Configure<MediaOptions>(builder.Configuration.GetSection("Media"));
 builder.Services.Configure<StorefrontOptions>(builder.Configuration.GetSection("Storefront"));
 builder.Services.Configure<CacheOptions>(builder.Configuration.GetSection("Cache"));
+
+// Ключи защиты данных (cookie входа, antiforgery, токены Identity) обязаны переживать релиз:
+// имя приложения фиксировано, каталог ключей — настройка, а не путь рядом с релизом. Без каталога
+// фреймворк берёт профиль службы, который на узле меняется вместе с выкладкой и перезапуском.
+var dataProtection = builder.Services.AddDataProtection().SetApplicationName("AILOT");
+var dataProtectionKeysDirectory = builder.Configuration["DataProtection:KeysDirectory"];
+if (!string.IsNullOrWhiteSpace(dataProtectionKeysDirectory))
+{
+    dataProtection.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysDirectory));
+}
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

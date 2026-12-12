@@ -66,7 +66,9 @@ if (-not (Test-Path $KeyPath)) { throw "SSH key not found: $KeyPath" }
 # data could not be downloaded") is promoted to an error by TreatWarningsAsErrors in
 # Directory.Build.props. Only that restore warning is suppressed; the audit itself
 # still runs whenever the feed is reachable (the artifact does not depend on it).
-$buildProps = @("-p:NoWarn=NU1900")
+# The offline restore on this machine dies silently without single-node, serial
+# MSBuild (see the project journal): -m:1 and BuildInParallel=false are required.
+$buildProps = @("-p:NoWarn=NU1900", "-m:1", "-p:BuildInParallel=false")
 
 Write-Host "== instance: $App, node: $NodeHost =="
 & ssh -i $KeyPath -o StrictHostKeyChecking=accept-new "$VpsUser@$NodeHost" "test -d /srv/$App && systemctl is-enabled --quiet $App.service && test -f /srv/secrets/$App.env"

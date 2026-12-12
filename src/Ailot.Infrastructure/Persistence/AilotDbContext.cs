@@ -240,6 +240,18 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Registrations for the webinars.</summary>
     public DbSet<WebinarRegistration> WebinarRegistrations => Set<WebinarRegistration>();
 
+    /// <summary>Mentors of the marketplace.</summary>
+    public DbSet<Mentor> Mentors => Set<Mentor>();
+
+    /// <summary>Bookings of the mentor consultations.</summary>
+    public DbSet<MentorBooking> MentorBookings => Set<MentorBooking>();
+
+    /// <summary>Questions of the industry forum.</summary>
+    public DbSet<ForumQuestion> ForumQuestions => Set<ForumQuestion>();
+
+    /// <summary>Answers of the forum questions.</summary>
+    public DbSet<ForumAnswer> ForumAnswers => Set<ForumAnswer>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

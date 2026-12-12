@@ -1,0 +1,77 @@
+@page
+@model Ailot.Web.Pages.Test.MentorsModel
+@{
+    ViewData["Title"] = "Наставники — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Менторский маркетплейс</span>
+        <span class="sys-tag sys-tag-ex">консультации по часам</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Наставник для молодой команды</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Карточки наставников с ценой консультации. Консультация бронируется и оплачивается; оплата в прототипе демонстрационная, бронь видна обеим сторонам.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    @foreach (var row in Model.Mentors)
+    {
+        var mentor = row.Mentor;
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@mentor.Name</div>
+                <span class="sys-chip">@((mentor.RatePerHourKopecks / 100).ToString("N0")) ₽ / час</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:6px">@mentor.Title</div>
+            <div class="sys-kv"><span class="k">Опыт</span><span class="v">@mentor.Bio</span></div>
+            <div class="sys-kv"><span class="k">Отрасли</span><span class="v">@mentor.Industries</span></div>
+            @if (mentor.Verified)
+            {
+                <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-bottom:8px">✓ Наставник проверен площадкой</div>
+            }
+            <details style="margin-bottom:8px">
+                <summary class="sys-small" style="cursor:pointer">Забронировать консультацию</summary>
+                <form method="post" asp-page-handler="Book" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                    <input type="hidden" name="mentorId" value="@mentor.Id" />
+                    <div class="sys-field" style="margin:0;min-width:220px">
+                        <label class="sys-b sys-small">Команда</label>
+                        <input asp-for="JuniorName" class="sys-input" placeholder="Команда «Первые»" />
+                    </div>
+                    <div class="sys-field" style="margin:0;min-width:220px">
+                        <label class="sys-b sys-small">Дата и время</label>
+                        <input asp-for="StartsAtInput" type="datetime-local" class="sys-input" />
+                    </div>
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Забронировать за @((mentor.RatePerHourKopecks / 100).ToString("N0")) ₽</button>
+                </form>
+            </details>
+            @if (row.Bookings.Count > 0)
+            {
+                <div class="sys-sub" style="margin:10px 0 4px">Бронирования</div>
+                @foreach (var booking in row.Bookings)
+                {
+                    <div class="sys-kv">
+                        <span class="k">@booking.JuniorName · @booking.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")<div class="sys-small sys-faint">@((booking.PriceKopecks / 100).ToString("N0")) ₽ · @Ailot.Domain.MentorBooking.StatusLabel(booking.Status)</div></span>
+                        <span class="v">
+                            @if (booking.Status == Ailot.Domain.MentorBookingStatus.Booked)
+                            {
+                                <form method="post" asp-page-handler="Pay" style="display:inline">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оплатить (демо)</button>
+                                </form>
+                                <form method="post" asp-page-handler="Cancel" style="display:inline">
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отменить</button>
+                                </form>
+                            }
+                        </span>
+                    </div>
+                }
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Менторство демонстрационное: оплата имитируется площадкой, видеозвонок не создаётся. Бронь хранится в базе и видна наставнику.</div>
+</section>

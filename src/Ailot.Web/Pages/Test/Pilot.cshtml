@@ -1,0 +1,575 @@
+@page
+@model Ailot.Web.Pages.Test.PilotModel
+@{
+    ViewData["Title"] = "Пилот — AILOT";
+    var pilot = Model.Pilot;
+    var escrow = Model.Escrow;
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Пилот</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Пилотов пока нет — начните с разбора компании и задачи.</div>
+        </div>
+    }
+    else
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread">
+                <div>
+                    <div class="sys-chips" style="margin-bottom:8px">
+                        <span class="sys-pill @PilotModel.StatusCss(pilot.Status)"><span class="dot"></span>@PilotModel.StatusLabel(pilot.Status)</span>
+                        <span class="sys-chip">@pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                        @if (pilot.PlaybookCode is not null)
+                        {
+                            <span class="sys-chip">playbook: @pilot.PlaybookCode</span>
+                        }
+                    </div>
+                    <h1 style="font-size:21px;margin:0;font-weight:800">@pilot.Title</h1>
+                    <div class="sys-small sys-muted" style="margin-top:6px">KPI: @pilot.Kpi</div>
+                </div>
+                <div class="sys-actions">
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Dashboard" asp-route-pilotId="@pilot.Id">Дашборд пилота</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Experiment" asp-route-pilotId="@pilot.Id">A/B-пилот</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page="/Test/Playbook" asp-route-pilotId="@pilot.Id">Playbook</a>
+                </div>
+            </div>
+        </div>
+        @if (Model.Forecast is { } forecast)
+        {
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <div class="sys-sub" style="margin:0">Прогноз успеха пилота</div>
+                    <span class="sys-pill @(forecast.Level == "высокая" ? "sys-st-ok" : forecast.Level == "средняя" ? "sys-st-run" : "sys-st-gray")"><span class="dot"></span>@forecast.Level · @forecast.Probability %</span>
+                </div>
+                <ul class="sys-small" style="margin:0 0 8px;padding-left:18px">
+                    @foreach (var factor in forecast.Factors)
+                    {
+                        <li>@factor</li>
+                    }
+                </ul>
+                <div class="sys-small sys-faint">@forecast.Disclaimer</div>
+            </div>
+        }
+        <div class="sys-card sys-card-accent" style="margin-bottom:16px">            <div class="sys-spread">
+                <div style="min-width:220px;flex:1">
+                    <div class="sys-sub" style="margin-bottom:8px">Следующий шаг</div>
+                    <p class="sys-small sys-muted" style="margin:0">
+                        @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+                        {
+                            <text>Отправьте пилот исполнителю: он подтверждает условия и KPI.</text>
+                        }
+                        else if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+                        {
+                            <text>Пилот идёт. Деньги на удержании, дедлайн KPI виден обеим сторонам.</text>
+                        }
+                        else
+                        {
+                            <text>KPI подтверждён, результат в профиле исполнителя. Можно повторять заказ.</text>
+                        }
+                    </p>
+                </div>
+                <div class="sys-actions">
+                    @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+                    {
+                        <form method="post" asp-page-handler="Pay" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                            <input type="hidden" name="id" value="@pilot.Id" />
+                            <select name="method" class="sys-input" style="max-width:170px">
+                                <option value="Sbp">СБП</option>
+                                <option value="Card">Картой</option>
+                                <option value="Invoice">По счёту</option>
+                            </select>
+                            <button class="sys-btn sys-btn-pri" type="submit">Оплатить и запустить пилот →</button>
+                        </form>
+                    }
+                    else if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+                    {
+                        <form method="post" asp-page-handler="Confirm">
+                            <input type="hidden" name="id" value="@pilot.Id" />
+                            <button class="sys-btn sys-btn-ok" type="submit">Подтвердить KPI →</button>
+                        </form>
+                        @if (pilot.StagesDone < Ailot.Domain.Pilot.StageCount)
+                        {
+                            <form method="post" asp-page-handler="Stage">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-sec" type="submit">Завершить этап (@(pilot.StagesDone + 1) из @Ailot.Domain.Pilot.StageCount)</button>
+                            </form>
+                        }
+                    }
+                    else
+                    {
+                        <a class="sys-btn sys-btn-sec" asp-page="/Test/PilotReport" asp-route-pilotId="@pilot.Id">Пост-пилотный отчёт</a>
+                        <a class="sys-btn sys-btn-sec" href="/Test/Results">К разбору компании</a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">KPI пилота</div>
+            <div class="sys-kv"><span class="k">Метрика</span><span class="v">@pilot.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Статус</span><span class="v">@PilotModel.StatusLabel(pilot.Status)</span></div>
+            <div class="sys-kv"><span class="k">Этапы</span><span class="v">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span></div>
+            <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(pilot.StagesDone * 100 / Ailot.Domain.Pilot.StageCount)%"></div></div>
+            <div class="sys-kv"><span class="k">Оплата</span><span class="v">@(escrow is null ? "эскроу не создан" : "эскроу до подтверждения KPI")</span></div>
+            <div class="sys-kv"><span class="k">Демо-данные</span><span class="v">@(Model.ChosenDataset is null ? "не выбраны" : $"{Model.ChosenDataset.Title} · {Model.SyntheticDatasetRows} строк")</span></div>
+            @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+            {
+                <form method="post" asp-page-handler="ChooseDataset" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0;min-width:220px">
+                        <label class="sys-b sys-small">Набор для демо</label>
+                        <select name="datasetCode" class="sys-input">
+                            @foreach (var dataset in Model.Datasets)
+                            {
+                                <option value="@dataset.Code" selected="@(pilot.SyntheticDatasetCode == dataset.Code)">@dataset.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Выбрать набор данных</button>
+                    <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Synthetic">Библиотека</a>
+                </form>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Сроки площадки (SLA)</div>
+            <div class="sys-kv"><span class="k">Ответ на заявку</span><span class="v">≤ @Model.SlaAnswerHours ч</span></div>
+            <div class="sys-kv"><span class="k">Пилот</span><span class="v">≤ @Model.SlaPilotDays дн</span></div>
+            <div class="sys-kv"><span class="k">Выплата после KPI</span><span class="v">≤ @Model.SlaPayoutDays дн</span></div>
+            @if (Model.IsOverdue)
+            {
+                <div class="sys-small" style="color:var(--sys-bad);font-weight:600;margin-top:8px">Просрочка: пилот идёт дольше согласованного срока</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Библиотека KPI-шаблонов</div>
+            @foreach (var template in Model.KpiTemplates)
+            {
+                <div class="sys-kv"><span class="k">@template.Metric</span><span class="v">@template.Threshold</span></div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Baseline до пилота</div>
+            @if (pilot.Baseline is null)
+            {
+                <form method="post" asp-page-handler="Baseline">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field">
+                        <label class="sys-b sys-small">Метрики до пилота и способ замера</label>
+                        <textarea asp-for="BaselineInput" class="sys-input" rows="2"></textarea>
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit" style="margin-top:8px">Сохранить baseline</button>
+                </form>
+            }
+            else
+            {
+                <div class="sys-small">@pilot.Baseline</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Гарантийный период</div>
+                <span class="sys-small sys-faint">@Model.WarrantyDays дн. по настройке площадки</span>
+            </div>
+            @if (pilot.WarrantyEndsAtUtc is null)
+            {
+                <div class="sys-small sys-muted">Гарантия начнётся после подтверждения KPI: в этот срок исполнитель обязан довести результат до согласованной метрики.</div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Срок гарантии</span><span class="v">@pilot.WarrantyDays дн.</span></div>
+                <div class="sys-kv"><span class="k">Действует до</span><span class="v">@pilot.WarrantyEndsAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+                <div class="sys-kv"><span class="k">Состояние</span><span class="v">@(pilot.WarrantyClaimedAtUtc is not null ? "предъявлена" : pilot.IsWarrantyActive(DateTime.UtcNow) ? "активна" : "истекла")</span></div>
+                @if (pilot.WarrantyClaimedAtUtc is not null)
+                {
+                    <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-top:8px">Обращение по гарантии от @pilot.WarrantyClaimedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"): исполнитель обязан довести результат до KPI.</div>
+                }
+                else if (pilot.IsWarrantyActive(DateTime.UtcNow))
+                {
+                    <form method="post" asp-page-handler="ClaimWarranty" style="margin-top:8px">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Обратиться по гарантии</button>
+                    </form>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Гарантия — обязательство исполнителя довести результат до KPI в согласованный срок; при споре деньги остаются в эскроу до решения оператора.</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Расчёт комиссии</div>
+            <div class="sys-kv"><span class="k">Сумма пилота</span><span class="v sys-money">@((Model.PilotAmountKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Комиссия платформы (@Model.CommissionPercent %)</span><span class="v">@((Model.CommissionKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">К выплате исполнителю</span><span class="v" style="color:var(--sys-ok);font-weight:600">@((Model.PayoutKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Расчёт виден заказчику и исполнителю одинаково; комиссия удерживается только при выплате.</div>
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Вехи эскроу</div>
+                @if (escrow is not null)
+                {
+                    <span class="sys-chip">@EscrowStatusLabel(escrow.Status)</span>
+                }
+            </div>
+            @if (escrow is null)
+            {
+                <div class="sys-small sys-muted">Деньги на эскроу ещё не внесены: разбейте оплату на вехи после оплаты пилота.</div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Способ оплаты</span><span class="v">@PaymentMethodLabel(escrow.PaymentMethod)</span></div>
+                if (escrow.Status != Ailot.Domain.EscrowStatus.Held)
+                {
+                    <div class="sys-small sys-muted">Эскроу в состоянии «@EscrowStatusLabel(escrow.Status)»: вехи не разблокируются.</div>
+                }
+                else if (!escrow.HasMilestones)
+                {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">
+                    План по умолчанию: @string.Join(" · ", Model.MilestonePlan.Select(m => $"{m.Title} {m.Percent}%")).
+                    Каждая веха разблокируется и выплачивается отдельно.
+                </div>
+                <form method="post" asp-page-handler="PlanMilestones">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Разбить оплату на вехи</button>
+                </form>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Выплачено по вехам</span><span class="v sys-money">@((Model.MilestonesPaidKopecks / 100).ToString("N0")) ₽ из @((escrow.AmountKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(Model.MilestonesProgressPercent)%"></div></div>
+                @foreach (var milestone in escrow.Milestones.OrderBy(m => m.Sequence))
+                {
+                    <div class="sys-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>@milestone.Sequence. @milestone.Title</strong> · @((milestone.AmountKopecks / 100).ToString("N0")) ₽</div>
+                            <div class="sys-small sys-muted">@MilestoneStatusLabel(milestone)</div>
+                        </div>
+                        @if (milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Pending && milestone.Sequence == Model.NextPendingSequence)
+                        {
+                            <form method="post" asp-page-handler="UnlockMilestone">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Разблокировать веху</button>
+                            </form>
+                        }
+                        else if (milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Unlocked)
+                        {
+                            <form method="post" asp-page-handler="PayMilestone">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Выплатить веху</button>
+                            </form>
+                        }
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Комиссия удерживается при выплате последней вехи; при провале пилота деньги возвращаются заказчику.</div>
+                }
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Чеки 54-ФЗ</div>
+                <span class="sys-small sys-faint">чек фиксируется по факту оплаты</span>
+            </div>
+            @if (Model.Receipts.Count == 0)
+            {
+                <div class="sys-small sys-muted">Чеков пока нет: чек появляется после оплаты пилота.</div>
+            }
+            else
+            {
+                @foreach (var receipt in Model.Receipts)
+                {
+                    <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div class="sys-small"><strong>Чек № @receipt.Number</strong> · @PaymentMethodLabel(receipt.Method)</div>
+                        <div class="sys-small sys-muted">@((receipt.AmountKopecks / 100).ToString("N0")) ₽ · @receipt.RegisteredAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                        <div class="sys-small sys-faint">@receipt.FiscalData</div>
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Чеки демонстрационные: фискальный регистратор не подключён, данные ФН/ФД/ФПД тестовые.</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Рассрочка на пилот</div>
+                <span class="sys-small sys-faint">партнёрская программа</span>
+            </div>
+            @if (Model.InstallmentPlan is null)
+            {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">Оплата частями через партнёра: первый взнос и равные месячные платежи, график виден заказчику. Партнёр — @Model.InstallmentPartner (демонстрационный, банк не подключён).</div>
+                <form method="post" asp-page-handler="CreateInstallment" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, месяцев</label>
+                        <select name="months" class="sys-input" style="max-width:130px">
+                            <option value="3">3</option>
+                            <option value="6" selected>6</option>
+                            <option value="12">12</option>
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Первый взнос, %</label>
+                        <input name="downPercent" type="number" min="0" max="90" value="@Model.InstallmentDownPaymentPercent" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оформить рассрочку</button>
+                </form>
+            }
+            else
+            {
+                var plan = Model.InstallmentPlan;
+                var nextPending = plan.Payments.FirstOrDefault(p => p.Status == Ailot.Domain.InstallmentPaymentStatus.Pending)?.Sequence ?? 0;
+                <div class="sys-kv"><span class="k">Партнёр</span><span class="v">@plan.PartnerName</span></div>
+                <div class="sys-kv"><span class="k">Сумма пилота</span><span class="v sys-money">@((plan.TotalKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-kv"><span class="k">Первый взнос</span><span class="v">@((plan.DownPaymentKopecks / 100).ToString("N0")) ₽ (@plan.DownPaymentPercent %)</span></div>
+                <div class="sys-kv"><span class="k">Оплачено по графику</span><span class="v">@((plan.PaidKopecks / 100).ToString("N0")) ₽ из @((plan.TotalKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@((int)(plan.PaidKopecks * 100 / plan.TotalKopecks))%"></div></div>
+                @foreach (var payment in plan.Payments.OrderBy(p => p.Sequence))
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>Платёж № @payment.Sequence</strong> · @((payment.AmountKopecks / 100).ToString("N0")) ₽</div>
+                            <div class="sys-small sys-muted">срок @payment.DueDate.ToString("dd.MM.yyyy") · @InstallmentStatusLabel(payment.Status)</div>
+                        </div>
+                        @if (payment.Status == Ailot.Domain.InstallmentPaymentStatus.Pending && payment.Sequence == nextPending)
+                        {
+                            <form method="post" asp-page-handler="PayInstallment">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Оплатить взнос</button>
+                            </form>
+                        }
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">График демонстрационный: партнёр-банк не подключён, платёж отмечается вручную; деньги пилота уже удерживаются платформой.</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Документы пилота</div>
+                <span class="sys-small sys-faint">счёт и акт собираются из данных сделки</span>
+            </div>
+            @{
+                var dealDocuments = Model.Documents
+                    .Where(d => d.Kind == Ailot.Domain.PilotDocumentKind.Invoice || d.Kind == Ailot.Domain.PilotDocumentKind.Act)
+                    .ToList();
+            }
+            @if (dealDocuments.Count == 0)
+            {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">Документов пока нет: счёт выставляется по оплате пилота, акт — по его результату.</div>
+            }
+            else
+            {
+                @foreach (var document in dealDocuments)
+                {
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>@DocumentKindLabel(document.Kind) № @document.Number</strong></div>
+                            <div class="sys-small sys-muted">@((document.AmountKopecks / 100).ToString("N0")) ₽ · @DocumentStatusLabel(document.Status) · @EdoStatusLabel(document.EdoStatus) · @document.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
+                        </div>
+                        <div class="sys-actions">
+                            <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@document.Id">Скачать</a>
+                            @if (document.SignedCustomerAtUtc is null)
+                            {
+                                <form method="post" asp-page-handler="SignDocument">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <input type="hidden" name="side" value="customer" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать заказчику</button>
+                                </form>
+                            }
+                            @if (document.SignedExecutorAtUtc is null)
+                            {
+                                <form method="post" asp-page-handler="SignDocument">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <input type="hidden" name="side" value="executor" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                </form>
+                            }
+                            @if (document.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.None && (document.SignedCustomerAtUtc is not null || document.SignedExecutorAtUtc is not null))
+                            {
+                                <form method="post" asp-page-handler="SendToEdo">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отправить в ЭДО</button>
+                                </form>
+                            }
+                            @if (document.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.Sent)
+                            {
+                                <form method="post" asp-page-handler="ConfirmEdo">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Получить из ЭДО</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+            <div class="sys-actions" style="margin-top:12px">
+                @if (!Model.Documents.Any(d => d.Kind == Ailot.Domain.PilotDocumentKind.Invoice))
+                {
+                    <form method="post" asp-page-handler="IssueDocument">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <input type="hidden" name="kind" value="Invoice" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сформировать счёт</button>
+                    </form>
+                }
+                @if (!Model.Documents.Any(d => d.Kind == Ailot.Domain.PilotDocumentKind.Act))
+                {
+                    <form method="post" asp-page-handler="IssueDocument">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <input type="hidden" name="kind" value="Act" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сформировать акт</button>
+                    </form>
+                }
+            </div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Документы демонстрационные: площадка не имеет юрлица и провайдера, юридическая сила не подтверждена. Печать в PDF — кнопкой в документе.</div>
+        </div>
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Договор и NDA</div>
+                <span class="sys-small sys-faint">шаблоны площадки с полями сделки</span>
+            </div>
+            @if (Model.ContractTemplates.Count > 0)
+            {
+                <form method="post" asp-page-handler="CreateContract" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Шаблон</label>
+                        <select name="templateCode" class="sys-input">
+                            @foreach (var template in Model.ContractTemplates)
+                            {
+                                <option value="@template.Code">@template.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, дней</label>
+                        <input name="days" type="number" min="1" max="365" value="@Model.ContractDefaultDays" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Собрать документ</button>
+                </form>
+            }
+            @{
+                var contracts = Model.Documents.Where(d => d.Kind == Ailot.Domain.PilotDocumentKind.Contract || d.Kind == Ailot.Domain.PilotDocumentKind.Nda)
+                    .OrderBy(d => d.CreatedAtUtc).ToList();
+            }
+            @if (contracts.Count > 0)
+            {
+                <div style="margin-top:12px">
+                    @foreach (var contract in contracts)
+                    {
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                            <div style="min-width:0">
+                                <div class="sys-small"><strong>@DocumentKindLabel(contract.Kind) № @contract.Number</strong> · версия @contract.Version</div>
+                                <div class="sys-small sys-muted">@DocumentStatusLabel(contract.Status) · @EdoStatusLabel(contract.EdoStatus) · @contract.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                            </div>
+                            <div class="sys-actions">
+                                <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@contract.Id">Скачать</a>
+                                @if (contract.SignedCustomerAtUtc is null)
+                                {
+                                    <form method="post" asp-page-handler="SignDocument">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <input type="hidden" name="side" value="customer" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать заказчику</button>
+                                    </form>
+                                }
+                                @if (contract.SignedExecutorAtUtc is null)
+                                {
+                                    <form method="post" asp-page-handler="SignDocument">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <input type="hidden" name="side" value="executor" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                    </form>
+                                }
+                                @if (contract.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.None && (contract.SignedCustomerAtUtc is not null || contract.SignedExecutorAtUtc is not null))
+                                {
+                                    <form method="post" asp-page-handler="SendToEdo">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отправить в ЭДО</button>
+                                    </form>
+                                }
+                                @if (contract.EdoStatus == Ailot.Domain.PilotDocumentEdoStatus.Sent)
+                                {
+                                    <form method="post" asp-page-handler="ConfirmEdo">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Получить из ЭДО</button>
+                                    </form>
+                                }
+                                @if (contract.Status != Ailot.Domain.PilotDocumentStatus.Signed)
+                                {
+                                    <form method="post" asp-page-handler="NewContractVersion">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Новая версия</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="sys-small sys-muted" style="margin-top:8px">Договор ещё не собран: выберите шаблон и срок.</div>
+            }
+            <div class="sys-small sys-faint" style="margin-top:8px">Договор собирается из шаблона платформы: подставлены пилот, KPI, стороны, сумма и срок. Старые версии остаются в истории и скачиваются.</div>
+        </div>
+        @if (pilot.MentorUserId is not null)
+        {
+            <div class="sys-card" style="margin-top:16px">
+                <div class="sys-sub" style="margin-bottom:8px">Команда</div>
+                <div class="sys-small"><strong>Сергей Ланев</strong> · наставник · отвечает за результат</div>
+                <div class="sys-small sys-muted" style="margin-top:4px">@pilot.JuniorName · начинающий · работа под приёмкой наставника</div>
+                <div class="sys-small" style="color:var(--sys-ok);margin-top:8px">Цена ниже рыночной, риск покрыт эскроу и приёмкой наставника.</div>
+            </div>
+        }
+    }
+</section>
+@functions {
+    static string EscrowStatusLabel(Ailot.Domain.EscrowStatus status) => status switch
+    {
+        Ailot.Domain.EscrowStatus.Held => "на удержании",
+        Ailot.Domain.EscrowStatus.Paid => "выплачен",
+        Ailot.Domain.EscrowStatus.Refunded => "возвращён",
+        Ailot.Domain.EscrowStatus.Dispute => "спор",
+        _ => "не оплачен",
+    };
+
+    static string MilestoneStatusLabel(Ailot.Domain.EscrowMilestone milestone) => milestone.Status switch
+    {
+        Ailot.Domain.EscrowMilestoneStatus.Paid => $"выплачена {milestone.PaidAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")}",
+        Ailot.Domain.EscrowMilestoneStatus.Unlocked => "разблокирована, ждёт выплаты",
+        _ => "ожидает своей очереди",
+    };
+
+    static string DocumentKindLabel(Ailot.Domain.PilotDocumentKind kind) => kind switch
+    {
+        Ailot.Domain.PilotDocumentKind.Invoice => "Счёт",
+        Ailot.Domain.PilotDocumentKind.Act => "Акт",
+        Ailot.Domain.PilotDocumentKind.Contract => "Договор",
+        Ailot.Domain.PilotDocumentKind.Nda => "NDA",
+        _ => "Документ",
+    };
+
+    static string DocumentStatusLabel(Ailot.Domain.PilotDocumentStatus status) => status switch
+    {
+        Ailot.Domain.PilotDocumentStatus.Draft => "черновик",
+        Ailot.Domain.PilotDocumentStatus.Issued => "выставлен",
+        Ailot.Domain.PilotDocumentStatus.Signed => "подписан",
+        _ => string.Empty,
+    };
+
+    static string EdoStatusLabel(Ailot.Domain.PilotDocumentEdoStatus status) => status switch
+    {
+        Ailot.Domain.PilotDocumentEdoStatus.Sent => "ЭДО: отправлен",
+        Ailot.Domain.PilotDocumentEdoStatus.Delivered => "ЭДО: подписан в ЭДО",
+        _ => "ЭДО: не отправлялся",
+    };
+
+    static string PaymentMethodLabel(Ailot.Domain.PaymentMethod method) => method switch
+    {
+        Ailot.Domain.PaymentMethod.Sbp => "СБП",
+        Ailot.Domain.PaymentMethod.Card => "банковская карта",
+        _ => "по счёту",
+    };
+
+    static string InstallmentStatusLabel(Ailot.Domain.InstallmentPaymentStatus status) => status switch
+    {
+        Ailot.Domain.InstallmentPaymentStatus.Paid => "оплачен",
+        _ => "ожидает оплаты",
+    };
+}

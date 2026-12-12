@@ -1,0 +1,42 @@
+@page
+@model Ailot.Web.Pages.Test.EstimateModel
+@{
+    ViewData["Title"] = "Бюджет и срок по брифу — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Оценка по брифу</span>
+        <span class="sys-tag sys-tag-ex">вилка бюджета и срока</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Бюджет и срок до выбора исполнителя</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Опишите задачу — площадка покажет вилку бюджета и срока и объяснит, какие признаки брифа её расширили. Это ориентир, а не договор.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post">
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Бриф задачи</label>
+                <textarea asp-for="BriefInput" class="sys-input" rows="6" style="width:100%"></textarea>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оценить</button>
+        </form>
+    </div>
+    @if (Model.Result is { } result)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Вилка по брифу</div>
+                <span class="sys-chip">сложность: @result.Complexity из 6</span>
+            </div>
+            <div class="sys-kv"><span class="k">Бюджет</span><span class="v sys-money">@((result.MinPriceKopecks / 100).ToString("N0")) — @((result.MaxPriceKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Срок</span><span class="v">@result.MinDays — @result.MaxDays дней</span></div>
+            <div class="sys-sub" style="margin:12px 0 6px">Что повлияло на вилку</div>
+            <ul class="sys-small" style="margin:0;padding-left:18px">
+                @foreach (var assumption in result.Assumptions)
+                {
+                    <li>@assumption</li>
+                }
+            </ul>
+        </div>
+        <div class="sys-note"><div>@result.Note</div></div>
+    }
+    <div class="sys-small sys-faint" style="margin-top:12px">Оценка — эвристика площадки по ключевым признакам брифа (интеграции, безопасность, объём). ИИ-модель не подключена; точную вилку подтверждает пилот с KPI.</div>
+</section>

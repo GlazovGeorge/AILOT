@@ -1,0 +1,80 @@
+@page
+@model Ailot.Web.Pages.Test.WebinarsModel
+@{
+    ViewData["Title"] = "Вебинары и демо-дни — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Вебинары и демо-дни</span>
+        <span class="sys-tag sys-tag-ex">запись и вопросы</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Расписание вебинаров и запись</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Запишитесь на вебинар или демо-день и задайте вопрос спикеру — вопрос сохраняется и виден организатору на этом же экране.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    @foreach (var row in Model.Upcoming)
+    {
+        var webinar = row.Webinar;
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:4px">
+                <div class="sys-sub" style="margin:0">@webinar.Title</div>
+                <span class="sys-chip">@webinar.Format · @webinar.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:6px">@webinar.Description</div>
+            <div class="sys-kv"><span class="k">Спикер</span><span class="v">@webinar.Speaker</span></div>
+            <div class="sys-kv"><span class="k">Участники</span><span class="v">@row.Registrations.Count из @webinar.Capacity</span></div>
+            <div class="sys-kv"><span class="k">Доступ</span><span class="v">@(row.Registrations.Count == 0 ? "после записи" : "вошли: " + string.Join(", ", row.Registrations.Select(registration => registration.Name).Take(3)))</span></div>
+            @if (row.Registrations.Count < webinar.Capacity)
+            {
+                <details style="margin-top:10px">
+                    <summary class="sys-small" style="cursor:pointer">Записаться на вебинар</summary>
+                    <form method="post" asp-page-handler="Register" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                        <input type="hidden" name="webinarId" value="@webinar.Id" />
+                        <div class="sys-field" style="margin:0;min-width:190px">
+                            <label class="sys-b sys-small">Имя</label>
+                            <input asp-for="ParticipantName" class="sys-input" placeholder="Как вас зовут" />
+                        </div>
+                        <div class="sys-field" style="margin:0;min-width:210px">
+                            <label class="sys-b sys-small">Почта</label>
+                            <input asp-for="ParticipantEmail" class="sys-input" placeholder="you@company.ru" />
+                        </div>
+                        <div class="sys-field" style="margin:0;min-width:280px">
+                            <label class="sys-b sys-small">Вопрос спикеру</label>
+                            <input asp-for="Question" class="sys-input" placeholder="Необязательно" />
+                        </div>
+                        <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Записаться</button>
+                    </form>
+                </details>
+            }
+            <div class="sys-sub" style="margin:12px 0 4px">Вопросы спикеру</div>
+            @if (row.Registrations.All(registration => string.IsNullOrWhiteSpace(registration.Question)))
+            {
+                <div class="sys-small sys-muted">Вопросов пока нет.</div>
+            }
+            @foreach (var registration in row.Registrations.Where(registration => !string.IsNullOrWhiteSpace(registration.Question)))
+            {
+                <div class="sys-kv"><span class="k">@registration.Name</span><span class="v">@registration.Question</span></div>
+            }
+        </div>
+    }
+    @if (Model.Past.Count > 0)
+    {
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Прошедшие вебинары</div>
+            @foreach (var row in Model.Past)
+            {
+                <div class="sys-kv">
+                    <span class="k">@row.Webinar.Title<div class="sys-small sys-faint">@row.Webinar.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy") · @row.Webinar.Format</div></span>
+                    <span class="v">@(row.Webinar.JoinUrl.Length > 0 ? "доступ по запросу" : "завершён")</span>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Вебинары демонстрационные: ссылка на комнату — заглушка, видео и календарь не подключены. Вопросы сохраняются в регистрации и видны организатору.</div>
+</section>

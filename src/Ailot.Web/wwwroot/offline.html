@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f766e" />
+    <title>Нет сети — AILOT</title>
+    <link rel="stylesheet" href="/css/ailot-system.css" />
+    <style>
+        body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: #f8faf9; color: #16221d; }
+        main { max-width: 560px; margin: 0 auto; padding: 48px 20px; }
+        .brand { font-weight: 800; font-size: 22px; letter-spacing: .02em; margin-bottom: 24px; }
+        .card { background: #fff; border: 1px solid #e2e8e4; border-radius: 16px; padding: 24px; }
+        h1 { font-size: 22px; margin: 0 0 8px; }
+        p { color: #5b6b62; line-height: 1.5; margin: 0 0 16px; }
+        button { background: #0f766e; color: #fff; border: 0; border-radius: 10px; padding: 10px 18px; font: inherit; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="brand">AILOT.</div>
+        <div class="card">
+            <h1>Нет подключения к сети</h1>
+            <p>Приложение установлено, но сейчас офлайн. Открытые страницы кабинета и входа не кешируются
+                по соображениям безопасности, поэтому проверьте подключение и попробуйте снова.</p>
+            <button type="button" onclick="location.reload()">Обновить</button>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,46 @@
+@page "/console/employees/new"
+@model Ailot.Web.Pages.Console.Employees.NewModel
+@{
+    ViewData["Title"] = "Новый сотрудник";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Сотрудники", "/console/employees"), ("Новый сотрудник", null),
+    };
+}
+
+<h1>Новый сотрудник</h1>
+
+@if (Model.TemporaryPassword is not null)
+{
+    <div class="conflict-banner" role="alert">
+        Учётная запись <strong>@Model.CreatedEmail</strong> создана. Временный пароль (виден только
+        здесь, сейчас — сообщите его сотруднику сами):
+        <strong>@Model.TemporaryPassword</strong>. При первом входе система потребует сменить пароль.
+    </div>
+    <p><a href="/console/employees">К списку сотрудников</a></p>
+}
+else
+{
+    @if (Model.Errors.Count > 0)
+    {
+        <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+    }
+
+    <form method="post">
+        <label class="required-label">
+            Почта
+            <input asp-for="Input.Email" type="email" required maxlength="200" />
+        </label>
+        <label class="required-label">
+            Роль
+            <select asp-for="Input.ConsoleRoleId" required>
+                <option value="">— выберите —</option>
+                @foreach (var role in Model.Roles)
+                {
+                    <option value="@role.Id">@role.Name</option>
+                }
+            </select>
+        </label>
+        <button type="submit">Создать</button>
+    </form>
+}

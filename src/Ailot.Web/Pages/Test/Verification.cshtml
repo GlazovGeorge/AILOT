@@ -1,0 +1,117 @@
+@page
+@model Ailot.Web.Pages.Test.VerificationModel
+@{
+    ViewData["Title"] = "Верификация исполнителей — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Верификация исполнителей</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Реквизиты и владелец кабинета</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Юрформа, ИНН и ОГРН проверяются по формату, личность владельца подтверждает оператор. После подтверждения профиль исполнителя получает бейдж «исполнитель проверен». ЕГРЮЛ и ЕГРИП не подключены — сверка ручная.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Отправить реквизиты</div>
+        @if (Model.FormError is not null)
+        {
+            <div class="sys-note sys-note-warn" style="margin-bottom:12px"><div>@Model.FormError</div></div>
+        }
+        <form method="post" asp-page-handler="Submit" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Исполнитель</label>
+                <select asp-for="SelectedSellerId" class="sys-input">
+                    @foreach (var row in Model.Rows)
+                    {
+                        <option value="@row.Seller.Id">@row.Seller.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Юрформа</label>
+                <select asp-for="LegalForm" class="sys-input">
+                    <option value="Company">Юридическое лицо</option>
+                    <option value="IndividualEntrepreneur">ИП</option>
+                    <option value="SelfEmployed">Самозанятый</option>
+                    <option value="Individual">Физическое лицо</option>
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:150px">
+                <label class="sys-b sys-small">ИНН (10 или 12 цифр)</label>
+                <input asp-for="Inn" class="sys-input" inputmode="numeric" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">ОГРН / ОГРНИП (13 или 15)</label>
+                <input asp-for="Ogrn" class="sys-input" inputmode="numeric" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Владелец кабинета</label>
+                <input asp-for="OwnerName" class="sys-input" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Отправить на проверку</button>
+        </form>
+    </div>
+    @foreach (var row in Model.Rows)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@row.Seller.Name</div>
+                <div class="sys-chips">
+                    @if (row.Verification?.Status == Ailot.Domain.ExecutorVerificationStatus.Verified)
+                    {
+                        <span class="sys-pill sys-st-ok"><span class="dot"></span>исполнитель проверен</span>
+                    }
+                    else if (row.Verification?.Status == Ailot.Domain.ExecutorVerificationStatus.Pending)
+                    {
+                        <span class="sys-pill sys-st-amber"><span class="dot"></span>на проверке</span>
+                    }
+                    else if (row.Verification?.Status == Ailot.Domain.ExecutorVerificationStatus.Rejected)
+                    {
+                        <span class="sys-pill sys-st-bad"><span class="dot"></span>отклонён</span>
+                    }
+                    else
+                    {
+                        <span class="sys-pill sys-st-gray"><span class="dot"></span>реквизиты не отправлены</span>
+                    }
+                </div>
+            </div>
+            @if (row.Verification is null)
+            {
+                <div class="sys-small sys-muted">Реквизиты ещё не отправлены.</div>
+            }
+            else
+            {
+                var verification = row.Verification;
+                <div class="sys-kv"><span class="k">Юрформа</span><span class="v">@VerificationModel.LegalFormLabel(verification.LegalForm)</span></div>
+                <div class="sys-kv"><span class="k">ИНН</span><span class="v">@verification.Inn</span></div>
+                <div class="sys-kv"><span class="k">ОГРН</span><span class="v">@verification.Ogrn</span></div>
+                <div class="sys-kv"><span class="k">Владелец кабинета</span><span class="v">@verification.OwnerName</span></div>
+                <div class="sys-kv"><span class="k">Отправлено</span><span class="v">@verification.SubmittedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span></div>
+                @if (verification.Status == Ailot.Domain.ExecutorVerificationStatus.Verified)
+                {
+                    <div class="sys-kv"><span class="k">Личность подтверждена</span><span class="v">@verification.OwnerIdentityConfirmedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span></div>
+                    <div class="sys-small" style="color:var(--sys-ok);margin-top:8px">Профиль исполнителя несёт бейдж «исполнитель проверен».</div>
+                }
+                @if (verification.Status == Ailot.Domain.ExecutorVerificationStatus.Rejected)
+                {
+                    <div class="sys-kv"><span class="k">Причина отказа</span><span class="v">@verification.RejectReason</span></div>
+                    <div class="sys-small sys-muted" style="margin-top:8px">Исполнитель может отправить реквизиты заново через форму выше.</div>
+                }
+                @if (verification.Status == Ailot.Domain.ExecutorVerificationStatus.Pending)
+                {
+                    <div class="sys-actions" style="margin-top:12px">
+                        <form method="post" asp-page-handler="Approve">
+                            <input type="hidden" name="id" value="@verification.Id" />
+                            <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Подтвердить реквизиты</button>
+                        </form>
+                        <form method="post" asp-page-handler="Reject" style="display:flex;gap:6px;align-items:center">
+                            <input type="hidden" name="id" value="@verification.Id" />
+                            <input name="RejectReason" class="sys-input" style="max-width:240px" placeholder="Причина отказа" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отклонить</button>
+                        </form>
+                    </div>
+                }
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Формат ИНН и ОГРН проверяется платформой; сверка с государственными реестрами и подтверждение личности документами — ручной шаг оператора. Настройки проверки реквизитов задаются настройками площадки.</div>
+</section>

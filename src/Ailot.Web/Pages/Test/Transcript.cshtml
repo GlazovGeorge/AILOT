@@ -1,0 +1,74 @@
+@page
+@model Ailot.Web.Pages.Test.TranscriptModel
+@{
+    ViewData["Title"] = "Транскрипт встречи — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Транскрипт встречи</span>
+        <span class="sys-tag sys-tag-ex">саммари и шаги</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Встреча превращается в задачу</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Вставьте транскрипт — площадка выделит решения и следующие шаги, сохранит встречу и соберёт из шагов черновик задачи.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" asp-page-handler="Analyze">
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Название встречи</label>
+                <input asp-for="MeetingTitle" class="sys-input" style="width:100%" />
+            </div>
+            <div class="sys-field" style="margin:0 0 8px">
+                <label class="sys-b sys-small">Транскрипт</label>
+                <textarea asp-for="TranscriptInput" class="sys-input" rows="8" style="width:100%" placeholder="Решили запустить пилот. Нужно подготовить выгрузку обращений…"></textarea>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Разобрать встречу</button>
+        </form>
+    </div>
+    @if (Model.Current is not null && Model.Summary is not null)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Model.Current.Title</div>
+                <span class="sys-chip">@Model.Current.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+            </div>
+            <div class="sys-kv"><span class="k">Решения</span><span class="v">@Model.Summary.Decisions.Count</span></div>
+            @foreach (var decision in Model.Summary.Decisions)
+            {
+                <div class="sys-kv"><span class="k">·</span><span class="v">@decision</span></div>
+            }
+            <div class="sys-kv" style="margin-top:8px"><span class="k">Следующие шаги</span><span class="v">@Model.Summary.Steps.Count</span></div>
+            @foreach (var step in Model.Summary.Steps)
+            {
+                <div class="sys-kv"><span class="k">·</span><span class="v">@step</span></div>
+            }
+            @if (Model.Current.TaskDraftId is null)
+            {
+                <form method="post" asp-page-handler="CreateTask" style="margin-top:12px">
+                    <input type="hidden" name="transcriptId" value="@Model.Current.Id" />
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Создать задачу из шагов встречи</button>
+                </form>
+            }
+            else
+            {
+                <div class="sys-note sys-note-ok" style="margin-top:12px"><div>Из встречи уже создана задача: шаги перенесены в черновик.</div></div>
+            }
+        </div>
+    }
+    @if (Model.Transcripts.Count > 1)
+    {
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Сохранённые встречи</div>
+            @foreach (var item in Model.Transcripts)
+            {
+                <div class="sys-kv">
+                    <span class="k">@item.Title<div class="sys-small sys-faint">@item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div></span>
+                    <span class="v">@(item.TaskDraftId is null ? "без задачи" : "задача создана")</span>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Извлечение шаблонное: модель распознавания речи не подключена, решения и шаги ищутся по опорным фразам («решили», «договорились», «нужно», «срок»). Транскрипт можно вставить готовым текстом.</div>
+</section>

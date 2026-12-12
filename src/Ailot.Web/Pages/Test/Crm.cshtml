@@ -1,0 +1,65 @@
+@page
+@model Ailot.Web.Pages.Test.CrmModel
+@{
+    ViewData["Title"] = "CRM-интеграции — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>CRM-интеграции</span>
+        <span class="sys-tag sys-tag-ex">лид уходит, статус возвращается</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Bitrix24, amoCRM и 1С</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Подключение CRM, отправка лида и обратный статус сделки в кабинет. Обмен демонстрационный: внешние API не вызываются, синхронизация фиксируется в журнале.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    @foreach (var row in Model.Connections)
+    {
+        var connection = row.Connection;
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@connection.DisplayName</div>
+                <span class="sys-pill @(connection.Status == Ailot.Domain.CrmConnectionStatus.Connected ? "sys-st-ok" : "sys-st-gray")"><span class="dot"></span>@Ailot.Domain.CrmConnection.StatusLabel(connection.Status)</span>
+            </div>
+            <div class="sys-kv"><span class="k">Провайдер</span><span class="v">@Ailot.Domain.CrmConnection.ProviderLabel(connection.Provider)</span></div>
+            <div class="sys-kv"><span class="k">Последняя синхронизация</span><span class="v">@(connection.LastSyncAtUtc is null ? "ещё не было" : connection.LastSyncAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"))</span></div>
+            <div class="sys-actions" style="margin-top:10px;flex-wrap:wrap">
+                @if (connection.Status == Ailot.Domain.CrmConnectionStatus.Connected)
+                {
+                    <form method="post" asp-page-handler="Sync">
+                        <input type="hidden" name="connectionId" value="@connection.Id" />
+                        <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Синхронизировать</button>
+                    </form>
+                    <form method="post" asp-page-handler="Disconnect">
+                        <input type="hidden" name="connectionId" value="@connection.Id" />
+                        <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отключить</button>
+                    </form>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Connect">
+                        <input type="hidden" name="connectionId" value="@connection.Id" />
+                        <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Подключить CRM</button>
+                    </form>
+                }
+            </div>
+            @if (row.Logs.Count > 0)
+            {
+                <div class="sys-sub" style="margin:10px 0 4px">Журнал обмена</div>
+                @foreach (var log in row.Logs)
+                {
+                    <div class="sys-kv">
+                        <span class="k">@log.Summary<div class="sys-small sys-faint">@log.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div></span>
+                        <span class="v">записей: @log.Items</span>
+                    </div>
+                }
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Интеграции демонстрационные: OAuth и API Bitrix24/amoCRM/1С не подключены, данные не уходят во внешние системы — обмен и статус возвращаются в демо-базе.</div>
+</section>

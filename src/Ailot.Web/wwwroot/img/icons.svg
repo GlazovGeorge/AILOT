@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <!-- Одна система иконок витрины: контур 24×24, цвет — currentColor, толщину линии
+       задаёт .icon в site.css. Углы прямые — как у остальной системы (радиус 0).
+       Иконка ставится так: <svg class="icon" aria-hidden="true"><use href="/img/icons.svg#cart"/></svg>.
+       Новая иконка добавляется сюда, когда у неё появилось место на экране, — не про запас. -->
+  <symbol id="menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <path d="M4 7h16M4 12h16M4 17h16"/>
+  </symbol>
+  <symbol id="close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <path d="M6 6l12 12M18 6L6 18"/>
+  </symbol>
+  <symbol id="cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M2.5 4h3l2.2 10.5h10.8L20.8 7.5H6.4"/>
+    <circle cx="9.5" cy="19" r="1.5"/>
+    <circle cx="17" cy="19" r="1.5"/>
+  </symbol>
+  <symbol id="search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <circle cx="10.5" cy="10.5" r="6.5"/>
+    <path d="M15.5 15.5L20.5 20.5"/>
+  </symbol>
+  <symbol id="mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <rect x="9" y="3" width="6" height="11" rx="3"/>
+    <path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>
+  </symbol>
+  <symbol id="in-stock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M4.5 12.5l4.5 4.5L19.5 6.5"/>
+  </symbol>
+  <symbol id="made-to-order" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M12 7.5V12l3 2"/>
+  </symbol>
+  <symbol id="out-of-stock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="square">
+    <circle cx="12" cy="12" r="8.5"/>
+    <path d="M8 12h8"/>
+  </symbol>
+</svg>

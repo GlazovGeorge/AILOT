@@ -1,0 +1,96 @@
+@page "/console/jobs"
+@using Ailot.Domain
+@using Ailot.Web.Formatting
+@model Ailot.Web.Pages.Console.Jobs.IndexModel
+@{
+    ViewData["Title"] = "Фоновые операции";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Фоновые операции", null) };
+    static string StatusName(BackgroundJobStatus status) => status switch
+    {
+        BackgroundJobStatus.Queued => "в очереди",
+        BackgroundJobStatus.Running => "выполняется",
+        BackgroundJobStatus.Done => "готово",
+        BackgroundJobStatus.Failed => "ошибка",
+        _ => status.ToString(),
+    };
+}
+
+<list-shell title="Фоновые операции">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    <form method="post" asp-page-handler="RunNoop">
+        <button class="btn btn-primary" type="submit">Запустить пробную операцию</button>
+    </form>
+
+    @if (Model.Rows.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Операций пока нет.")" />
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Тип</th>
+                        <th>Статус</th>
+                        <th>Прогресс</th>
+                        <th>Поставлена (@ProjectTimeZone.DisplayLabel)</th>
+                        <th>Автор</th>
+                        <th>Результат</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+@foreach (var job in Model.Rows.Items)
+{
+                    <tr>
+                        <td>@job.Type</td>
+                        <td>@StatusName(job.Status)</td>
+                        <td>@job.Progress %</td>
+                        <td>@job.QueuedAtUtc.ToProjectTime().ToString("dd.MM.yyyy HH:mm")</td>
+                        <td>@job.AuthorName</td>
+                        <td>
+                            @if (job.Status == BackgroundJobStatus.Failed)
+                            {
+                                @job.Error
+                            }
+                            else if (job.ResultFileName is not null)
+                            {
+                                <a href="/console/jobs/@job.Id/file">Скачать</a>
+                            }
+                        </td>
+                        <td>
+                            @if (job.Status == BackgroundJobStatus.Failed)
+                            {
+                                <form method="post" asp-page-handler="Retry" style="display:inline">
+                                    <input type="hidden" name="id" value="@job.Id" />
+                                    <button type="submit">Повторить</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+}
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Rows.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Rows.Page из @Model.Rows.TotalPages</span>
+                @if (Model.Rows.Page > 1)
+                {
+                    <a href="/console/jobs?page=@(Model.Rows.Page - 1)">← Назад</a>
+                }
+                @if (Model.Rows.Page < Model.Rows.TotalPages)
+                {
+                    <a href="/console/jobs?page=@(Model.Rows.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

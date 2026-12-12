@@ -1,0 +1,55 @@
+@page
+@model Ailot.Web.Pages.Test.Console.FunnelModel
+@{
+    ViewData["Title"] = "Консоль · воронка — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Консоль оператора</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Аналитика воронки</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Счётчики этапов берутся из базы площадки: разбор, задача, пилот, подтверждённый результат.</div>
+    <div class="sys-console">
+        <nav class="sys-cnav" aria-label="Разделы консоли">
+            <a href="/Test/Console">Пилоты и подтверждения</a>
+            <a href="/Test/Console/Escrow">Эскроу-реестр</a>
+            <a class="on" href="/Test/Console/Funnel">Аналитика воронки</a>
+            <a href="/Test/Console/Settings">Настройки платформы</a>
+        </nav>
+        <div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:16px">
+                <div class="sys-stat"><div class="sv">@Model.Analyses</div><div class="sl">разборов компаний</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Drafts</div><div class="sl">черновиков задач</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Pilots</div><div class="sl">пилотов</div></div>
+                <div class="sys-stat"><div class="sv">@Model.ConfirmedCases</div><div class="sl">подтверждённых кейсов</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Sellers</div><div class="sl">исполнителей в каталоге</div></div>
+                <div class="sys-stat"><div class="sv">@Model.Products</div><div class="sl">решений в каталоге</div></div>
+            </div>
+            <div class="sys-card" style="margin-bottom:16px">
+                <div class="sys-sub" style="margin-bottom:12px">Этапы воронки</div>
+                @{
+                    var total = Math.Max(1, Model.Analyses);
+                    var rows = new (string Name, int Value)[]
+                    {
+                        ("Разбор компании", Model.Analyses),
+                        ("Черновик задачи", Model.Drafts),
+                        ("Пилот", Model.Pilots),
+                        ("Подтверждённый результат", Model.ConfirmedCases)
+                    };
+                }
+                @foreach (var row in rows)
+                {
+                    <div class="sys-hbar-row">
+                        <span class="sys-small" style="color:var(--sys-muted);text-align:right">@row.Name</span>
+                        <div class="sys-hbar-track"><div class="sys-hbar-fill" style="width:@(Math.Max(3, row.Value * 100 / total))%"></div></div>
+                        <span class="sys-small" style="color:var(--sys-muted)">@row.Value</span>
+                    </div>
+                }
+            </div>
+            <div class="sys-note sys-note-info">
+                <div>Пока счётчики малы: каталог и демо-разборы заполнены, пилоты и кейсы — демонстрационные. По мере прохождения сценария значения растут сами.</div>
+            </div>
+        </div>
+    </div>
+</section>

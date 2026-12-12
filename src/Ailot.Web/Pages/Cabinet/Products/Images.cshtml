@@ -1,0 +1,65 @@
+@page "/cabinet/products/{id:int}/images"
+@model Ailot.Web.Pages.Cabinet.Products.ImagesModel
+@{
+    ViewData["Title"] = "Фотографии решения — кабинет исполнителя";
+}
+
+<p><a href="/cabinet/products/@Model.Id">← Решение</a> · <a href="/cabinet/products">Решения</a></p>
+
+<h1>Фотографии — @Model.View.ProductName</h1>
+
+@if (Model.View.Images.Count == 0)
+{
+    <partial name="_EmptyState" model="@("Фотографий пока нет. Первая загруженная станет обложкой решения.")" />
+}
+else
+{
+    <ul class="photo-list">
+@{
+    var images = Model.View.Images;
+}
+@for (var index = 0; index < images.Count; index++)
+{
+    var image = images[index];
+    var previewPath = "/i/" + image.FilePath[..^".webp".Length] + "-preview.webp";
+        <li class="photo-item">
+            <div class="photo-item-media">
+                <img src="@previewPath" alt="" />
+                <span class="photo-item-order">@image.DisplayOrder</span>
+            </div>
+            <div class="photo-item-size">@(image.Width) × @(image.Height)</div>
+            <div class="photo-item-actions">
+                @if (index > 0)
+                {
+                    <form method="post" asp-page-handler="MoveUp">
+                        <input type="hidden" name="imageId" value="@image.Id" />
+                        <button type="submit">Выше</button>
+                    </form>
+                }
+                @if (index < images.Count - 1)
+                {
+                    <form method="post" asp-page-handler="MoveDown">
+                        <input type="hidden" name="imageId" value="@image.Id" />
+                        <button type="submit">Ниже</button>
+                    </form>
+                }
+                <form method="post" asp-page-handler="Delete">
+                    <input type="hidden" name="imageId" value="@image.Id" />
+                    <button class="btn-danger" type="submit">Удалить</button>
+                </form>
+            </div>
+        </li>
+}
+    </ul>
+}
+
+<h2>Загрузить фотографии</h2>
+<form method="post" asp-page-handler="Upload" enctype="multipart/form-data" class="upload-field">
+    <input type="file" name="Files" multiple accept="image/jpeg,image/png,image/webp" />
+    <button type="submit">Загрузить</button>
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <p class="upload-error">@Model.ErrorMessage</p>
+    }
+    <p class="upload-hint">JPEG, PNG или WebP, не больше @Model.MaxUploadMb МБ каждый.</p>
+</form>

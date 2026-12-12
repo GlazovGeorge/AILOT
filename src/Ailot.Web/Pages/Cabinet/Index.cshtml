@@ -1,0 +1,209 @@
+@page "/cabinet"
+@using Ailot.Domain
+@using Ailot.Web.Pages.Cabinet.Orders
+@model Ailot.Web.Pages.Cabinet.IndexModel
+@{
+    ViewData["Title"] = "Обзор";
+    var summary = Model.Summary;
+    var escrowInWork = (summary?.EscrowHeldKopecks ?? 0) + (summary?.EscrowDisputeKopecks ?? 0);
+    static string BadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "is-pending",
+        OrderStatus.Accepted => "is-active",
+        OrderStatus.Completed => "is-muted",
+        OrderStatus.Cancelled => "is-rejected",
+        _ => "is-muted",
+    };
+}
+
+<h1>Обзор</h1>
+<p class="cabinet-page-lead">
+    Кабинет разработчика: решения на витрине, заявки заказчиков, пилоты и репутация.
+    Числа считаются по вашим решениям и пилотам на момент открытия страницы.
+</p>
+
+<div class="dashboard-stats">
+    <a class="stat-card" href="/cabinet/orders?status=New">
+        <span class="stat-card-value">@Model.Dashboard.NewOrders</span>
+        <span class="stat-card-label">Новых заявок</span>
+    </a>
+    <a class="stat-card" href="/cabinet/orders?status=Accepted">
+        <span class="stat-card-value">@Model.Dashboard.AcceptedOrders</span>
+        <span class="stat-card-label">Заявок в работе</span>
+    </a>
+    <a class="stat-card" href="/cabinet/products">
+        <span class="stat-card-value">@Model.Dashboard.ActiveProducts</span>
+        <span class="stat-card-label">Решений на витрине</span>
+    </a>
+    <a class="stat-card@(Model.Dashboard.HiddenByOwnerProducts > 0 ? " is-warning" : null)" href="/cabinet/products">
+        <span class="stat-card-value">@Model.Dashboard.HiddenByOwnerProducts</span>
+        <span class="stat-card-label">Скрыто владельцем</span>
+    </a>
+    <a class="stat-card" href="/cabinet/pilots">
+        <span class="stat-card-value">@(summary?.PilotsTotal ?? Model.RecentPilots.Count)</span>
+        <span class="stat-card-label">Пилотов, из них идут: @(summary?.PilotsRunning ?? 0)</span>
+    </a>
+    <a class="stat-card" href="/cabinet/orders?status=Completed">
+        <span class="stat-card-value is-money">@(((summary?.CompletedTurnoverKopecks ?? 0) / 100m).ToString("N0")) ₽</span>
+        <span class="stat-card-label">Оборот по выполненным</span>
+    </a>
+    <a class="stat-card" href="/cabinet/pilots">
+        <span class="stat-card-value is-money">@((escrowInWork / 100m).ToString("N0")) ₽</span>
+        <span class="stat-card-label">В эскроу по пилотам</span>
+    </a>
+    <a class="stat-card@(Model.Dashboard.PendingReviews > 0 ? " is-warning" : null)" href="/cabinet/reviews">
+        <span class="stat-card-value">@Model.Dashboard.PendingReviews</span>
+        <span class="stat-card-label">Отзывов на модерации</span>
+    </a>
+</div>
+
+@if (Model.Dashboard.ProductsWithoutPhoto > 0)
+{
+    <p class="field-hint">
+        Решений без фотографии: @Model.Dashboard.ProductsWithoutPhoto — карточка без фото хуже показывается на витрине.
+        <a href="/cabinet/products">Перейти к решениям</a>
+    </p>
+}
+
+<h2>Быстрые действия</h2>
+<div class="cabinet-quick">
+    <a class="cabinet-quick-link" href="/cabinet/products/new">
+        <span class="cabinet-quick-title">Опубликовать решение</span>
+        <span class="cabinet-quick-note">Новая карточка на витрине: название, цена, наличие, фото.</span>
+    </a>
+    <a class="cabinet-quick-link" href="/cabinet/orders?status=New">
+        <span class="cabinet-quick-title">Разобрать новые заявки</span>
+        <span class="cabinet-quick-note">@Model.Dashboard.NewOrders новых ждут решения.</span>
+    </a>
+    <a class="cabinet-quick-link" href="/cabinet/pilots">
+        <span class="cabinet-quick-title">Пилоты и кейсы</span>
+        <span class="cabinet-quick-note">Микропилоты по заявкам, показатели и подтверждённые кейсы.</span>
+    </a>
+    <a class="cabinet-quick-link" href="/cabinet/profile">
+        <span class="cabinet-quick-title">Профиль разработчика</span>
+        <span class="cabinet-quick-note">Название, описание, условия оплаты и внедрение.</span>
+    </a>
+</div>
+
+<div class="cabinet-grid-2 cabinet-section">
+    <div class="card-shell">
+        <div class="card-body">
+            <div class="cabinet-card-head">
+                <h2>Последние заявки</h2>
+                <a class="cabinet-card-more" href="/cabinet/orders">Все заявки</a>
+            </div>
+            @if (Model.RecentOrders.Count == 0)
+            {
+                <partial name="_EmptyState" model="@("Заявок пока нет.")" />
+            }
+            else
+            {
+                <div class="cabinet-rows">
+                    @foreach (var order in Model.RecentOrders)
+                    {
+                        <div class="cabinet-row">
+                            <span class="cabinet-row-main">
+                                <a class="cabinet-row-title" href="/cabinet/orders/@order.Id">Заявка @order.Number</a>
+                                <span class="cabinet-row-note">
+                                    @order.CustomerName · @order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") · позиций: @order.LineCount
+                                </span>
+                            </span>
+                            <span class="cabinet-row-side">
+                                <strong>@((order.TotalKopecks / 100m).ToString("N0")) ₽</strong><br />
+                                <span class="state-badge @BadgeClass(order.Status)">@OrderStatusDisplay.Name(order.Status)</span>
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-shell">
+        <div class="card-body">
+            <div class="cabinet-card-head">
+                <h2>Отзывы</h2>
+                <a class="cabinet-card-more" href="/cabinet/reviews">Все отзывы</a>
+            </div>
+            @if (Model.RecentReviews.Count == 0)
+            {
+                <partial name="_EmptyState" model="@("Отзывов пока нет.")" />
+            }
+            else
+            {
+                <div class="cabinet-rows">
+                    @foreach (var review in Model.RecentReviews)
+                    {
+                        <div class="cabinet-row">
+                            <span class="cabinet-row-main">
+                                <span class="cabinet-row-title">@review.ProductName</span>
+                                <span class="cabinet-row-note">
+                                    @review.AuthorName · @review.CreatedAtUtc.ToString("dd.MM.yyyy") ·
+                                    @(review.Status == ReviewStatus.Published ? "опубликован" : review.Status == ReviewStatus.Pending ? "на модерации" : "скрыт")
+                                </span>
+                            </span>
+                            <span class="cabinet-row-side">
+                                <span class="state-badge @(review.Status == ReviewStatus.Published ? "is-active" : review.Status == ReviewStatus.Pending ? "is-pending" : "is-muted")">
+                                    @(review.Status == ReviewStatus.Published ? "опубликован" : review.Status == ReviewStatus.Pending ? "на модерации" : "скрыт")
+                                </span>
+                            </span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="cabinet-grid-2 cabinet-section">
+    <div class="card-shell">
+        <div class="card-body">
+            <div class="cabinet-card-head">
+                <h2>Пилоты</h2>
+                <a class="cabinet-card-more" href="/cabinet/pilots">Все пилоты</a>
+            </div>
+            @if (Model.RecentPilots.Count == 0)
+            {
+                <partial name="_EmptyState" model="@("Пилотов пока нет.")" />
+            }
+            else
+            {
+                <div class="cabinet-rows">
+                    @foreach (var pilot in Model.RecentPilots)
+                    {
+                        <div class="cabinet-row">
+                            <span class="cabinet-row-main">
+                                <a class="cabinet-row-title" href="/cabinet/pilots/@pilot.Id">@pilot.Title</a>
+                                <span class="cabinet-row-note">@pilot.Kpi</span>
+                            </span>
+                            <span class="cabinet-row-side">@pilot.Status</span>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="card-shell">
+        <div class="card-body">
+            <div class="cabinet-card-head">
+                <h2>Репутация и продвижение</h2>
+            </div>
+            <dl class="cabinet-kv">
+                <dt><a href="/cabinet/questions">Вопросы покупателей</a></dt>
+                <dd>@(summary?.QuestionsUnanswered ?? 0) без ответа из @(summary?.QuestionsTotal ?? 0)</dd>
+                <dt><a href="/cabinet/reviews">Отзывы о решениях</a></dt>
+                <dd>@(summary?.ReviewsTotal ?? 0) всего</dd>
+                <dt><a href="/cabinet/cases">Подтверждённые кейсы</a></dt>
+                <dd>@(summary?.CasesTotal ?? 0)</dd>
+                <dt><a href="/cabinet/pilots">Выплачено по эскроу</a></dt>
+                <dd>@(((summary?.EscrowPaidKopecks ?? 0) / 100m).ToString("N0")) ₽</dd>
+                <dt><a href="/cabinet/pilots">Возвращено заказчикам</a></dt>
+                <dd>@(((summary?.EscrowRefundedKopecks ?? 0) / 100m).ToString("N0")) ₽</dd>
+            </dl>
+            <p class="field-hint">
+                <a href="/cabinet/promotions">Акции</a> · <a href="/cabinet/promo-codes">Промокоды</a> — продвижение решений на витрине.
+            </p>
+        </div>
+    </div>
+</div>

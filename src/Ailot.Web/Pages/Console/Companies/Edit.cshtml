@@ -1,0 +1,40 @@
+@page "/console/companies/edit/{id:int}"
+@model Ailot.Web.Pages.Console.Companies.EditModel
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = Model.CompanyName;
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Юрлица", "/console/companies"), (Model.CompanyName, null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее") };
+}
+
+<h1>@Model.CompanyName</h1>
+
+<p>Заказчик: <a href="/console/customers/edit/@Model.CustomerId">@Model.CustomerName</a></p>
+
+@if (Model.IsConflict)
+{
+    <div class="conflict-banner" role="alert">Запись изменена другим пользователем — проверьте значения ниже и сохраните ещё раз.</div>
+}
+else if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => $"/console/companies/edit/{Model.Input.Id}?tab=general")"
+                delete-url="@($"/console/companies/delete/{Model.Input.Id}")">
+        <input type="hidden" asp-for="Input.Id" />
+        <input type="hidden" asp-for="Input.RowVersion" />
+        <label class="required-label">
+            Название
+            <input asp-for="Input.Name" required maxlength="300" />
+        </label>
+        <label class="required-label">
+            ИНН
+            <input asp-for="Input.Inn" required maxlength="12" placeholder="10 цифр (организация) или 12 (ИП)" />
+        </label>
+    </card-shell>
+</form>

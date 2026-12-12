@@ -1,0 +1,36 @@
+@page "/console/developers/{id:int}/delete"
+@model Ailot.Web.Pages.Console.Developers.DeleteModel
+@{
+    ViewData["Title"] = "Удаление разработчика";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Разработчики", "/console/developers"),
+        (Model.SellerName, $"/console/developers/{Model.Id}"), ("Удаление", null),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<h1>Удалить разработчика «@Model.SellerName»?</h1>
+
+<div class="confirm-page">
+    <p>Действие необратимо: удаляются профиль, учётная запись и вход в кабинет. Решения и заявки
+        разработчика не стираются — поэтому профиль с ними удалить нельзя, такой профиль блокируют.</p>
+
+    @if (!string.IsNullOrEmpty(Model.Error))
+    {
+        <partial name="_ErrorState" model="Model.Error" />
+    }
+
+    <form method="post" class="confirm-form">
+        <label>
+            Чтобы подтвердить, наберите название разработчика точно как оно есть:
+            <strong>@Model.SellerName</strong>
+            <input asp-for="Confirmation" required autocomplete="off" />
+        </label>
+        <button type="submit" class="btn-danger">Удалить разработчика</button>
+        <a href="/console/developers/@Model.Id">Отмена</a>
+    </form>
+</div>

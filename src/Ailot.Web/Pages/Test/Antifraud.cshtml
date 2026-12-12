@@ -1,0 +1,66 @@
+@page
+@model Ailot.Web.Pages.Test.AntifraudModel
+@{
+    ViewData["Title"] = "Антифрод — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Антифрод и накрутка</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Подозрительные действия — разбор оператора</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Сканер проверяет отзывы, дубли аккаунтов и аномалии оплат; сигнал подтверждается, отклоняется или ведёт к блокировке субъекта. Блокировка доступна от риска @Model.BlockThreshold — порог задаётся настройкой площадки.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.AddedByLastScan > 0)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>Сканер добавил новых сигналов: @Model.AddedByLastScan.</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="post" asp-page-handler="Scan">
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Запустить проверку данных</button>
+            <span class="sys-small sys-muted" style="margin-left:8px">проверка идёт по текущим эскроу, аккаунтам и отзывам площадки</span>
+        </form>
+    </div>
+    @if (Model.Signals.Count == 0)
+    {
+        <div class="sys-note"><div>Сигналов нет — запустите проверку.</div></div>
+    }
+    @foreach (var signal in Model.Signals)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Ailot.Domain.FraudSignal.KindLabel(signal.Kind) · @signal.Subject</div>
+                <div class="sys-chips">
+                    <span class="sys-pill @(signal.RiskScore >= Model.BlockThreshold ? "sys-st-bad" : "sys-st-amber")"><span class="dot"></span>риск @signal.RiskScore</span>
+                    <span class="sys-pill @(signal.Status == Ailot.Domain.FraudSignalStatus.New ? "sys-st-gray" : signal.Status == Ailot.Domain.FraudSignalStatus.Dismissed ? "sys-st-gray" : "sys-st-ok")"><span class="dot"></span>@Ailot.Domain.FraudSignal.StatusLabel(signal.Status)</span>
+                </div>
+            </div>
+            <div class="sys-small">@signal.Details</div>
+            <div class="sys-small sys-muted" style="margin-top:6px">Обнаружен @signal.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")@(signal.ReviewedAtUtc is null ? string.Empty : $" · разобран {signal.ReviewedAtUtc.Value.ToLocalTime():dd.MM.yyyy HH:mm}")</div>
+            @if (signal.Status == Ailot.Domain.FraudSignalStatus.New)
+            {
+                <div class="sys-actions" style="margin-top:12px">
+                    <form method="post" asp-page-handler="Confirm">
+                        <input type="hidden" name="id" value="@signal.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подтвердить нарушение</button>
+                    </form>
+                    <form method="post" asp-page-handler="Dismiss">
+                        <input type="hidden" name="id" value="@signal.Id" />
+                        <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Ложное срабатывание</button>
+                    </form>
+                    @if (signal.RiskScore >= Model.BlockThreshold)
+                    {
+                        <form method="post" asp-page-handler="Block">
+                            <input type="hidden" name="id" value="@signal.Id" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" style="color:var(--sys-bad);border-color:var(--sys-bad)" type="submit">Заблокировать субъекта</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Сканер — простая эвристика площадки, внешнего антифрод-сервиса нет: сигналы демонстрационные, решение принимает оператор.</div>
+</section>

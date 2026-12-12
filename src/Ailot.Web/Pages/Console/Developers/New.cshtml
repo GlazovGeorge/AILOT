@@ -1,0 +1,74 @@
+@page "/console/developers/new"
+@model Ailot.Web.Pages.Console.Developers.NewModel
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новый разработчик";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Разработчики", "/console/developers"), ("Новый разработчик", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Профиль") };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+<h1>Новый разработчик</h1>
+
+<p class="cs-hint">Разработчик создаётся сразу активным: учётная запись и вход в кабинет заводятся здесь
+    же, отдельная заявка на рассмотрение не нужна.</p>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => "?tab=general")">
+        <label class="required-label">
+            Название
+            <input asp-for="Input.Name" required maxlength="200" />
+        </label>
+        <label>
+            Адрес страницы
+            <input asp-for="Input.Slug" maxlength="100" placeholder="например: ai-labs" />
+            <span class="field-hint">Необязательно — без него адрес вырабатывается из названия латиницей.</span>
+        </label>
+        <div class="form-row">
+            <label class="required-label">
+                Почта для входа
+                <input asp-for="Input.Email" type="email" required maxlength="200" autocomplete="off" />
+            </label>
+            <label class="required-label">
+                Пароль
+                <input asp-for="Input.Password" type="password" required autocomplete="new-password" />
+                <span class="field-hint">Не короче 6 знаков: строчная и заглавная латинская буква, цифра, спецсимвол.
+                    Разработчик может сменить пароль в кабинете.</span>
+            </label>
+        </div>
+        <label>
+            Описание
+            <textarea asp-for="Input.Description" maxlength="2000"></textarea>
+        </label>
+        <div class="form-row">
+            <label>
+                Отрасли
+                <input asp-for="Input.Industries" maxlength="300" placeholder="Например: промышленность, ритейл" />
+                <span class="field-hint">Через запятую — основа подбора по отрасли.</span>
+            </label>
+            <label>
+                Стек технологий
+                <input asp-for="Input.Stack" maxlength="300" placeholder="Например: .NET, PostgreSQL, React" />
+            </label>
+        </div>
+        <label>
+            Условия оплаты
+            <textarea asp-for="Input.PaymentTerms" maxlength="1000"></textarea>
+        </label>
+        <label>
+            Условия внедрения
+            <textarea asp-for="Input.DeliveryTerms" maxlength="1000"></textarea>
+        </label>
+    </card-shell>
+</form>

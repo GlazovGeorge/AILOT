@@ -1,0 +1,323 @@
+@page "/console/solutions/{id:int}"
+@model Ailot.Web.Pages.Console.Solutions.DetailsModel
+@using Ailot.Domain
+@using Ailot.Web.Formatting
+@using Ailot.Web.Pages.Cabinet.Orders
+@{
+    ViewData["Title"] = Model.Product?.Name ?? "Решение";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Решения", "/console/solutions"), (Model.Product?.Name ?? "Решение", null),
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+@if (!Model.HasAccess)
+{
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра решений.")" />
+}
+else if (Model.Product is { } product)
+{
+    <div class="cs-card-head">
+        <div>
+            <h1>@product.Name</h1>
+            <p class="cs-card-sub">
+                <span class="cs-break">@product.Sku</span>
+                · @product.CategoryName
+                · <span class="cs-break">/product/@product.Slug</span>
+            </p>
+        </div>
+        <div class="cs-badge-row">
+            <span class="state-badge @(product.Published ? "is-active" : "is-muted")">
+                @(product.Published ? "Опубликовано" : "Скрыто автором")
+            </span>
+            @if (product.HiddenByOwner)
+            {
+                <span class="state-badge is-blocked">Скрыто владельцем</span>
+            }
+            @if (product.VerifiedByOwner)
+            {
+                <span class="state-badge is-active">Проверено площадкой</span>
+            }
+            @if (product.Published)
+            {
+                <a class="badge" href="/product/@product.Slug">Витрина →</a>
+            }
+            @if (Model.CanEdit)
+            {
+                <a class="badge" href="/console/solutions/@product.Id/edit">Редактировать →</a>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <p class="success-state" role="status">@Model.SuccessMessage</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    <div class="cs-card-grid">
+        <div>
+            <section class="cs-panel">
+                <h2>Паспорт</h2>
+                <dl class="cs-kv">
+                    <dt>Разработчик</dt>
+                    <dd><a href="/console/developers/@product.SellerId">@product.SellerName</a> · <span class="cs-break">/seller/@product.SellerSlug</span></dd>
+                    <dt>Категория</dt>
+                    <dd>@product.CategoryName</dd>
+                    <dt>Витрина</dt>
+                    <dd><a class="cs-break" href="/product/@product.Slug">/product/@product.Slug</a></dd>
+                    <dt>Артикул</dt>
+                    <dd class="cs-break">@(string.IsNullOrWhiteSpace(product.Sku) ? "— не указан —" : product.Sku)</dd>
+                    <dt>Производитель</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(product.Manufacturer) ? "— не указан —" : product.Manufacturer)</dd>
+                    <dt>Цена</dt>
+                    <dd>@((product.PriceKopecks / 100m).ToString("0.00")) ₽</dd>
+                    <dt>Наличие</dt>
+                    <dd>@AvailabilityLabel.For(product.Availability, product.StockQuantity, product.LeadTimeDays)</dd>
+                    <dt>Публикация</dt>
+                    <dd>@(product.Published ? "видно на витрине" : "скрыто разработчиком")</dd>
+                    <dt>Проверка</dt>
+                    <dd>@(product.VerifiedByOwner ? "проверено площадкой" : "не проверялось")</dd>
+                    @if (product.HiddenByOwner)
+                    {
+                        <dt>Скрытие</dt>
+                        <dd>Скрыто владельцем площадки. Причина: @product.HiddenReason</dd>
+                    }
+                </dl>
+            </section>
+
+            @if (!string.IsNullOrWhiteSpace(product.ShortDescription) || !string.IsNullOrWhiteSpace(product.DescriptionHtml))
+            {
+                <section class="cs-panel">
+                    <h2>Описание</h2>
+                    @if (!string.IsNullOrWhiteSpace(product.ShortDescription))
+                    {
+                        <p>@product.ShortDescription</p>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(product.DescriptionHtml))
+                    {
+                        <div class="cs-preline">@Html.Raw(product.DescriptionHtml)</div>
+                    }
+                </section>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(product.Industry) || !string.IsNullOrWhiteSpace(product.Stack)
+                || !string.IsNullOrWhiteSpace(product.Maturity) || !string.IsNullOrWhiteSpace(product.Limitations))
+            {
+                <section class="cs-panel">
+                    <h2>Реестровые атрибуты</h2>
+                    <dl class="cs-kv">
+                        <dt>Отрасль</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(product.Industry) ? "— не заполнена —" : product.Industry)</dd>
+                        <dt>Стек</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(product.Stack) ? "— не заполнен —" : product.Stack)</dd>
+                        <dt>Зрелость</dt>
+                        <dd>@(string.IsNullOrWhiteSpace(product.Maturity) ? "— не заполнена —" : product.Maturity)</dd>
+                        <dt>Ограничения</dt>
+                        <dd class="cs-preline">@(string.IsNullOrWhiteSpace(product.Limitations) ? "— не заполнены —" : product.Limitations)</dd>
+                    </dl>
+                    <p class="cs-hint">Заполняются на странице правки решения.</p>
+                </section>
+            }
+
+            <section class="cs-panel">
+                <div class="cs-subhead">
+                    <h2>Состав</h2>
+                    <span class="cs-count">@product.Variants.Count вариантов · @product.ImageCount фотографий</span>
+                </div>
+                @if (product.Variants.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("У решения нет вариантов — продаётся одной позицией.")" />
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Код</th>
+                                    <th>Название</th>
+                                    <th>Цена</th>
+                                    <th>Остаток</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var variant in product.Variants)
+                                {
+                                    <tr>
+                                        <td class="cell-id">@variant.Code</td>
+                                        <td>@variant.Name</td>
+                                        <td class="cell-num">@((variant.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+                                        <td class="cell-num">@variant.StockQuantity</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+
+                @if (product.Images.Count > 0)
+                {
+                    <ul class="photo-list">
+                        @foreach (var image in product.Images.Take(8))
+                        {
+                            <li class="photo-item">
+                                <div class="photo-item-media">
+                                    <img src="/i/@image.FilePath" alt="" loading="lazy" width="@image.Width" height="@image.Height" />
+                                    <span class="photo-item-order">@image.DisplayOrder</span>
+                                </div>
+                                <div class="photo-item-size">@(image.Width) × @(image.Height)</div>
+                            </li>
+                        }
+                    </ul>
+                    @if (product.Images.Count > 8)
+                    {
+                        <p class="cs-hint">Показаны первые 8 из @product.Images.Count фотографий.</p>
+                    }
+                }
+            </section>
+
+            <section class="cs-panel">
+                <div class="cs-subhead">
+                    <h2>Заявки</h2>
+                    <span class="cs-count">@product.OrderCount</span>
+                </div>
+                @if (product.Orders.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("Этого решения ещё не заказывали.")" />
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Заявка</th>
+                                    <th>Дата</th>
+                                    <th>Покупатель</th>
+                                    <th>Количество</th>
+                                    <th>Сумма заявки</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in product.Orders)
+                                {
+                                    <tr>
+                                        <td><a href="/console/orders/@order.OrderId">@order.Number</a></td>
+                                        <td class="cell-id">@order.CreatedAtUtc.ToProjectTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td>@order.CustomerName</td>
+                                        <td class="cell-num">@order.Quantity</td>
+                                        <td class="cell-num">@((order.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                                        <td>@OrderStatusDisplay.Name(order.Status)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (product.OrderCount > product.Orders.Count)
+                    {
+                        <p class="cs-hint">Показаны последние @product.Orders.Count из @product.OrderCount заявок.</p>
+                    }
+                }
+            </section>
+        </div>
+
+        <div>
+            <section class="cs-panel">
+                <h2>Показатели</h2>
+                <ul class="cs-metrics">
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@product.OrderCount</span>
+                        <span class="cs-metric-label">Заявок</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@((product.RevenueKopecks / 100m).ToString("0")) ₽</span>
+                        <span class="cs-metric-label">Сумма</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@product.ReviewCount</span>
+                        <span class="cs-metric-label">Отзывов</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@product.QuestionCount</span>
+                        <span class="cs-metric-label">Вопросов</span>
+                    </li>
+                </ul>
+            </section>
+
+            <section class="cs-panel">
+                <h2>Разработчик</h2>
+                <dl class="cs-kv">
+                    <dt>Название</dt>
+                    <dd><a href="/console/developers/@product.SellerId">@product.SellerName</a></dd>
+                    <dt>Страница</dt>
+                    <dd class="cs-break">/seller/@product.SellerSlug</dd>
+                </dl>
+            </section>
+
+            @if (Model.CanHide || Model.CanVerify || Model.CanEdit || Model.CanDelete)
+            {
+                <section class="cs-panel">
+                    <h2>Действия</h2>
+                    <div class="cs-actions">
+                        @if (Model.CanEdit)
+                        {
+                            <div class="cs-action">
+                                <a class="btn btn-secondary" href="/console/solutions/@product.Id/edit">Редактировать карточку</a>
+                                <p class="cs-action-note">Поля, цена, категория, разработчик и реестровые атрибуты.</p>
+                            </div>
+                        }
+
+                        @if (Model.CanHide)
+                        {
+                            @if (product.HiddenByOwner)
+                            {
+                                <form method="post" asp-page-handler="Unhide" asp-route-id="@product.Id" class="cs-action">
+                                    <button type="submit" class="btn-primary">Вернуть на витрину</button>
+                                    <p class="cs-action-note">Скрытие владельцем снимается; публикация автором не меняется.</p>
+                                </form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-page-handler="Hide" asp-route-id="@product.Id" class="cs-action">
+                                    <label class="required-label">
+                                        Причина скрытия (видна разработчику)
+                                        <input name="reason" required maxlength="500" />
+                                    </label>
+                                    <button type="submit" class="btn-danger">Скрыть с витрины</button>
+                                </form>
+                            }
+                        }
+
+                        @if (Model.CanVerify)
+                        {
+                            <form method="post" asp-page-handler="@(product.VerifiedByOwner ? "Unverify" : "Verify")" asp-route-id="@product.Id" class="cs-action">
+                                <button type="submit">@(product.VerifiedByOwner ? "Снять отметку «Проверено»" : "Отметить «Проверено площадкой»")</button>
+                                <p class="cs-action-note">Отметка — доверительный маркер, отдельный от скрытия и публикации.</p>
+                            </form>
+                        }
+
+                        @if (Model.CanDelete)
+                        {
+                            <div class="cs-action cs-action-danger">
+                                <span class="cs-action-label">Удаление</span>
+                                <a class="btn btn-danger" href="/console/solutions/@product.Id/delete">Удалить решение</a>
+                                <p class="cs-action-note">Удаление возможно, только пока решение не фигурирует в заявках.
+                                    Иначе его снимают с витрины — история покупок сохраняется.</p>
+                            </div>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+}

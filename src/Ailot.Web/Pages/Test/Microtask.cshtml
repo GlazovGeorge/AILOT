@@ -1,0 +1,59 @@
+@page
+@{
+    ViewData["Title"] = "Микрозадача — AILOT";
+    var criteria = new[]
+    {
+        "Каждый вопрос отнесён ровно к одной категории",
+        "Эталонный ответ проверен по данным компании",
+        "Доля спорных случаев ≤ 5 %, они помечены отдельно",
+        "Формат файла соответствует шаблону"
+    };
+}
+<section class="sys-wrap" style="max-width:860px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div>
+            <div class="sys-chips" style="margin-bottom:8px">
+                <span class="sys-pill sys-st-gray"><span class="dot"></span>Свободна</span>
+                <span class="sys-chip">6 000 ₽</span>
+                <span class="sys-chip">срок 3 дня</span>
+                <span class="sys-tag sys-tag-ex">пример</span>
+            </div>
+            <h1 style="font-size:20px;margin:0;font-weight:800">Разметить 300 типовых вопросов клиентов</h1>
+        </div>
+        <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Junior">← К микрозадачам</a>
+    </div>
+    <div class="sys-card sys-card-accent" style="margin-bottom:16px">
+        <div class="sys-spread">
+            <span class="sys-small sys-muted">Действие названо словами: видно, чья очередь.</span>
+            <div class="sys-actions">
+                <a class="sys-btn sys-btn-pri" href="/Test/Junior">Начинающий: взять в работу</a>
+            </div>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="sys-2col">
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Фиксированный результат</div>
+            <p class="sys-small" style="margin:0 0 16px">CSV-файл: 300 вопросов с категориями (наличие, цена, доставка, документы, прочее) и эталонными ответами.</p>
+            <div class="sys-sub" style="margin-bottom:8px">Критерии приёмки — известны до старта</div>
+            @foreach (var c in criteria)
+            {
+                <div class="sys-small" style="margin-bottom:8px">✓ @c</div>
+            }
+        </div>
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Команда</div>
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:12px">
+                <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">СЛ</span>
+                <div class="sys-small"><strong>Сергей Ланев</strong><div class="sys-muted">Наставник · приёмка работы</div></div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+                <span class="sys-avatar">АК</span>
+                <div class="sys-small"><strong>Аня Крылова</strong><div class="sys-muted">Начинающий · исполнитель</div></div>
+            </div>
+            <hr class="sys-hr" />
+            <div class="sys-kv"><span class="k">Цена</span><span class="v sys-money">6 000 ₽</span></div>
+            <div class="sys-kv"><span class="k">Срок</span><span class="v">3 дня</span></div>
+            <div class="sys-kv"><span class="k">Приёмка</span><span class="v">наставником, по критериям</span></div>
+        </div>
+    </div>
+</section>

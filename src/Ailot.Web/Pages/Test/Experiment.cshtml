@@ -1,0 +1,109 @@
+@page
+@model Ailot.Web.Pages.Test.ExperimentModel
+@{
+    ViewData["Title"] = "A/B-пилот — AILOT";
+    var pilot = Model.Pilot;
+    var variants = Model.Variants;
+    var maxValue = variants.Count == 0 ? 0 : variants.Max(variant => variant.KpiValue);
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <span class="sys-pill sys-st-blue"><span class="dot"></span>A/B-пилот</span>
+            <span class="sys-tag sys-tag-ex">данные площадки</span>
+        </div>
+        <div class="sys-actions">
+            @if (pilot is not null)
+            {
+                <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot?pilotId=@pilot.Id">Карточка пилота</a>
+                <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Dashboard?pilotId=@pilot.Id">Дашборд</a>
+            }
+        </div>
+    </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn"><div>Пилотов пока нет — начните с разбора компании и задачи.</div></div>
+    }
+    else
+    {
+        <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Сравнение вариантов · @pilot.Title</h1>
+        <div class="sys-small sys-muted" style="margin-bottom:16px">KPI: @pilot.Kpi · лучше, если @(Model.Direction == Ailot.Domain.KpiDirection.AtMost ? "не больше порога (≤)" : "не меньше порога (≥)") · вариантов: @variants.Count из @Model.MaxVariants</div>
+        @if (variants.Count < 2)
+        {
+            <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>Для сравнения нужно минимум два варианта. Добавьте второй вариант ниже.</div></div>
+        }
+        else if (Model.Winner is not null)
+        {
+            <div class="sys-card sys-card-accent" style="margin-bottom:16px">
+                <div class="sys-spread">
+                    <div>
+                        <div class="sys-sub" style="margin-bottom:6px">Победитель</div>
+                        <div class="sys-b" style="font-size:18px">Вариант @Model.Winner.Name — KPI @Model.Winner.KpiValue.ToString("N2")</div>
+                        <div class="sys-small sys-muted" style="margin-top:4px">Разрыв с худшим вариантом: @Model.GapPercent.ToString("N1") % · выборка победителя: @Model.Winner.SampleSize</div>
+                    </div>
+                    <span class="sys-pill sys-st-ok"><span class="dot"></span>KPI выше</span>
+                </div>
+            </div>
+        }
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px">
+            @foreach (var variant in variants)
+            {
+                var isWinner = Model.Winner is not null && Model.Winner.Id == variant.Id;
+                var width = maxValue == 0 ? 0 : (int)(variant.KpiValue * 100 / maxValue);
+                <div class="sys-card" style="@(isWinner ? "border-color:var(--sys-ok)" : string.Empty)">
+                    <div class="sys-spread" style="margin-bottom:6px">
+                        <div class="sys-sub" style="margin:0">Вариант @variant.Name</div>
+                        @if (isWinner)
+                        {
+                            <span class="sys-pill sys-st-ok"><span class="dot"></span>лидер</span>
+                        }
+                    </div>
+                    <div class="sys-b" style="font-size:26px">@variant.KpiValue.ToString("N2")</div>
+                    <div class="sys-small sys-muted" style="margin-bottom:8px">выборка: @variant.SampleSize · обновлён @variant.UpdatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@width%;@(isWinner ? "background:var(--sys-ok)" : string.Empty)"></div></div>
+                    <div class="sys-small" style="margin-top:8px">@variant.Description</div>
+                    <form method="post" asp-page-handler="Update" style="display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                        <input type="hidden" name="variantId" value="@variant.Id" />
+                        <div class="sys-field" style="margin:0">
+                            <label class="sys-b sys-small">KPI</label>
+                            <input name="measurementValue" type="number" step="0.01" min="0" value="@variant.KpiValue.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)" class="sys-input" style="max-width:110px" />
+                        </div>
+                        <div class="sys-field" style="margin:0">
+                            <label class="sys-b sys-small">Выборка</label>
+                            <input name="measurementSampleSize" type="number" min="0" value="@variant.SampleSize" class="sys-input" style="max-width:110px" />
+                        </div>
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Обновить замер</button>
+                        <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit" formaction="?handler=Remove&variantId=@variant.Id" formmethod="post">Удалить</button>
+                    </form>
+                </div>
+            }
+        </div>
+        @if (variants.Count < Model.MaxVariants)
+        {
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Новый вариант</div>
+                <form method="post" asp-page-handler="Add" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Имя</label>
+                        <input asp-for="VariantName" class="sys-input" style="max-width:90px" placeholder="C" />
+                    </div>
+                    <div class="sys-field" style="margin:0;min-width:240px">
+                        <label class="sys-b sys-small">Чем отличается</label>
+                        <input asp-for="VariantDescription" class="sys-input" placeholder="Что меняем относительно A" />
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">KPI</label>
+                        <input asp-for="VariantKpiValue" type="number" step="0.01" min="0" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Выборка</label>
+                        <input asp-for="VariantSampleSize" type="number" min="0" class="sys-input" style="max-width:110px" />
+                    </div>
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Добавить вариант</button>
+                </form>
+                <div class="sys-small sys-faint" style="margin-top:8px">Замеры вариантов вводятся вручную: источника данных заказчика нет. Победитель определяется по направлению KPI пилота.</div>
+            </div>
+        }
+    }
+</section>

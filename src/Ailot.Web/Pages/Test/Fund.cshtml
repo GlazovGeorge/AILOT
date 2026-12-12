@@ -1,0 +1,92 @@
+@page
+@model Ailot.Web.Pages.Test.FundModel
+@{
+    ViewData["Title"] = "Гарантийный фонд — AILOT";
+    var fund = Model.Fund;
+    var balance = fund?.BalanceKopecks ?? 0;
+    var coversMax = balance >= Model.MaxHeldEscrowKopecks && Model.MaxHeldEscrowKopecks > 0;
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Гарантийный фонд</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Резерв возвратов при провале</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Эскроу возвращает деньги при провале сам; фонд — второй рубеж, когда деньги уже выплачены исполнителю или спор затянулся. Правила: отчисление @Model.ContributionPercent % с каждой оплаты, лимит одной выплаты @((Model.MaxPayoutKopecks / 100).ToString("N0")) ₽. Пополнение и возврат — вручную оператором.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:16px;align-items:start" class="sys-2col">
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Баланс резерва</div>
+            <div class="sys-b" style="font-size:30px">@((balance / 100).ToString("N0")) ₽</div>
+            <div class="sys-small sys-muted" style="margin-top:6px">Обновлён @(fund?.UpdatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</div>
+            <div class="sys-kv" style="margin-top:12px"><span class="k">Отчисление</span><span class="v">@Model.ContributionPercent % с оплаты</span></div>
+            <div class="sys-kv"><span class="k">Лимит выплаты</span><span class="v">@((Model.MaxPayoutKopecks / 100).ToString("N0")) ₽</span></div>
+        </div>
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Покрытие</div>
+            <div class="sys-kv"><span class="k">Крупнейший эскроу на удержании</span><span class="v">@((Model.MaxHeldEscrowKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Резерв против него</span><span class="v">@(coversMax ? "покрывает" : "не покрывает")</span></div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Покрытие считается по самому крупному удержанному эскроу: в худшем случае одного возврата резерва должно хватить.</div>
+        </div>
+    </div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Возврат при провале</div>
+        @if (Model.FailedPilots.Count == 0)
+        {
+            <div class="sys-small sys-muted">Проваленных пилотов нет.</div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Payout" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                <div class="sys-field" style="margin:0;min-width:260px">
+                    <label class="sys-b sys-small">Проваленный пилот</label>
+                    <select asp-for="SelectedPilotId" class="sys-input">
+                        @foreach (var pilot in Model.FailedPilots)
+                        {
+                            <option value="@pilot.Id">@pilot.Title</option>
+                        }
+                    </select>
+                </div>
+                <div class="sys-field" style="margin:0">
+                    <label class="sys-b sys-small">Сумма возврата, ₽</label>
+                    <input asp-for="PayoutAmountRubles" class="sys-input" style="max-width:160px" placeholder="120000" />
+                </div>
+                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Выплатить возврат из фонда</button>
+            </form>
+        }
+    </div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Пополнить резерв</div>
+        <form method="post" asp-page-handler="TopUp" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0">
+                <label class="sys-b sys-small">Сумма, ₽</label>
+                <input asp-for="TopUpAmountRubles" class="sys-input" style="max-width:160px" />
+            </div>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Пополнить</button>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Операции фонда (@Model.Operations.Count)</div>
+        @if (Model.Operations.Count == 0)
+        {
+            <div class="sys-small sys-muted">Операций пока нет.</div>
+        }
+        else
+        {
+            @foreach (var operation in Model.Operations.Take(20))
+            {
+                <div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div style="min-width:0">
+                        <div class="sys-small"><strong>@FundModel.KindLabel(operation.Kind)</strong> · @(operation.IsIncome ? "+" : "−")@((operation.AmountKopecks / 100).ToString("N0")) ₽</div>
+                        <div class="sys-small sys-muted">@operation.Reason</div>
+                    </div>
+                    <div class="sys-small sys-faint" style="white-space:nowrap">@operation.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                </div>
+            }
+        }
+    </div>
+    <div class="sys-small sys-faint">Фонд — резерв платформы, не страховая компания: партнёр-страховщик не подключён, правила и лимит задаются настройками площадки.</div>
+</section>

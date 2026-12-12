@@ -1,0 +1,20 @@
+@page
+@model Ailot.Web.Pages.Cabinet.Cases.IndexModel
+@{
+    ViewData["Title"] = "Подтверждённые кейсы — кабинет исполнителя";
+}
+<h1>Подтверждённые кейсы</h1>
+<p class="field-hint">Кейсы с подтверждённым результатом. Репутация строится по ним, а не по отзывам.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @if (Model.Cases.Count == 0)
+        {
+            <p class="field-hint">Кейсов пока нет.</p>
+        }
+        @foreach (var c in Model.Cases)
+        {
+            <p><strong>@c.Title</strong> — @c.Result <span class="field-hint">(@c.Term)</span></p>
+        }
+    </div>
+</div>
+<p><a href="/cabinet">← В кабинет</a></p>

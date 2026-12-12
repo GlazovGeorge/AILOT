@@ -1,0 +1,89 @@
+@page
+@model Ailot.Web.Pages.Test.InboxModel
+@{
+    ViewData["Title"] = "Единый inbox оператора — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Единый inbox</span>
+        <span class="sys-tag sys-tag-ex">чат, почта, Telegram, партнёры</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Все обращения в одном списке</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Обращения из всех каналов с назначением на сотрудника, шаблонами ответов и ответами. Новые: @Model.NewCount · в работе: @Model.InProgressCount · решено: @Model.ResolvedCount.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <a class="sys-chip" style="@(Model.Channel is null ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox">Все каналы</a>
+            <a class="sys-chip" style="@(Model.Channel == "Chat" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?channel=Chat">чат</a>
+            <a class="sys-chip" style="@(Model.Channel == "Email" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?channel=Email">почта</a>
+            <a class="sys-chip" style="@(Model.Channel == "Telegram" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?channel=Telegram">Telegram</a>
+            <a class="sys-chip" style="@(Model.Channel == "Partner" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?channel=Partner">партнёры</a>
+            <a class="sys-chip" style="@(Model.StatusFilter == "New" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?status=New">новые</a>
+            <a class="sys-chip" style="@(Model.StatusFilter == "Resolved" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Inbox?status=Resolved">решённые</a>
+        </div>
+    </div>
+    @foreach (var row in Model.Items)
+    {
+        var item = row.Item;
+        <div class="sys-card" style="margin-bottom:14px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@item.Subject</div>
+                <span class="sys-pill @(item.Status == Ailot.Domain.InboxStatus.New ? "sys-st-run" : item.Status == Ailot.Domain.InboxStatus.Resolved ? "sys-st-ok" : "sys-st-gray")"><span class="dot"></span>@Ailot.Domain.InboxItem.StatusLabel(item.Status)</span>
+            </div>
+            <div class="sys-small sys-muted">@Ailot.Domain.InboxItem.ChannelLabel(item.Channel) · @item.Contact · @item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")@(item.AssignedTo is null ? "" : $" · назначено: {item.AssignedTo}")</div>
+            <div class="sys-small sys-muted" style="margin:6px 0">@item.Body</div>
+            @foreach (var reply in row.Replies)
+            {
+                <div style="padding:6px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small"><strong>Ответ: @reply.Author</strong> · @reply.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    <div class="sys-small sys-muted">@reply.Text</div>
+                </div>
+            }
+            @if (item.Status != Ailot.Domain.InboxStatus.Resolved)
+            {
+                <div class="sys-actions" style="margin-top:8px;flex-wrap:wrap">
+                    <form method="post" asp-page-handler="Assign" style="display:flex;gap:6px;align-items:center">
+                        <input type="hidden" name="itemId" value="@item.Id" />
+                        <select asp-for="OperatorName" class="sys-input" style="max-width:220px">
+                            @foreach (var operatorName in Model.Operators)
+                            {
+                                <option value="@operatorName">@operatorName</option>
+                            }
+                        </select>
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Назначить</button>
+                    </form>
+                    <form method="post" asp-page-handler="Resolve" style="display:inline">
+                        <input type="hidden" name="itemId" value="@item.Id" />
+                        <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Решено</button>
+                    </form>
+                </div>
+                <form method="post" asp-page-handler="Reply" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                    <input type="hidden" name="itemId" value="@item.Id" />
+                    <div class="sys-field" style="margin:0;min-width:260px">
+                        <label class="sys-b sys-small">Шаблон ответа</label>
+                        <select asp-for="ReplyTemplate" class="sys-input">
+                            <option value="">без шаблона</option>
+                            @foreach (var template in Model.Templates)
+                            {
+                                <option value="@template.Code">@template.Text</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0;flex:1;min-width:240px">
+                        <label class="sys-b sys-small">Комментарий</label>
+                        <input asp-for="ReplyComment" class="sys-input" style="width:100%" />
+                    </div>
+                    <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Ответить</button>
+                </form>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Inbox демонстрационный: каналы не подключены, обращения и ответы хранятся в демо-базе площадки; отправка в почту и Telegram не выполняется.</div>
+</section>

@@ -1,0 +1,142 @@
+@page "/console"
+@model Ailot.Web.Pages.Console.IndexModel
+@using Ailot.Web.Pages.Cabinet.Orders
+@{
+    ViewData["Title"] = "Обзор";
+    // По умолчанию — месяц: сводка за один сегодняшний день на живой площадке выглядит пустой
+    // и не отвечает на вопрос «как идут дела»; «Сегодня» остаётся выбором в фильтре.
+    var period = Model.Period ?? "30d";
+}
+
+<div class="console-page-head">
+    <div>
+        <h1>@Model.CabinetTitle</h1>
+        <p class="console-page-lead">Сводка площадки за период и быстрые действия.</p>
+    </div>
+    <span class="console-page-role">Роль: @Model.RoleName</span>
+</div>
+
+<form method="get" class="list-search console-period">
+    <label>
+        Период
+        <select name="period">
+            <option value="today" selected="@(period == "today")">Сегодня</option>
+            <option value="7d" selected="@(period == "7d")">7 дней</option>
+            <option value="30d" selected="@(period == "30d")">30 дней</option>
+            <option value="custom" selected="@(period == "custom")">Свой период</option>
+        </select>
+    </label>
+    <label>
+        С даты
+        <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+    </label>
+    <label>
+        По дату
+        <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+    </label>
+    <button type="submit">Показать</button>
+    <span class="console-period-value">@Model.PeriodStart.ToString("dd.MM.yyyy") — @Model.PeriodEnd.ToString("dd.MM.yyyy")</span>
+</form>
+
+@if (Model.HasError)
+{
+    <partial name="_ErrorState" model="@("Не удалось получить показатели сводки — попробуйте обновить страницу.")" />
+}
+else if (Model.Metrics is { } metrics)
+{
+    <section class="console-kpis" aria-label="Показатели площадки">
+        @if (Model.CanViewOrders)
+        {
+            <a class="console-kpi" href="@Model.OrdersListUrl">
+                <span class="console-kpi-label">Заявки</span>
+                <span class="console-kpi-value">@metrics.OrdersCreated.Current</span>
+                <span class="console-kpi-note">за период · было @metrics.OrdersCreated.Previous</span>
+            </a>
+            <a class="console-kpi" href="@Model.OrdersListUrl">
+                <span class="console-kpi-label">Сумма заявок</span>
+                <span class="console-kpi-value">@((metrics.OrderSum.CurrentKopecks / 100m).ToString("N0")) ₽</span>
+                <span class="console-kpi-note">за период · было @((metrics.OrderSum.PreviousKopecks / 100m).ToString("N0")) ₽</span>
+            </a>
+        }
+        @if (Model.CanViewSellers)
+        {
+            <a class="console-kpi" href="/console/developers?state=Active">
+                <span class="console-kpi-label">Разработчики</span>
+                <span class="console-kpi-value">@metrics.ActiveSellersCount</span>
+                <span class="console-kpi-note">активных · заявок на рассмотрении: @metrics.SellerApplicationsPending</span>
+            </a>
+        }
+        @if (Model.CanViewProducts)
+        {
+            <a class="console-kpi" href="/console/solutions?published=true">
+                <span class="console-kpi-label">Решения</span>
+                <span class="console-kpi-value">@metrics.PublishedProductsCount</span>
+                <span class="console-kpi-note">опубликовано на витрине</span>
+            </a>
+        }
+        @if (Model.CanViewCustomers)
+        {
+            <a class="console-kpi" href="@Model.CustomersUrl">
+                <span class="console-kpi-label">Заказчики</span>
+                <span class="console-kpi-value">@metrics.CustomersCount</span>
+                <span class="console-kpi-note">в базе заказчиков</span>
+            </a>
+        }
+    </section>
+
+    @if (Model.CanManageSellers || Model.CanCreateProducts || Model.CanCreateCustomers || Model.CanViewOrders)
+    {
+        <section class="console-quick" aria-label="Быстрые действия">
+            <h2>Быстрые действия</h2>
+            <div class="console-quick-grid">
+                @if (Model.CanManageSellers)
+                {
+                    <a class="console-quick-link" href="/console/developers/new">
+                        <span class="console-quick-plus" aria-hidden="true">＋</span>
+                        <span>Добавить разработчика</span>
+                    </a>
+                }
+                @if (Model.CanCreateProducts)
+                {
+                    <a class="console-quick-link" href="/console/solutions/new">
+                        <span class="console-quick-plus" aria-hidden="true">＋</span>
+                        <span>Добавить решение</span>
+                    </a>
+                }
+                @if (Model.CanCreateCustomers)
+                {
+                    <a class="console-quick-link" href="/console/customers/new">
+                        <span class="console-quick-plus" aria-hidden="true">＋</span>
+                        <span>Завести заказчика</span>
+                    </a>
+                }
+                @if (Model.CanViewOrders)
+                {
+                    <a class="console-quick-link" href="@Model.OrdersListUrl">
+                        <span class="console-quick-plus" aria-hidden="true">→</span>
+                        <span>Заявки за период</span>
+                    </a>
+                }
+            </div>
+        </section>
+    }
+
+    @if (Model.CanViewOrders)
+    {
+        <section class="console-statuses" aria-label="Заявки по статусам">
+            <h2>Заявки по статусам</h2>
+            <ul class="console-status-list">
+                @foreach (var status in metrics.OrdersByStatus)
+                {
+                    <li>
+                        <a href="@Model.StatusUrl(status.Status)">
+                            <span class="console-status-name">@OrderStatusDisplay.Name(status.Status)</span>
+                            <span class="console-status-value">@status.Current</span>
+                            <span class="console-status-delta">было @status.Previous</span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+}

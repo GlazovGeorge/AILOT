@@ -1,0 +1,25 @@
+{
+  "name": "AILOT — маркетплейс ИИ-решений",
+  "short_name": "AILOT",
+  "description": "Маркетплейс ИИ-решений: от задачи до подтверждённого результата.",
+  "lang": "ru",
+  "start_url": "/Test/Mobile",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/img/icons.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}

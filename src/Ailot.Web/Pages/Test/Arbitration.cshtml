@@ -1,0 +1,104 @@
+@page
+@model Ailot.Web.Pages.Test.ArbitrationModel
+@{
+    ViewData["Title"] = "Пул арбитров — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Пул независимых арбитров</span>
+        <span class="sys-tag sys-tag-ex">споры по KPI</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Спор решает независимый арбитр</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Арбитры не работают на сторону заказчика или исполнителя; решение обязательно для платформы, деньги двигаются по вердикту. Статистика решений открыта.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Правила арбитража</div>
+        <ol class="sys-small" style="margin:0 0 0 18px">
+            @foreach (var rule in Model.Rules)
+            {
+                <li>@rule</li>
+            }
+        </ol>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px">
+        @foreach (var arbitrator in Model.Arbitrators)
+        {
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:6px">
+                    <div class="sys-sub" style="margin:0">@arbitrator.Name</div>
+                    <span class="sys-pill @(arbitrator.IsAvailable ? "sys-st-ok" : "sys-st-gray")"><span class="dot"></span>@(arbitrator.IsAvailable ? "принимает" : "пауза")</span>
+                </div>
+                <div class="sys-small sys-muted" style="margin-bottom:8px">@arbitrator.Specialization</div>
+                <div class="sys-kv"><span class="k">Решено споров</span><span class="v">@arbitrator.CasesHandled</span></div>
+                <div class="sys-kv"><span class="k">За заказчика</span><span class="v">@arbitrator.DecisionsForCustomer</span></div>
+                <div class="sys-kv"><span class="k">За исполнителя</span><span class="v">@arbitrator.DecisionsForExecutor</span></div>
+            </div>
+        }
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Споры в эскроу</div>
+        @if (Model.Disputes.Count == 0)
+        {
+            <div class="sys-small sys-muted">Открытых споров нет.</div>
+        }
+        else
+        {
+            @foreach (var row in Model.Disputes)
+            {
+                <div style="padding:12px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-spread" style="margin-bottom:6px">
+                        <div class="sys-small"><strong>@row.Escrow.ClientName</strong> · @((row.Escrow.AmountKopecks / 100).ToString("N0")) ₽</div>
+                        <span class="sys-pill @(row.Arbitration?.Status == Ailot.Domain.DisputeArbitrationStatus.Decided ? "sys-st-ok" : row.Arbitration is null ? "sys-st-gray" : "sys-st-amber")"><span class="dot"></span>@ArbitrationModel.StatusLabel(row.Arbitration)</span>
+                    </div>
+                    @if (row.Arbitration is null)
+                    {
+                        <form method="post" asp-page-handler="Assign" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                            <input type="hidden" name="escrowId" value="@row.Escrow.Id" />
+                            <div class="sys-field" style="margin:0;min-width:220px">
+                                <label class="sys-b sys-small">Арбитр</label>
+                                <select asp-for="SelectedArbitratorId" class="sys-input">
+                                    @foreach (var arbitrator in Model.Arbitrators.Where(item => item.IsAvailable))
+                                    {
+                                        <option value="@arbitrator.Id">@arbitrator.Name — @arbitrator.Specialization</option>
+                                    }
+                                </select>
+                            </div>
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Передать арбитру</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <div class="sys-small sys-muted">Арбитр: @row.Arbitrator?.Name · назначен @row.Arbitration.AssignedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                        @if (row.Arbitration.Status == Ailot.Domain.DisputeArbitrationStatus.Assigned)
+                        {
+                            <form method="post" asp-page-handler="Decide" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                                <input type="hidden" name="id" value="@row.Arbitration.Id" />
+                                <div class="sys-field" style="margin:0;min-width:200px">
+                                    <label class="sys-b sys-small">Вердикт</label>
+                                    <select asp-for="Verdict" class="sys-input">
+                                        <option value="Customer">В пользу заказчика — деньги вернуть</option>
+                                        <option value="Executor">В пользу исполнителя — деньги выплатить</option>
+                                    </select>
+                                </div>
+                                <div class="sys-field" style="margin:0;min-width:260px">
+                                    <label class="sys-b sys-small">Обоснование</label>
+                                    <input asp-for="Comment" class="sys-input" placeholder="Короткое обоснование решения" />
+                                </div>
+                                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Вынести решение</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <div class="sys-small" style="margin-top:6px"><strong>@Ailot.Domain.DisputeArbitration.VerdictLabel(row.Arbitration.Verdict!.Value)</strong> · @row.Arbitration.DecidedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                            <div class="sys-small sys-muted" style="margin-top:4px">@row.Arbitration.Comment</div>
+                        }
+                    }
+                </div>
+            }
+        }
+    </div>
+    <div class="sys-small sys-faint">Пул, правила и статистика — демонстрационные: арбитры не имеют юридического статуса, платформа ведёт их карточки и решения для прозрачности спора.</div>
+</section>

@@ -1,0 +1,84 @@
+@page
+@{
+    ViewData["Title"] = "Кабинет заказчика — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div>
+            <div class="sys-chips" style="margin-bottom:8px">
+                <span class="sys-pill sys-st-blue"><span class="dot"></span>Кабинет заказчика</span>
+                <span class="sys-chip">ООО «Ромашка»</span>
+                <span class="sys-tag sys-tag-ex">пример</span>
+            </div>
+            <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0;font-weight:800">Ваши задачи, пилоты и деньги</h1>
+        </div>
+        <div class="sys-small sys-muted">Уведомления: почта</div>
+    </div>
+    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start" class="sys-2col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Пилоты</div>
+                    <span class="sys-small sys-muted">дедлайны видны обеим сторонам</span>
+                </div>
+                <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;padding:14px">
+                    <div class="sys-spread" style="margin-bottom:8px">
+                        <div class="sys-b">ИИ-обработка входящих заявок</div>
+                        <span class="sys-pill sys-st-ok"><span class="dot"></span>Согласован</span>
+                    </div>
+                    <div class="sys-small sys-muted" style="margin-bottom:12px">эскроу: 120 000 ₽ · <span class="sys-pill sys-st-amber"><span class="dot"></span>На удержании</span> · KPI до 26.12.2026</div>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot">Открыть карточку пилота</a>
+                </div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Диагностики</div>
+                    <span class="sys-small sys-faint">срок хранения: 30 дн</span>
+                </div>
+                <div class="sys-kv">
+                    <span class="k">ДГ-1212-01 · ООО «Ромашка»<div class="sys-small sys-faint">12.12.2026 · хранится до 11.01.2027</div></span>
+                    <span class="v"><a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Results">Открыть разбор</a></span>
+                </div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Черновики задач</div>
+                    <span class="sys-pill sys-st-ok">✓ Сохранена</span>
+                </div>
+                <div class="sys-kv">
+                    <span class="k">Сократить время ответа клиенту и разгрузить менеджеров<div class="sys-small sys-faint">потенциал 140–220 тыс ₽/мес · оценка</div></span>
+                    <span class="v"><a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Solution">Открыть</a></span>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Эскроу</div>
+                    <span class="sys-pill sys-st-amber"><span class="dot"></span>На удержании</span>
+                </div>
+                <div class="sys-money" style="font-size:24px">120 000 ₽</div>
+                <div class="sys-small sys-muted" style="margin-top:4px">На удержании до подтверждения KPI</div>
+                <a class="sys-btn sys-btn-ghost sys-btn-sm" style="margin-top:8px" href="/Test/Pilot">Статусы и правила →</a>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Обучение</div>
+                    <span class="sys-chip">0/3</span>
+                </div>
+                <div class="sys-prog"><div class="fill" style="width:0"></div></div>
+                <a class="sys-btn sys-btn-sec sys-btn-sm" style="margin-top:12px" href="/Test/Results">Моё обучение</a>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Уведомления · настройка частоты</div>
+                <div class="sys-field">
+                    <label class="sys-b sys-small">Частота</label>
+                    <select class="sys-input"><option>Каждое событие</option><option>Дайджест раз в день</option></select>
+                    <span class="sys-small sys-faint">Уведомление называет факт и следующий шаг.</span>
+                </div>
+                <div class="sys-kv" style="margin-top:8px"><span class="k">Почта</span><span class="v"><span class="sys-pill sys-st-ok">✓ подключена</span></span></div>
+                <div class="sys-kv"><span class="k">Telegram</span><span class="v"><span class="sys-chip">Подключить</span></span></div>
+            </div>
+        </div>
+    </div>
+</section>

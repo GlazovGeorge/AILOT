@@ -1,0 +1,84 @@
+@model Ailot.Web.ViewModels.CatalogFiltersViewModel
+@using Ailot.Application
+@{
+    var minRubles = Model.Facets.MinPriceKopecks is long lo ? (lo / 100m).ToString("0") : null;
+    var maxRubles = Model.Facets.MaxPriceKopecks is long hi ? (hi / 100m).ToString("0") : null;
+    var found = Model.Facets.TotalCount;
+    var foundLabel = IndexModel.CountLabel(found);
+}
+<details class="catalog-filters" open data-catalog-filters>
+    <summary class="catalog-filters-summary">Фильтры <span class="catalog-filters-count">@foundLabel</span></summary>
+    <form class="catalog-filters-body" method="get" action="@Model.BasePath">
+        @if (!string.IsNullOrWhiteSpace(Model.Text))
+        {
+            <input type="hidden" name="q" value="@Model.Text" />
+        }
+        @if (Model.ShowSeller && Model.Facets.Sellers.Count > 0)
+        {
+            <div class="field">
+                <label for="flt-seller">Исполнитель</label>
+                <select id="flt-seller" name="seller">
+                    <option value="">Все исполнители</option>
+                    @foreach (var seller in Model.Facets.Sellers)
+                    {
+                        <option value="@seller.Slug" selected="@(seller.Slug == Model.Input.Seller)">@seller.Name (@seller.Count)</option>
+                    }
+                </select>
+            </div>
+        }
+        @if (Model.Facets.Manufacturers.Count > 0)
+        {
+            <div class="field">
+                <label for="flt-manufacturer">Производитель</label>
+                <select id="flt-manufacturer" name="manufacturer">
+                    <option value="">Все производители</option>
+                    @foreach (var manufacturer in Model.Facets.Manufacturers)
+                    {
+                        <option value="@manufacturer.Name" selected="@(manufacturer.Name == Model.Input.Manufacturer)">@manufacturer.Name (@manufacturer.Count)</option>
+                    }
+                </select>
+            </div>
+        }
+        @foreach (var characteristic in Model.Facets.Characteristics)
+        {
+            <fieldset class="field catalog-filters-characteristic">
+                <legend>@characteristic.Name</legend>
+                @foreach (var value in characteristic.Values)
+                {
+                    var selected = Model.Input.Parameters.Any(f => f.CharacteristicId == characteristic.CharacteristicId && f.Value == value.Value);
+                    <label class="consent-row catalog-filters-check">
+                        <input type="checkbox" name="p[@characteristic.CharacteristicId]" value="@value.Value" checked="@selected" />
+                        <span>@value.Value (@value.Count)</span>
+                    </label>
+                }
+            </fieldset>
+        }
+        <div class="field">
+            <label for="flt-min">Цена, ₽ <span class="catalog-filters-hint">без скидки</span></label>
+            <div class="catalog-filters-range">
+                <input id="flt-min" name="min" type="text" inputmode="decimal" value="@Model.Input.Min" placeholder="от @minRubles" />
+                <input id="flt-max" name="max" type="text" inputmode="decimal" value="@Model.Input.Max" placeholder="до @maxRubles" aria-label="Цена до" />
+            </div>
+        </div>
+        <label class="consent-row catalog-filters-check">
+            <input type="checkbox" name="avail" value="1" checked="@Model.Input.OrderableOnly" />
+            <span>Только в наличии и под заявка</span>
+        </label>
+        <div class="field">
+            <label for="flt-sort">Сортировка</label>
+            <select id="flt-sort" name="sort">
+                <option value="" selected="@(Model.Input.SortOrder == CatalogSort.Name)">По названию</option>
+                <option value="price_asc" selected="@(Model.Input.SortOrder == CatalogSort.PriceAsc)">Сначала дешёвые</option>
+                <option value="price_desc" selected="@(Model.Input.SortOrder == CatalogSort.PriceDesc)">Сначала дорогие</option>
+                <option value="new" selected="@(Model.Input.SortOrder == CatalogSort.Newest)">Сначала новые</option>
+            </select>
+        </div>
+        <div class="catalog-filters-actions">
+            <button class="btn btn-primary" type="submit">Применить</button>
+            @if (Model.Input.IsFiltered)
+            {
+                <a class="btn btn-secondary" href="@(string.IsNullOrWhiteSpace(Model.Text) ? Model.BasePath : Model.BasePath + "?q=" + Uri.EscapeDataString(Model.Text))">Сбросить</a>
+            }
+        </div>
+    </form>
+</details>

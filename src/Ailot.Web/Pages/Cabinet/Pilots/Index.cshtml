@@ -1,0 +1,24 @@
+@page
+@model Ailot.Web.Pages.Cabinet.Pilots.IndexModel
+@{
+    ViewData["Title"] = "Пилоты — кабинет исполнителя";
+}
+<h1>Пилоты</h1>
+<p class="field-hint">Микропилоты по заявкам — показатели, статусы, песочница и подтверждение результата.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @if (Model.Pilots.Count == 0)
+        {
+            <p class="field-hint">Пилотов пока нет.</p>
+        }
+        @foreach (var p in Model.Pilots)
+        {
+            <p>
+                <a href="/cabinet/pilots/@p.Id">@p.Title</a>
+                <span class="state-badge">@p.Status</span>
+                <span class="field-hint">@p.Kpi</span>
+            </p>
+        }
+    </div>
+</div>
+<p><a href="/cabinet">← В кабинет</a></p>

@@ -1,0 +1,41 @@
+@page
+@model Ailot.Web.Pages.Test.CasesModel
+@{
+    ViewData["Title"] = "Библиотека кейсов — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-ok">✓ Подтверждённые результаты</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Библиотека подтверждённых кейсов</h1>
+    <p class="sys-muted" style="margin:0 0 24px">Репутация на платформе строится на подтверждённых пилотах: plan KPI против факта и подпись платформы. Отзывы живут отдельно и в рейтинг не входят.</p>
+    @if (Model.Cases.Count == 0)
+    {
+        <div class="sys-note sys-note-info"><div>Подтверждённых кейсов пока нет — они появятся после первых пилотов с двумя подписями.</div></div>
+    }
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="sys-2col">
+        @foreach (var item in Model.Cases)
+        {
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:8px">
+                    <h3 style="font-size:16px;margin:0">@item.Title</h3>
+                    <span class="sys-pill sys-st-ok">✓ AILOT</span>
+                </div>
+                <div class="sys-kv"><span class="k">Результат KPI</span><span class="v" style="color:var(--sys-ok);font-weight:600">@item.Result</span></div>
+                <div class="sys-kv"><span class="k">Срок</span><span class="v">@item.Term</span></div>
+                <div class="sys-kv"><span class="k">Дата</span><span class="v">@item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+                @if (Model.ReportsByCase.TryGetValue(item.Id, out var report))
+                {
+                    <div class="sys-small" style="margin-top:8px">
+                        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/PilotReport?pilotId=@report.PilotId">Пост-пилотный отчёт</a>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+    <div class="sys-actions" style="margin-top:24px">
+        <a class="sys-btn sys-btn-pri" href="/Test?utm_source=cases">Разобрать мою компанию →</a>
+        <a class="sys-btn sys-btn-sec" href="/Catalog">Смотреть решения</a>
+    </div>
+</section>

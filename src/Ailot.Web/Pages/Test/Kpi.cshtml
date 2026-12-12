@@ -1,0 +1,146 @@
+@page
+@model Ailot.Web.Pages.Test.KpiModel
+@{
+    ViewData["Title"] = "Подтверждение KPI — AILOT";
+    var pilot = Model.Pilot;
+}
+<section class="sys-wrap" style="max-width:900px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <span class="sys-pill sys-st-amber"><span class="dot"></span>Подтверждение KPI</span>
+            <span class="sys-tag sys-tag-ex">данные площадки</span>
+        </div>
+        <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Pilot">← К пилоту</a>
+    </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn"><div>Пилотов пока нет.</div></div>
+    }
+    else
+    {
+        <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Подтверждение KPI · факт против порога</h1>
+        <div class="sys-small sys-muted" style="margin-bottom:16px">@pilot.Title</div>
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-kv"><span class="k">KPI</span><span class="v">@pilot.Kpi</span></div>
+            @if (pilot.Baseline is null)
+            {
+                <div class="sys-note sys-note-warn" style="margin-top:12px"><div>Baseline не зафиксирован: без метрик «до» KPI не считается. Вернитесь в карточку пилота и сохраните baseline.</div></div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Baseline</span><span class="v">@pilot.Baseline</span></div>
+            }
+            <div class="sys-kv"><span class="k">Статус</span><span class="v">
+                @if (pilot.Status == Ailot.Domain.PilotStatus.Confirmed) { <span class="sys-pill sys-st-ok"><span class="dot"></span>Подтверждён</span> }
+                else if (pilot.Status == Ailot.Domain.PilotStatus.Running) { <span class="sys-pill sys-st-amber"><span class="dot"></span>Ожидает подписей</span> }
+                else { <span class="sys-pill sys-st-gray"><span class="dot"></span>Черновик</span> }
+            </span></div>
+            <div class="sys-kv"><span class="k">Подпись заказчика</span><span class="v">@(pilot.CustomerConfirmedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "нет")</span></div>
+            <div class="sys-kv"><span class="k">Подпись исполнителя</span><span class="v">@(pilot.ExecutorConfirmedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "нет")</span></div>
+        </div>
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Данные для автоприёмки</div>
+                <span class="sys-small sys-faint">импорт метрик вместо ручного ввода</span>
+            </div>
+            @if (TempData["KpiImportError"] is string importError)
+            {
+                <div class="sys-note sys-note-warn" style="margin-bottom:12px"><div>@importError</div></div>
+            }
+            @if (pilot.KpiFactValue is { } fact)
+            {
+                <div class="sys-kv"><span class="k">Факт по KPI</span><span class="v sys-money">@fact.ToString("N2")</span></div>
+                <div class="sys-kv"><span class="k">Источник</span><span class="v">@KpiModel.SourceLabel(pilot.KpiFactSource) · @pilot.KpiFactImportedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span></div>
+                @if (pilot.KpiThresholdValue is { } threshold)
+                {
+                    <div class="sys-kv"><span class="k">Порог</span><span class="v">@KpiModel.DirectionLabel(pilot.KpiThresholdDirection) @threshold.ToString("N2")</span></div>
+                    <div class="sys-kv"><span class="k">Вердикт</span><span class="v">
+                        @if (pilot.IsKpiReached)
+                        {
+                            <span class="sys-pill sys-st-ok"><span class="dot"></span>KPI достигнут</span>
+                        }
+                        else
+                        {
+                            <span class="sys-pill sys-st-bad"><span class="dot"></span>KPI не достигнут</span>
+                        }
+                    </span></div>
+                }
+                @if (pilot.KpiAcceptedByDataAtUtc is { } acceptedAt)
+                {
+                    <div class="sys-note sys-note-ok" style="margin-top:12px"><div>Обе подписи выставлены по импортированным данным @acceptedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm").</div></div>
+                }
+                else if (pilot.Status == Ailot.Domain.PilotStatus.Running && pilot.IsKpiReached)
+                {
+                    <form method="post" asp-page-handler="AutoAccept" style="margin-top:12px">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Подтвердить по данным — обе подписи</button>
+                    </form>
+                }
+            }
+            <form method="post" asp-page-handler="Import" enctype="multipart/form-data" style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+                <input type="hidden" name="id" value="@pilot.Id" />
+                <div class="sys-field" style="margin:0">
+                    <label class="sys-b sys-small">CSV-файл</label>
+                    <input type="file" name="CsvFile" class="sys-input" accept=".csv,text/csv" />
+                </div>
+                <div class="sys-field" style="margin:0;min-width:220px">
+                    <label class="sys-b sys-small">Или вставьте CSV</label>
+                    <textarea name="CsvText" class="sys-input" rows="2" placeholder="Медиана ответа; 22"></textarea>
+                </div>
+                <div class="sys-field" style="margin:0">
+                    <label class="sys-b sys-small">Порог</label>
+                    <input name="ThresholdInput" class="sys-input" style="max-width:110px"
+                           value="@(pilot.KpiThresholdValue?.ToString() ?? Model.SuggestedThreshold?.ToString() ?? string.Empty)" />
+                </div>
+                <div class="sys-field" style="margin:0">
+                    <label class="sys-b sys-small">Сравнение</label>
+                    <select name="DirectionInput" class="sys-input" style="max-width:90px">
+                        <option value="atleast">≥</option>
+                        <option value="atmost" selected="@(pilot.KpiThresholdDirection == Ailot.Domain.KpiDirection.AtMost)">≤</option>
+                    </select>
+                </div>
+                <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Импортировать метрики</button>
+            </form>
+            <div class="sys-small sys-faint" style="margin-top:8px">CSV: последняя числовая ячейка первой строки с числом, например «Медиана ответа; 22». Порог берётся из формулировки KPI (@pilot.Kpi) или вводится вручную. Подключения к API системы заказчика нет — импорт из файла.</div>
+        </div>
+        @if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+        {
+            <div style="display:flex;gap:16px;flex-wrap:wrap">
+                <div class="sys-card" style="flex:1;min-width:240px">
+                    <div class="sys-b sys-small" style="margin-bottom:8px">Заказчик</div>
+                    <div class="sys-small sys-muted" style="margin-bottom:12px">Подпись означает: факт сверен с порогом, разногласий нет.</div>
+                    <form method="post" asp-page-handler="Customer">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit" style="width:100%">Подтверждаю результат</button>
+                    </form>
+                </div>
+                <div class="sys-card" style="flex:1;min-width:240px">
+                    <div class="sys-b sys-small" style="margin-bottom:8px">Исполнитель</div>
+                    <div class="sys-small sys-muted" style="margin-bottom:12px">Подпись означает: факт сверен с порогом, разногласий нет.</div>
+                    <form method="post" asp-page-handler="Executor">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit" style="width:100%">Подтверждаю результат</button>
+                    </form>
+                </div>
+            </div>
+        }
+        else if (pilot.Status == Ailot.Domain.PilotStatus.Confirmed)
+        {
+            <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>KPI подтверждён обеими сторонами — кейс записан в профиль исполнителя.</div></div>
+            <div class="sys-actions"><a class="sys-btn sys-btn-sec" href="/Test/Console">Открыть консоль</a></div>
+        }
+        else if (pilot.Status == Ailot.Domain.PilotStatus.Failed)
+        {
+            <div class="sys-note sys-note-bad" style="margin-bottom:16px"><div>KPI не достигнут: эскроу возвращён заказчику по правилам платформы, кейс в профиль не попадает.</div></div>
+        }
+        @if (pilot.Status == Ailot.Domain.PilotStatus.Running)
+        {
+            <div class="sys-actions" style="margin-top:16px">
+                <form method="post" asp-page-handler="Fail">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Провал KPI — вернуть деньги заказчику</button>
+                </form>
+            </div>
+        }
+    }
+</section>

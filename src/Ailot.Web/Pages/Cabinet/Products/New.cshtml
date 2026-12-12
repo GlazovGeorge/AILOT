@@ -1,0 +1,73 @@
+@page "/cabinet/products/new"
+@model Ailot.Web.Pages.Cabinet.Products.NewModel
+@{
+    ViewData["Title"] = "Новое решение — кабинет исполнителя";
+}
+
+<p><a href="/cabinet/products">← Решения</a></p>
+
+<h1>Новое решение</h1>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error-state" role="alert">
+        <ul>
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <li>@error.ErrorMessage</li>
+        }
+        </ul>
+    </div>
+}
+
+<form method="post">
+    <card-shell>
+        <label class="required-label">Название
+            <input asp-for="Input.Name" />
+        </label>
+        <label class="required-label">Артикул
+            <input asp-for="Input.Sku" />
+        </label>
+        <label>Производитель
+            <input asp-for="Input.Manufacturer" maxlength="120" />
+        </label>
+        <label>Адрес
+            <input asp-for="Input.Slug" />
+            <span class="field-hint">Необязательно — без него вырабатывается из названия.</span>
+        </label>
+        <label class="required-label">Категория
+            <select asp-for="Input.CategoryId">
+                <option value="">— выберите —</option>
+                @foreach (var category in Model.Categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </select>
+        </label>
+        <label>Краткое описание
+            <textarea asp-for="Input.ShortDescription"></textarea>
+        </label>
+        <label>Развёрнутое описание
+            <textarea asp-for="Input.DescriptionHtml"></textarea>
+        </label>
+        <div class="form-row">
+            <label class="required-label">Цена, ₽
+                <input asp-for="Input.Price" />
+            </label>
+            <label class="required-label">Остаток
+                <input asp-for="Input.StockQuantity" type="number" min="0" />
+            </label>
+            <label>Наличие
+                <select asp-for="Input.Availability">
+                    <option value="InStock">Со склада — по остатку</option>
+                    <option value="MadeToOrder">Под заявка — остаток не важен</option>
+                </select>
+            </label>
+            <label>Срок, дней
+                <input asp-for="Input.LeadTimeDays" type="number" min="1" max="365" />
+                <span class="field-hint">Со склада — отгрузка через N дней; под заявка — изготовление N дней. Пусто — срок не показывается.</span>
+            </label>
+        </div>
+        <p class="field-hint">Фотографии и варианты — после сохранения карточки, на её собственной странице.</p>
+    </card-shell>
+</form>

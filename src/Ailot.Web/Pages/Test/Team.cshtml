@@ -1,0 +1,71 @@
+@page
+@model Ailot.Web.Pages.Test.TeamModel
+@{
+    ViewData["Title"] = "Собери команду — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Собери команду</span>
+        <span class="sys-tag sys-tag-ex">единый договор</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Сложную задачу ведёт команда, а не один подрядчик</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Несколько исполнителей собираются под задачу: ответственный подписывает единый договор и отвечает за результат целиком, каждый участник — за свою часть.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Собрать команду</div>
+        <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:280px">
+                <label class="sys-b sys-small">Задача</label>
+                <input asp-for="NewTaskTitle" class="sys-input" placeholder="Например, внедрение ИИ-контроля на линии" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:190px">
+                <label class="sys-b sys-small">Ответственный (лид)</label>
+                <select asp-for="LeadSeller" class="sys-input">
+                    @foreach (var executor in Model.Executors)
+                    {
+                        <option value="@executor">@executor</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:300px">
+                <label class="sys-b sys-small">Участники</label>
+                <div class="sys-chips">
+                    @foreach (var executor in Model.Executors)
+                    {
+                        <label class="sys-small" style="display:flex;gap:4px;align-items:center">
+                            <input type="checkbox" name="MemberSeller" value="@executor" />
+                            @executor
+                        </label>
+                    }
+                </div>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Собрать команду</button>
+        </form>
+    </div>
+    @foreach (var team in Model.Teams)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@team.TaskTitle</div>
+                <span class="sys-chip">собрана @team.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy") · участников: @team.Members.Count</span>
+            </div>
+            @if (team.Lead is not null)
+            {
+                <div class="sys-note sys-note-ok" style="margin-bottom:8px">
+                    <div><strong>Ответственный: @team.Lead.SellerName</strong> — подписывает единый договор и отвечает за результат всей задачи.</div>
+                </div>
+            }
+            @foreach (var member in team.Members)
+            {
+                <div class="sys-kv">
+                    <span class="k">@member.SellerName@(member.IsLead ? " (лид)" : string.Empty)</span>
+                    <span class="v">@member.Role</span>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Команда — договорная конструкция: один договор и одна ответственность перед заказчиком, роли участников фиксируются. Остальное — обычный пилот с эскроу и KPI.</div>
+</section>

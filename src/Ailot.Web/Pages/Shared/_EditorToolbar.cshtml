@@ -1,0 +1,15 @@
+@model string
+@* Model — id текстового поля, к которому привязывается панель (id, который проставляет
+   asp-for, например "Input_DescriptionHtml"). Без JavaScript панель не рисуется вовсе —
+   обычная textarea с HTML остаётся как есть. *@
+<div class="editor-toolbar" data-editor-target="@Model" hidden>
+    <button type="button" data-cmd="h3">Заголовок</button>
+    <button type="button" data-cmd="bold"><b>Ж</b></button>
+    <button type="button" data-cmd="italic"><i>К</i></button>
+    <button type="button" data-cmd="ul">Список</button>
+    <button type="button" data-cmd="ol">Нум. список</button>
+    <button type="button" data-cmd="link">Ссылка</button>
+</div>
+<script>
+    document.currentScript.previousElementSibling.hidden = false;
+</script>

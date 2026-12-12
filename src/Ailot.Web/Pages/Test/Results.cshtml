@@ -1,0 +1,69 @@
+@page "/Test/Results/{id:guid}"
+@model Ailot.Web.Pages.Test.ResultsModel
+@{
+    ViewData["Title"] = "Результат разбора — AILOT";
+    var analysis = Model.Analysis!;
+    var result = analysis.Result!;
+    var companyName = analysis.Company?.DisplayName ?? analysis.InputText;
+}
+<section class="sys-wrap" style="max-width:980px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div class="sys-chips">
+            <span class="sys-pill sys-st-ok">✓ Шаг 4 · Результат</span>
+            <span class="sys-chip">@companyName</span>
+            <span class="sys-tag sys-tag-ex">живой анализ</span>
+        </div>
+        <span class="sys-small sys-faint">проблем: @result.Problems.Count</span>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Чем занимается компания</div>
+        <p style="margin:0">@result.Summary</p>
+        @if (result.Activities.Count > 0)
+        {
+            <div class="sys-chips" style="margin-top:12px">
+                @foreach (var activity in result.Activities)
+                {
+                    <span class="sys-chip">✦ @activity</span>
+                }
+            </div>
+        }
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+        @foreach (var problem in result.Problems)
+        {
+            <div class="sys-problem">
+                <div class="sys-prob-top">
+                    <input type="checkbox" aria-label="Выбрать проблему: @problem.Title" />
+                    <div style="flex:1;min-width:0">
+                        <div class="sys-spread" style="gap:8px">
+                            <h3 style="font-size:15.5px;margin:0">@problem.Title</h3>
+                            <span class="sys-chip">✦ @problem.SolutionDirection</span>
+                        </div>
+                        <p class="sys-small sys-muted" style="margin:6px 0 0">@problem.Description</p>
+                        <div class="sys-estbar">
+                            <span class="eb">Риск: <strong>@problem.Risk из 5</strong> <span class="sys-tag sys-tag-est">оценка</span></span>
+                            <span class="eb">Эффект: <strong>@problem.Impact из 5</strong> <span class="sys-tag sys-tag-est">оценка</span></span>
+                        </div>
+                        <div style="margin-top:12px">
+                            <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ЧТО ВИДНО В ИСТОЧНИКЕ</div>
+                            <p class="sys-small" style="margin:0">@problem.Evidence</p>
+                        </div>
+                        @if (problem.SourceUrls.Count > 0)
+                        {
+                            <div class="sys-chips" style="margin-top:12px">
+                                @foreach (var source in problem.SourceUrls)
+                                {
+                                    <a class="sys-chip" href="@source" target="_blank" rel="noopener">↗ @source</a>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="sys-actions" style="margin-top:24px">
+        <a class="sys-btn sys-btn-pri sys-btn-lg" asp-page="/Test/Solution">Собрать задачу →</a>
+        <a class="sys-btn sys-btn-sec sys-btn-lg" asp-page="/Catalog">Смотреть решения</a>
+    </div>
+</section>

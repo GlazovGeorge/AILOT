@@ -1,0 +1,71 @@
+@page
+@model Ailot.Web.Pages.Test.BotModel
+@{
+    ViewData["Title"] = "Telegram-бот — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Telegram-бот</span>
+        <span class="sys-tag sys-tag-ex">статусы по команде</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Бот принимает команду и присылает статус</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Демонстрационный бот: команды «статус», «каталог», «оплата», «помощь». Ответ приходит в диалог и сохраняется в истории. Telegram API не подключён.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписать пользователя</div>
+        <form method="post" asp-page-handler="Subscribe" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Имя</label>
+                <input asp-for="NewName" class="sys-input" placeholder="ООО «Ромашка»" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:180px">
+                <label class="sys-b sys-small">Chat id</label>
+                <input asp-for="NewChatId" class="sys-input" placeholder="1003" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Подписать</button>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-chips">
+            @foreach (var subscriber in Model.Subscribers)
+            {
+                <a class="sys-chip" style="@(Model.Current is not null && Model.Current.Id == subscriber.Id ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Bot?subscriberId=@subscriber.Id">@subscriber.Name · @subscriber.ChatId</a>
+            }
+        </div>
+    </div>
+    @if (Model.Current is not null)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Диалог: @Model.Current.Name</div>
+            @foreach (var message in Model.Messages)
+            {
+                <div style="padding:6px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small sys-muted">@(message.Direction == Ailot.Domain.BotMessageDirection.Incoming ? "пользователь" : "бот") · @message.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</div>
+                    <div class="sys-body">@message.Text</div>
+                </div>
+            }
+            <form method="post" asp-page-handler="Send" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                <input type="hidden" name="subscriberId" value="@Model.Current.Id" />
+                <div class="sys-field" style="margin:0;flex:1;min-width:280px">
+                    <label class="sys-b sys-small">Команда боту</label>
+                    <input asp-for="CommandText" class="sys-input" style="width:100%" placeholder="статус" />
+                </div>
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Отправить</button>
+            </form>
+            <div class="sys-chips" style="margin-top:8px">
+                <a class="sys-chip" href="/Test/Bot?subscriberId=@Model.Current.Id">статус</a>
+                <a class="sys-chip" href="/Test/Bot?subscriberId=@Model.Current.Id">каталог</a>
+                <a class="sys-chip" href="/Test/Bot?subscriberId=@Model.Current.Id">оплата</a>
+                <a class="sys-chip" href="/Test/Bot?subscriberId=@Model.Current.Id">помощь</a>
+            </div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Бот демонстрационный: команды обрабатываются на площадке по ключевым словам, статус берётся из последнего пилота. В рабочей версии — webhook Telegram и меню команд.</div>
+</section>

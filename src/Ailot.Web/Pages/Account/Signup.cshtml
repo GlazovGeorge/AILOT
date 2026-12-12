@@ -1,0 +1,60 @@
+@page "/account/signup"
+@model Ailot.Web.Pages.Account.SignupModel
+@{
+    ViewData["Title"] = "Регистрация";
+}
+
+<div class="card-shell auth-shell">
+    <div class="card-body">
+        <h1>Регистрация</h1>
+
+        @if (Model.Submitted)
+        {
+            <div class="success-state" role="status">
+                Если адрес свободен, на него отправлено письмо со ссылкой подтверждения. Проверьте почту —
+                после подтверждения можно будет войти.
+            </div>
+        }
+        else
+        {
+            @if (!ViewData.ModelState.IsValid)
+            {
+                <div class="error-state" role="alert">Регистрация не завершена: поля ниже требуют внимания.</div>
+            }
+
+            <form method="post">
+                <div class="hp-field" aria-hidden="true">
+                    <label asp-for="Input.Website">Сайт</label>
+                    <input asp-for="Input.Website" tabindex="-1" autocomplete="off" />
+                </div>
+                <label class="required-label">Имя
+                    <input asp-for="Input.Name" autocomplete="name" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.Name"></span>
+                <label class="required-label">Почта
+                    <input asp-for="Input.Email" autocomplete="email" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.Email"></span>
+                <label class="required-label">Пароль
+                    <input asp-for="Input.Password" autocomplete="new-password" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.Password"></span>
+                <label class="required-label">Повторите пароль
+                    <input asp-for="Input.ConfirmPassword" autocomplete="new-password" />
+                </label>
+                <span class="field-error" asp-validation-for="Input.ConfirmPassword"></span>
+                <label class="consent-row@(ViewData.ModelState["Input.Consent"]?.Errors.Count > 0 ? " has-error" : "")">
+                    <input asp-for="Input.Consent" type="checkbox" />
+                    <span>
+                        @Model.ConsentText
+                        <span class="field-error" asp-validation-for="Input.Consent"></span>
+                    </span>
+                </label>
+                <div class="card-actions">
+                    <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
+                    <a asp-page="/Account/Login">У меня уже есть учётная запись</a>
+                </div>
+            </form>
+        }
+    </div>
+</div>

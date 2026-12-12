@@ -1,0 +1,58 @@
+@page
+@{
+    ViewData["Title"] = "Микроурок — AILOT";
+}
+<section class="sys-wrap" style="max-width:900px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-violet"><span class="dot"></span>Микроурок</span>
+        <span class="sys-chip">6 минут</span>
+        <span class="sys-chip">задача: сократить время ответа</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 16px;font-weight:800">Что ИИ изменит в обработке заявок</h1>
+    <div style="display:grid;grid-template-columns:1fr 1.9fr;gap:16px;align-items:start" class="sys-2col">
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:12px">Шаги урока</div>
+            <div id="lesson-steps"></div>
+            <div class="sys-prog" style="margin-top:12px"><div class="fill" id="lesson-prog" style="width:0"></div></div>
+            <div class="sys-small sys-faint" style="margin-top:8px" id="lesson-pos">Шаг 1 из 3</div>
+        </div>
+        <div class="sys-card" id="lesson-body"></div>
+    </div>
+</section>
+<script>
+    (function () {
+        var steps = [
+            { t: "Боль в деньгах", body: "Каждая заявка, которая ждёт ответа 4 часа, — это риск потерять заказ: клиент за это время пишет ещё двум поставщикам. У ООО «Ромашка» заявки разбирают вручную, поэтому ночью и в пик сезона они просто копятся.", ex: "ООО «Ромашка»: в отзывах за ноябрь — «ждал ответ почти полдня, купил у других»." },
+            { t: "Что делает ИИ", body: "ИИ читает заявку, определяет тему (наличие, цена, доставка, документы), готовит ответ из ваших данных и передаёт менеджеру только нестандартные случаи. Менеджер не печатает однотипное — он подтверждает и продаёт.", ex: "Вопрос «цемент М500 в наличии?» получает ответ из остатков склада за секунды; запрос на отсрочку уходит менеджеру с готовой сводкой." },
+            { t: "Как проверить, что это работает", body: "До пилота фиксируется метрика и порог — KPI. Для времени ответа честная метрика — медиана, а не среднее: один ночной запрос не должен портить картину. Результат подтверждают обе стороны, деньги до этого лежат на эскроу.", ex: "KPI пилота: медиана ответа ≤ 30 минут, доля ошибок ≤ 2 %, срок 2 недели." }
+        ];
+        var pos = 0;
+        var rail = document.getElementById('lesson-steps');
+        var body = document.getElementById('lesson-body');
+        var prog = document.getElementById('lesson-prog');
+        var label = document.getElementById('lesson-pos');
+
+        function render() {
+            rail.innerHTML = steps.map(function (s, i) {
+                return '<div class="sys-tstep ' + (i < pos ? 'done' : i === pos ? 'active' : '') + '">'
+                    + '<span class="td">' + (i < pos ? '✓' : (i + 1)) + '</span>'
+                    + '<div><div class="sys-b sys-small">' + s.t + '</div></div></div>';
+            }).join('');
+            var s = steps[pos];
+            body.innerHTML = '<div class="sys-sub" style="margin-bottom:8px">Шаг ' + (pos + 1) + ' · одна мысль</div>'
+                + '<h3 style="margin:0 0 12px">' + s.t + '</h3><p style="margin:0">' + s.body + '</p>'
+                + '<div class="sys-card" style="margin-top:16px;background:var(--sys-surface2);box-shadow:none;border-left:3px solid var(--sys-violet)"><div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ИЗ ВАШЕЙ КОМПАНИИ</div><p class="sys-small" style="margin:0">' + s.ex + '</p></div>'
+                + '<div class="sys-actions" style="margin-top:16px">'
+                + (pos > 0 ? '<button class="sys-btn sys-btn-ghost sys-btn-sm" id="l-prev" type="button">← Назад</button>' : '')
+                + (pos < steps.length - 1 ? '<button class="sys-btn sys-btn-pri" id="l-next" type="button">Дальше →</button>' : '<a class="sys-btn sys-btn-ok" href="/Test/Results">Завершить урок → к разбору</a>')
+                + '</div>';
+            prog.style.width = Math.round((pos + 1) / steps.length * 100) + '%';
+            label.textContent = 'Шаг ' + (pos + 1) + ' из ' + steps.length;
+            var next = document.getElementById('l-next');
+            var prev = document.getElementById('l-prev');
+            if (next) next.onclick = function () { if (pos < steps.length - 1) { pos++; render(); } };
+            if (prev) prev.onclick = function () { if (pos > 0) { pos--; render(); } };
+        }
+        render();
+    })();
+</script>

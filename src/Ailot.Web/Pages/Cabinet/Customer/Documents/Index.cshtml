@@ -1,0 +1,73 @@
+@page "/cabinet/customer/documents"
+@model Ailot.Web.Pages.Cabinet.Customer.Documents.IndexModel
+@{
+    ViewData["Title"] = "Документы";
+}
+
+<h1>Документы</h1>
+<p class="cabinet-page-lead">
+    Счета, акты, договоры пилотов и соглашения о конфиденциальности по сделкам заказчика.
+    Документ формируется по данным сделки и подписывается сторонами; номер ведёт площадка.
+</p>
+
+@if (Model.Profile is null)
+{
+    <div class="cabinet-empty">
+        <strong>Учётная запись ещё не привязана к клиентской записи</strong>
+        Документы появятся в кабинете, когда почта учётной записи совпадёт с почтой клиента площадки.
+    </div>
+}
+else if (Model.Documents.Count == 0)
+{
+    <div class="cabinet-empty">
+        <strong>Документов пока нет</strong>
+        Документы появляются после запуска пилота: счёт на оплату, договор и акт формируются в карточке
+        пилотной сделки. Связь заказчика со сделками ведётся по имени клиентской записи.
+        <p><a href="/cabinet/customer/pilots">Пилоты и оплаты</a></p>
+    </div>
+}
+else
+{
+    <div class="table-scroll">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Номер</th>
+                    <th>Вид</th>
+                    <th>Пилот</th>
+                    <th>Сумма</th>
+                    <th>Состояние</th>
+                    <th>Выставлен</th>
+                    <th>Подписи сторон</th>
+                    <th>ЭДО</th>
+                </tr>
+            </thead>
+            <tbody>
+@foreach (var document in Model.Documents)
+{
+                <tr>
+                    <td class="cell-id">@document.Number</td>
+                    <td>@CustomerCabinetQueries.KindName(document.Kind)</td>
+                    <td class="cell-wide"><a href="/cabinet/customer/pilots/@document.PilotId">@document.PilotTitle</a></td>
+                    <td class="cell-num">@((document.AmountKopecks / 100m).ToString("N0")) ₽</td>
+                    <td>@CustomerCabinetQueries.DocumentStatusName(document.Status)</td>
+                    <td class="cell-id">@(document.IssuedAtUtc?.ToString("dd.MM.yyyy") ?? "—")</td>
+                    <td class="cell-id">
+                        @(document.SignedCustomerAtUtc is null ? "заказчик: нет" : "заказчик: подписан")
+                        ·
+                        @(document.SignedExecutorAtUtc is null ? "исполнитель: нет" : "исполнитель: подписан")
+                    </td>
+                    <td class="cell-id">
+                        @(document.EdoStatus switch
+                        {
+                            Ailot.Domain.PilotDocumentEdoStatus.Sent => "отправлен",
+                            Ailot.Domain.PilotDocumentEdoStatus.Delivered => "получен",
+                            _ => "—",
+                        })
+                    </td>
+                </tr>
+}
+            </tbody>
+        </table>
+    </div>
+}

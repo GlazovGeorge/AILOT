@@ -1,0 +1,118 @@
+@page "/cabinet/products"
+@using Ailot.Web.Formatting
+@model Ailot.Web.Pages.Cabinet.Products.IndexModel
+@{
+    ViewData["Title"] = "Решения — кабинет исполнителя";
+}
+
+<p><a href="/cabinet">← Кабинет</a></p>
+
+<list-shell title="Решения" action-text="Новое решение" action-url="/cabinet/products/new">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="@Model.ErrorMessage" />
+    }
+
+    <form method="get" class="list-search" role="search">
+        <label>
+            Поиск
+            <input type="search" name="search" value="@Model.Search" placeholder="Название или артикул" />
+        </label>
+        <button type="submit">Найти</button>
+        @if (!string.IsNullOrEmpty(Model.Search))
+        {
+            <a href="/cabinet/products">Сбросить</a>
+        }
+    </form>
+
+    @if (Model.Products.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Решений не найдено.")" />
+    }
+    else
+    {
+        <div class="table-scroll">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Артикул</th>
+                        <th>Цена</th>
+                        <th>Остаток</th>
+                        <th>Наличие</th>
+                        <th>Фото</th>
+                        <th>Состояние</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+@foreach (var product in Model.Products.Items)
+{
+    if (Model.ConfirmDeleteId == product.Id)
+    {
+        <tr>
+            <td colspan="7">
+                Точно удалить «@product.Name»? Вместе с ним удалятся все его фотографии и варианты.
+                <div class="row-actions">
+                    <form method="post" asp-page-handler="Delete">
+                        <input type="hidden" name="id" value="@product.Id" />
+                        <input type="hidden" name="search" value="@Model.Search" />
+                        <button class="btn btn-danger" type="submit">Да, удалить</button>
+                    </form>
+                    <a class="btn btn-secondary" href="/cabinet/products?search=@Model.Search">Отмена</a>
+                </div>
+            </td>
+        </tr>
+    }
+    else
+    {
+        <tr>
+            <td class="cell-wide">@product.Name</td>
+            <td class="cell-id">@product.Sku</td>
+            <td class="cell-num">@((product.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+            <td class="cell-num">@product.StockQuantity</td>
+            <td>@AvailabilityLabel.For(product.Availability, product.StockQuantity, product.LeadTimeDays)</td>
+            <td class="cell-num"><a href="/cabinet/products/@product.Id/images">@product.ImageCount</a></td>
+            <td>
+                @if (product.HiddenByOwner)
+                {
+                    <span class="state-badge is-blocked">скрыт владельцем</span>
+                }
+                else if (product.IsActive)
+                {
+                    <span class="state-badge is-active">видим</span>
+                }
+                else
+                {
+                    <span class="state-badge is-muted">скрыт</span>
+                }
+            </td>
+            <td>
+                <div class="row-actions">
+                    <a class="btn btn-secondary" href="/cabinet/products/@product.Id">Изменить</a>
+                    <a class="btn btn-danger" href="/cabinet/products?search=@Model.Search&amp;confirmDeleteId=@product.Id">Удалить</a>
+                </div>
+            </td>
+        </tr>
+    }
+}
+                </tbody>
+            </table>
+        </div>
+
+        @if (Model.Products.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Products.Page из @Model.Products.TotalPages</span>
+                @if (Model.Products.Page > 1)
+                {
+                    <a href="/cabinet/products?search=@Model.Search&amp;page=@(Model.Products.Page - 1)">← Назад</a>
+                }
+                @if (Model.Products.Page < Model.Products.TotalPages)
+                {
+                    <a href="/cabinet/products?search=@Model.Search&amp;page=@(Model.Products.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

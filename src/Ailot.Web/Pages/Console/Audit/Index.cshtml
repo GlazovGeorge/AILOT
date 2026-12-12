@@ -1,0 +1,108 @@
+@page "/console/audit"
+@model Ailot.Web.Pages.Console.Audit.IndexModel
+@using Ailot.Web.ConsoleShell
+@{
+    ViewData["Title"] = "Лог действий";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Лог действий", null) };
+    var columns = new List<TableColumn> { new("Когда"), new("Кто"), new("Действие"), new("Объект") };
+}
+
+<list-shell title="Лог действий">
+    <form method="get" class="list-search" role="search">
+        <label>
+            Пользователь
+            <input type="text" name="userName" value="@Model.UserName" />
+        </label>
+        <label>
+            Тип объекта
+            <select name="objectType">
+                <option value="">Все</option>
+                @foreach (var type in Model.ObjectTypes)
+                {
+                    <option value="@type" selected="@(Model.ObjectType == type)">@type</option>
+                }
+            </select>
+        </label>
+        <label>
+            С даты
+            <input type="date" name="dateFrom" value="@Model.DateFrom?.ToString("yyyy-MM-dd")" />
+        </label>
+        <label>
+            По дату
+            <input type="date" name="dateTo" value="@Model.DateTo?.ToString("yyyy-MM-dd")" />
+        </label>
+        <button type="submit">Найти</button>
+        @if (!string.IsNullOrEmpty(Model.UserName) || !string.IsNullOrEmpty(Model.ObjectType)
+            || Model.DateFrom is not null || Model.DateTo is not null)
+        {
+            <a href="?">Сбросить</a>
+        }
+    </form>
+    <partial name="_FilterChips" model="Model.Chips" />
+
+    @if (Model.Rows.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Записей не найдено.")" />
+    }
+    else
+    {
+        <data-table columns="columns" build-sort-url="@((k, d) => "/console/audit")">
+            @foreach (var entry in Model.Rows)
+            {
+                var objectUrl = Model.BuildObjectUrl(entry.ObjectType, entry.ObjectId);
+                <tr>
+                    <td>@entry.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@entry.UserName</td>
+                    <td>@entry.Action</td>
+                    <td>
+                        @if (!string.IsNullOrEmpty(objectUrl))
+                        {
+                            <a href="@objectUrl">@entry.ObjectType #@entry.ObjectId</a>
+                        }
+                        else if (entry.ObjectId is not null)
+                        {
+                            @($"{entry.ObjectType} #{entry.ObjectId}")
+                        }
+                        else
+                        {
+                            @entry.ObjectType
+                        }
+                        — @entry.Description
+                    </td>
+                </tr>
+            }
+        </data-table>
+
+        <partial name="_Pager" model="Model.Pager" />
+    }
+
+    @if (Model.CanClear)
+    {
+        <section>
+            <h2>Очистить лог</h2>
+            <p>Удаляет записи строго старше выбранной даты — не «всё в ноль»; сама очистка тоже попадёт в лог.</p>
+
+            @if (Model.ClearMessage is not null)
+            {
+                <p>@Model.ClearMessage</p>
+            }
+
+            @if (Model.ClearError is not null)
+            {
+                <partial name="_ErrorState" model="Model.ClearError" />
+            }
+
+            <form method="post" asp-page-handler="Clear">
+                <label>
+                    Удалить записи старше даты
+                    <input asp-for="ClearBeforeDate" type="date" required />
+                </label>
+                <label>
+                    Подтверждение — наберите слово «ОЧИСТИТЬ»
+                    <input asp-for="ClearConfirmation" required autocomplete="off" />
+                </label>
+                <button type="submit">Очистить</button>
+            </form>
+        </section>
+    }
+</list-shell>

@@ -1,0 +1,141 @@
+@using System.Security.Claims
+@using Ailot.Application
+@using Ailot.Infrastructure.Identity
+@inject Microsoft.Extensions.Options.IOptionsSnapshot<SiteOptions> SiteOptionsAccessor
+@{
+    var site = SiteOptionsAccessor.Value;
+    var currentPath = Context.Request.Path.Value ?? string.Empty;
+    var currentUserId = Context.User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var isBuyer = Context.User.IsInRole(IdentityRoles.Buyer);
+    var isSeller = Context.User.IsInRole(IdentityRoles.Seller);
+    var isOwner = Context.User.IsInRole(IdentityRoles.Owner);
+
+    // Кабинет заказчика живёт под /cabinet/customer, кабинет разработчика — во всём остальном
+    // /cabinet. Режим выводится из адреса: страницы каждой области уже закрыты своей политикой,
+    // поэтому разметка всегда совпадает с тем, что человеку разрешено открыть.
+    var customerCabinet = currentPath.StartsWith("/cabinet/customer", StringComparison.OrdinalIgnoreCase);
+    var cabinetTitle = customerCabinet ? "Кабинет заказчика" : "Кабинет разработчика";
+    var cabinetRoot = customerCabinet ? "/cabinet/customer" : "/cabinet";
+    var roleLabel = isOwner ? "Владелец площадки" : isBuyer && !isSeller && !isOwner ? "Заказчик" : "Разработчик";
+
+    // Корень кабинета совпадает только сам с собой: иначе «/cabinet» подсвечивался бы активным
+    // на каждом разделе (он — начало любого адреса кабинета).
+    bool IsActive(string url) => url == cabinetRoot
+        ? currentPath.Equals(url, StringComparison.OrdinalIgnoreCase)
+            || currentPath.Equals(url + "/", StringComparison.OrdinalIgnoreCase)
+        : currentPath.StartsWith(url, StringComparison.OrdinalIgnoreCase);
+
+    // Рабочие разделы верхнего уровня — крупнее и контрастнее подпунктов групп, как в консоли.
+    var primaryLinks = customerCabinet
+        ? new (string Text, string Url)[] { ("Обзор", "/cabinet/customer") }
+        : new (string Text, string Url)[]
+        {
+            ("Обзор", "/cabinet"),
+            ("Решения", "/cabinet/products"),
+            ("Заявки", "/cabinet/orders"),
+        };
+
+    var navGroups = customerCabinet
+        ? new (string Label, (string Text, string Url)[] Items)[]
+        {
+            ("Пилоты и документы", new[] { ("Пилоты", "/cabinet/customer/pilots"), ("Документы", "/cabinet/customer/documents") }),
+            ("Мои отзывы и вопросы", new[] { ("Отзывы", "/cabinet/customer/reviews"), ("Вопросы", "/cabinet/customer/questions") }),
+            ("Профиль", new[] { ("Настройки профиля", "/cabinet/customer/profile") }),
+        }
+        : new (string Label, (string Text, string Url)[] Items)[]
+        {
+            ("Пилоты и кейсы", new[] { ("Пилоты", "/cabinet/pilots"), ("Кейсы", "/cabinet/cases") }),
+            ("Развитие", new[] { ("Диагностики", "/cabinet/diagnostics"), ("Микрозадачи", "/cabinet/microtasks"), ("Наставничество", "/cabinet/mentor") }),
+            ("Репутация", new[] { ("Отзывы", "/cabinet/reviews"), ("Вопросы", "/cabinet/questions") }),
+            ("Продвижение", new[] { ("Акции", "/cabinet/promotions"), ("Промокоды", "/cabinet/promo-codes") }),
+            ("Профиль", new[] { ("Профиль разработчика", "/cabinet/profile") }),
+        };
+
+    var profileUrl = customerCabinet ? "/cabinet/customer/profile" : "/cabinet/profile";
+    var displayName = Context.User.Identity?.Name ?? "Профиль";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <partial name="_ThemeBootScript" />
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — @cabinetTitle.ToLowerInvariant() — @site.BrandName</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/cabinet.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="cabinet">
+    <div class="cabinet-shell">
+        <nav class="cabinet-menu" aria-label="Меню кабинета">
+            <a class="cabinet-brand" href="@cabinetRoot">
+                <span class="cabinet-brand-name">@site.BrandShortName</span>
+                <span class="cabinet-brand-caption">@(customerCabinet ? "Заказчик" : "Разработчик")</span>
+            </a>
+            <p class="cabinet-brand-role" title="Роль в кабинете">@cabinetTitle</p>
+            <partial name="_ThemeSwitcher" />
+            <div class="cabinet-nav">
+                @foreach (var link in primaryLinks)
+                {
+                    var isActive = IsActive(link.Url);
+                    <a href="@link.Url" class="cabinet-menu-link cabinet-menu-root@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@link.Text</a>
+                }
+                @foreach (var group in navGroups)
+                {
+                    var groupIsActive = group.Items.Any(item => IsActive(item.Url));
+                    <details class="cabinet-menu-group" open="@(groupIsActive ? "open" : null)">
+                        <summary><span>@group.Label</span></summary>
+                        <div>
+                            @foreach (var item in group.Items)
+                            {
+                                var itemIsActive = IsActive(item.Url);
+                                <a href="@item.Url" class="cabinet-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
+                            }
+                        </div>
+                    </details>
+                }
+            </div>
+            <a class="cabinet-menu-exit" href="/">← На витрину</a>
+        </nav>
+        <div class="cabinet-content">
+            @if (currentUserId is not null)
+            {
+                <header class="cabinet-topbar">
+                    <span class="cabinet-topbar-role">@cabinetTitle · @roleLabel</span>
+                    @if (customerCabinet && (isSeller || isOwner))
+                    {
+                        <a class="cabinet-topbar-link" href="/cabinet">Кабинет разработчика</a>
+                    }
+                    else if (!customerCabinet && isBuyer)
+                    {
+                        <a class="cabinet-topbar-link" href="/cabinet/customer">Кабинет заказчика</a>
+                    }
+                    <a class="cabinet-topbar-link" href="/catalog">Каталог решений</a>
+                    <details class="cabinet-topbar-profile">
+                        <summary>@displayName</summary>
+                        <div class="cabinet-topbar-profile-body">
+                            <p class="cabinet-topbar-mail">@displayName</p>
+                            <p class="cabinet-topbar-role-line">Роль: @roleLabel</p>
+                            <p><a href="@profileUrl">Профиль</a></p>
+                            <p><a href="/account/change-password">Сменить пароль</a></p>
+                            <form method="post" asp-page="/Account/Logout">
+                                <button type="submit" class="btn btn-secondary">Выйти</button>
+                            </form>
+                        </div>
+                    </details>
+                </header>
+            }
+            <main>
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="~/js/element-inspector.js" asp-append-version="true"></script>
+    <script src="~/js/theme.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

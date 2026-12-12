@@ -1,0 +1,71 @@
+@page
+@model Ailot.Web.Pages.Test.PilotReportModel
+@{
+    ViewData["Title"] = "Отчёт по пилоту — AILOT";
+    var pilot = Model.Pilot;
+}
+<style>
+    @@media print {
+        header, footer, .no-print { display: none !important; }
+        body { background: #fff; }
+    }
+</style>
+<section class="sys-wrap" style="max-width:760px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips no-print" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Отчёт по пилоту</span>
+        @if (Model.Report is not null)
+        {
+            <span class="sys-pill sys-st-ok"><span class="dot"></span>Опубликован</span>
+        }
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+        <button class="sys-btn sys-btn-sec sys-btn-sm" type="button" onclick="window.print()" style="margin-left:auto">Печать / Сохранить в PDF</button>
+    </div>
+    @if (pilot is null)
+    {
+        <div class="sys-note sys-note-warn"><div>Пилотов пока нет.</div></div>
+    }
+    else
+    {
+        <div class="sys-card">
+            <h1 style="font-size:22px;margin:0 0 8px">Отчёт по пилоту</h1>
+            <div class="sys-small sys-muted" style="margin-bottom:16px">@pilot.Title · @pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
+            <div class="sys-kv"><span class="k">Статус</span><span class="v">@(pilot.Status == Ailot.Domain.PilotStatus.Confirmed ? "KPI подтверждён" : pilot.Status == Ailot.Domain.PilotStatus.Running ? "Идёт" : pilot.Status == Ailot.Domain.PilotStatus.Failed ? "Не подтверждён" : "Черновик")</span></div>
+            <div class="sys-kv"><span class="k">KPI</span><span class="v">@pilot.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Baseline</span><span class="v">@(pilot.Baseline ?? "не зафиксирован")</span></div>
+            <div class="sys-kv"><span class="k">Этапы</span><span class="v">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span></div>
+            @if (Model.Escrow is not null)
+            {
+                <div class="sys-kv"><span class="k">Эскроу</span><span class="v">@((Model.Escrow.AmountKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-kv"><span class="k">Статус денег</span><span class="v">@(Model.Escrow.Status == Ailot.Domain.EscrowStatus.Held ? "На удержании" : Model.Escrow.Status == Ailot.Domain.EscrowStatus.Paid ? "Выплачено" : Model.Escrow.Status == Ailot.Domain.EscrowStatus.Refunded ? "Возвращено" : Model.Escrow.Status == Ailot.Domain.EscrowStatus.Dispute ? "Спор" : "Не внесены")</span></div>
+            }
+            <hr class="sys-hr" />
+            <div class="sys-sub" style="margin-bottom:12px">Подписи сторон</div>
+            <div class="sys-kv"><span class="k">Заказчик</span><span class="v">@(pilot.CustomerConfirmedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</span></div>
+            <div class="sys-kv"><span class="k">Исполнитель</span><span class="v">@(pilot.ExecutorConfirmedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm") ?? "—")</span></div>
+            @if (Model.Report is not null)
+            {
+                <hr class="sys-hr" />
+                <div class="sys-sub" style="margin-bottom:8px">Вывод</div>
+                <div class="sys-small" style="margin-bottom:12px">@Model.Report.Conclusion</div>
+                <div class="sys-kv"><span class="k">Опубликован</span><span class="v">@Model.Report.PublishedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span></div>
+                <div class="sys-kv"><span class="k">Куда</span><span class="v">профиль исполнителя · библиотека кейсов</span></div>
+                @if (Model.ConfirmedCase is not null)
+                {
+                    <div class="sys-kv"><span class="k">Кейс</span><span class="v"><a href="/Test/Cases">@Model.ConfirmedCase.Title</a></span></div>
+                }
+                <div class="sys-note sys-note-ok" style="margin-top:12px">
+                    <div>Отчёт опубликован автоматически после подтверждения KPI обеими сторонами.</div>
+                </div>
+            }
+            else
+            {
+                <div class="sys-note sys-note-warn" style="margin-top:16px">
+                    <div>Отчёт публикуется автоматически после подтверждения KPI обеими сторонами.</div>
+                </div>
+            }
+            <div class="sys-note sys-note-info" style="margin-top:16px">
+                <div>Документ собран автоматически из данных пилота на платформе AILOT. Факт KPI берётся из базы замеров, а не из слов сторон.</div>
+            </div>
+        </div>
+    }
+</section>

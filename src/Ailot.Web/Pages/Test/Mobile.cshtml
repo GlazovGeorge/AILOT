@@ -1,0 +1,85 @@
+@page
+@model Ailot.Web.Pages.Test.MobileModel
+@{
+    ViewData["Title"] = "Мобильный кабинет — AILOT";
+}
+<section style="max-width:480px;margin:0 auto;padding:16px 12px 40px">
+    <div class="sys-chips" style="margin-bottom:12px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Мобильный кабинет</span>
+        <span class="sys-tag sys-tag-ex">PWA</span>
+    </div>
+    <h1 style="font-size:22px;margin:0 0 6px;font-weight:800">Заказчик и исполнитель в телефоне</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:12px">Компактные вкладки кабинета: задачи, пилоты, оплаты. Здесь же установка PWA и push-уведомления.</div>
+    <div class="sys-card" style="margin-bottom:12px;padding:12px">
+        <div class="sys-spread" style="margin-bottom:6px">
+            <span class="sys-small">Оплачено: <strong>@((Model.PaidKopecks / 100).ToString("N0")) ₽</strong></span>
+            <span class="sys-small">В эскроу: <strong>@((Model.HeldKopecks / 100).ToString("N0")) ₽</strong></span>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <a class="sys-chip" style="@(Model.Tab == "tasks" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Mobile?tab=tasks">Задачи</a>
+            <a class="sys-chip" style="@(Model.Tab == "pilots" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Mobile?tab=pilots">Пилоты</a>
+            <a class="sys-chip" style="@(Model.Tab == "payments" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Mobile?tab=payments">Оплаты</a>
+        </div>
+    </div>
+    <div class="sys-card" style="margin-bottom:12px;padding:12px">
+        <div class="sys-small">Установка приложения: меню браузера → «Установить приложение». Push: <a href="/Test/Pwa">подписка и журнал</a>.</div>
+        <div class="sys-small sys-faint" id="mobileInstallStatus">Открыто в браузере — можно установить на телефон.</div>
+    </div>
+    @if (Model.Tab == "tasks")
+    {
+        <div class="sys-card" style="padding:12px">
+            <div class="sys-sub" style="margin-bottom:6px">Задачи</div>
+            @if (Model.Drafts.Count == 0)
+            {
+                <div class="sys-small sys-muted">Задач пока нет.</div>
+            }
+            @foreach (var draft in Model.Drafts)
+            {
+                <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small"><strong>@draft.Title</strong></div>
+                    <div class="sys-small sys-muted">@draft.Potential</div>
+                </div>
+            }
+        </div>
+    }
+    else if (Model.Tab == "pilots")
+    {
+        <div class="sys-card" style="padding:12px">
+            <div class="sys-sub" style="margin-bottom:6px">Пилоты</div>
+            @foreach (var pilot in Model.Pilots)
+            {
+                <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small"><strong>@pilot.Title</strong></div>
+                    <div class="sys-small sys-muted">@pilot.Status · KPI: @pilot.Kpi</div>
+                    <a class="sys-small" href="/Test/Pilot?pilotId=@pilot.Id">Карточка и документы</a>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="sys-card" style="padding:12px">
+            <div class="sys-sub" style="margin-bottom:6px">Оплаты</div>
+            @foreach (var escrow in Model.Escrows)
+            {
+                <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small"><strong>@escrow.ClientName</strong></div>
+                    <div class="sys-small sys-muted">@((escrow.AmountKopecks / 100).ToString("N0")) ₽ · @escrow.Status</div>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint" style="margin-top:10px">Мобильный кабинет — адаптивный экран площадки: отдельного нативного приложения нет, установка идёт через PWA-манифест.</div>
+</section>
+<script>
+    (function () {
+        const status = document.getElementById('mobileInstallStatus');
+        if (window.matchMedia('(display-mode: standalone)').matches) {
+            status.textContent = 'Приложение открыто как установленное (standalone).';
+        }
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            status.textContent = 'Браузер предложил установку: подтвердите «Установить приложение».';
+        });
+    })();
+</script>

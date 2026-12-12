@@ -1,0 +1,44 @@
+@page "/console/pages/new"
+@model Ailot.Web.Pages.Console.Pages.NewModel
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = "Новая страница";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Страницы", "/console/pages"), ("Новая страница", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Общее") };
+}
+
+<h1>Новая страница</h1>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post">
+    <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(_ => "?tab=general")">
+        <label class="required-label">
+            Заголовок
+            <input asp-for="Input.Title" required maxlength="300" />
+        </label>
+        <label>
+            Адрес (необязательно — без него вырабатывается из заголовка; правится вручную до публикации)
+            <input asp-for="Input.Slug" maxlength="200" />
+        </label>
+        <label>
+            Содержимое
+            <partial name="_EditorToolbar" model="@("Input_Content")" />
+            <textarea asp-for="Input.Content" rows="15"></textarea>
+        </label>
+        <label>
+            <input asp-for="Input.IsActive" type="checkbox" />
+            Активна (видна на витрине)
+        </label>
+    </card-shell>
+</form>
+
+@section Scripts {
+    <script src="~/js/editor.js" asp-append-version="true"></script>
+}

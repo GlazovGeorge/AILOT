@@ -1,0 +1,262 @@
+/* Разделы консоли «Разработчики» и «Решения» — только то, чего нет в каркасе
+   кабинета (workspace.css): составные карточки сущности, сетка паспорта,
+   метрики, панели действий и мелкие пометки. Имена классов начинаются с cs-
+   (console sections), чтобы правило раздела не перехватило чужую разметку.
+   Токены оформления (--line, --surface, --ink и т.д.) заданы в workspace.css. */
+
+/* --- ЗАГОЛОВОК КАРТОЧКИ: имя слева, статусы и действия справа --------------- */
+.cs-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.cs-card-head h1 { margin: 0; }
+.cs-card-sub {
+  margin: 4px 0 0;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.cs-badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- СЕТКА КАРТОЧКИ: основное содержимое и колонка действий ------------------ */
+.cs-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+}
+@media (min-width: 1100px) {
+  .cs-card-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); }
+}
+
+.cs-panel {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 16px 18px;
+  min-width: 0;
+}
+.cs-panel > h2:first-child { margin-top: 0; }
+.cs-panel .data-table { margin: 12px 0 0; }
+
+.cs-subhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 0 0 10px;
+}
+.cs-subhead h2 { margin: 0; }
+.cs-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}
+.cs-muted { color: var(--ink-2); }
+.cs-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.cs-preline { white-space: pre-line; }
+.cs-break { overflow-wrap: anywhere; }
+
+/* --- ПАСПОРТ: пары «подпись — значение» ------------------------------------ */
+.cs-kv {
+  display: grid;
+  grid-template-columns: minmax(128px, max-content) minmax(0, 1fr);
+  gap: 8px 18px;
+  margin: 0;
+}
+.cs-kv dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.cs-kv dd {
+  margin: 0;
+  color: var(--ink);
+  min-width: 0;
+}
+.cs-kv-wide { display: grid; gap: 8px; margin: 0; }
+.cs-kv-wide dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.cs-kv-wide dd { margin: 0; }
+
+/* --- МЕТРИКИ КАРТОЧКИ ------------------------------------------------------ */
+.cs-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cs-metric {
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  min-width: 0;
+}
+.cs-metric-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.cs-metric-label {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+/* --- ПАНЕЛЬ ДЕЙСТВИЙ КАРТОЧКИ: формы идут столбцом, каждая — своё действие -- */
+.cs-actions { display: flex; flex-direction: column; gap: 0; }
+.cs-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 0;
+  border-top: 1px dashed var(--line);
+}
+.cs-action:first-of-type { border-top: 0; padding-top: 0; }
+.cs-action label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1 1 170px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.cs-action input,
+.cs-action select {
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.cs-action input:focus,
+.cs-action select:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.cs-action button { flex: 0 0 auto; }
+.cs-action-note {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.cs-actions > .cs-hint { margin: 0 0 8px; }
+
+/* Опасное действие — отдельной зоной ниже обычных, чтобы не нажималось по инерции. */
+.cs-action-danger { margin-top: 6px; }
+.cs-action-danger .cs-action-label {
+  flex: 1 1 100%;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--danger);
+}
+
+/* --- ВЕРХНЯЯ СТРОКА СПИСКА: сумма и число ---------------------------------- */
+.cs-list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-2);
+}
+.cs-list-meta strong { color: var(--ink); font-weight: 600; }
+
+/* --- ФИЛЬТРЫ РАЗДЕЛА: сетка узких полей, кнопки в общей строке ------------- */
+.cs-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.cs-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: calc(.05em * var(--label-spread));
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.cs-filters input,
+.cs-filters select {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-text);
+  font-size: 14px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.cs-filters-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+.cs-filters-actions a {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.cs-filters-actions a:hover { color: var(--accent-ink); }
+
+/* --- ПРЕВЬЮ ИЗОБРАЖЕНИЙ КАРТОЧКИ РЕШЕНИЯ ----------------------------------- */
+.cs-photo-count {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ink-2);
+}

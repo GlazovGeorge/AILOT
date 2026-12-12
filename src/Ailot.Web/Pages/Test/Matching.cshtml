@@ -1,0 +1,120 @@
+@page
+@model Ailot.Web.Pages.Test.MatchingModel
+@{
+    ViewData["Title"] = "Подбор исполнителей — AILOT";
+    var taskTitle = Model.TaskTitle ?? "Сократить время ответа клиенту и разгрузить менеджеров";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Подбор исполнителей</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div>
+            <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Кто может выполнить задачу</h1>
+            <div class="sys-small sys-muted">Задача: «@taskTitle»</div>
+        </div>
+        <div class="sys-chips">
+            <span class="sys-chip">Кандидатов: @Model.Matches.Count</span>
+            <a class="sys-chip" style="@(Model.VerifiedOnly ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Matching?verified=true">Проверенные компании</a>
+            <a class="sys-chip" style="@(Model.Industry == "Торговля" ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Matching?industry=Торговля">Отрасль: торговля</a>
+            <a class="sys-chip" href="/Test/Matching">Сбросить</a>
+            <span class="sys-chip">Медиана цены решения: @((Model.MedianPriceKopecks / 100).ToString("N0")) ₽</span>
+        </div>
+    </div>
+    @if (Model.MatchingDisabledByFlag)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Подбор исполнителей временно выключен флагом платформы. <a href="/Test/Flags">Экран флагов</a></div>
+        </div>
+    }
+    else if (Model.Matches.Count == 0)
+    {
+        <div class="sys-note sys-note-warn">
+            <div>Подходящих исполнителей пока нет — каталог наполняется.</div>
+        </div>
+    }
+    else
+    {
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px" class="sys-2col">
+            @foreach (var match in Model.Matches)
+            {
+                <div class="sys-card">
+                    <div class="sys-spread" style="margin-bottom:12px">
+                        <div style="display:flex;gap:12px;align-items:center">
+                            <span class="sys-avatar">@MatchingModel.Initials(match.Name)</span>
+                            <div>
+                                <div class="sys-b" style="font-size:15.5px">@match.Name@if (match.Pro)
+                                {
+                                    <span class="sys-pill sys-st-ok" style="margin-left:6px;font-size:11px"><span class="dot"></span>Pro</span>
+                                }</div>
+                                <div class="sys-small sys-muted">@(string.IsNullOrWhiteSpace(match.Description) ? "Исполнитель платформы" : match.Description)</div>
+                            </div>
+                        </div>
+                        <span class="sys-chip">@match.ConfirmedPilots из @match.TotalPilots</span>
+                    </div>
+                    @if (match.Verified)
+                    {
+                        <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-bottom:8px">✓ Компания проверена</div>
+                    }
+                    <div class="sys-small" style="margin-bottom:8px;color:@(match.RiskLevel == "низкий" ? "var(--sys-ok)" : match.RiskLevel == "средний" ? "var(--sys-warn)" : "var(--sys-bad)")">Риск: @match.RiskLevel (@match.RiskScore из 100) — @match.RiskReason</div>
+                    <div class="sys-kv"><span class="k">Решений в каталоге</span><span class="v">@match.ProductCount</span></div>
+                    <div class="sys-kv"><span class="k">Отрасли</span><span class="v">@(match.Industries ?? "не указаны")</span></div>
+                    <div class="sys-kv"><span class="k">Стек</span><span class="v">@(match.Stack ?? "не указан")</span></div>
+                    @if (!string.IsNullOrWhiteSpace(match.Stack))
+                    {
+                        <div class="sys-chips" style="margin-top:6px">
+                            @foreach (var tag in match.Stack.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+                            {
+                                <span class="sys-chip">✓ @tag</span>
+                            }
+                        </div>
+                    }
+                    <div class="sys-kv"><span class="k">Направления</span><span class="v">@(match.Categories.Count == 0 ? "не указаны" : string.Join(", ", match.Categories))</span></div>
+                    <div class="sys-kv"><span class="k">Подтверждённые пилоты</span><span class="v"><strong>@match.ConfirmedPilots из @match.TotalPilots</strong></span></div>
+                    <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>
+                    <div style="margin-top:12px">
+                        <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">ПОЧЕМУ ПОДОШЁЛ</div>
+                        <div class="sys-small">✓ @match.ConfirmedPilots подтверждённых пилотов из @match.TotalPilots</div>
+                        <div class="sys-small" style="margin-top:4px">✓ @match.ProductCount решений в каталоге@(match.Categories.Count > 0 ? ": " + string.Join(", ", match.Categories) : "")</div>
+                        <div class="sys-small" style="margin-top:4px">✓ Оплата защищена эскроу и подтверждением KPI</div>
+                    </div>
+                    <div class="sys-actions" style="margin-top:16px">
+                        <a class="sys-btn sys-btn-pri" href="/Test/Pilot">Начать пилот →</a>
+                        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Compare">Сравнить</a>
+                        <a class="sys-btn sys-btn-ghost sys-btn-sm" asp-page="/Seller" asp-route-slug="@match.Slug">Профиль</a>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Похожие выполненные задачи</div>
+        @if (Model.Cases.Count == 0)
+        {
+            <p class="sys-small sys-muted" style="margin:0">Подтверждённых кейсов пока нет.</p>
+        }
+        @foreach (var item in Model.Cases)
+        {
+            <div class="sys-kv">
+                <span class="k sys-small"><strong>@item.Title</strong><div class="sys-faint">@item.Result · @item.Term</div></span>
+                <span class="v"><span class="sys-pill sys-st-ok">✓ AILOT</span></span>
+            </div>
+        }
+    </div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписка на новые задачи</div>
+        @if (Model.Subscribed)
+        {
+            <div class="sys-note sys-note-ok"><div>Подписка сохранена — пришлём новые задачи по вашей отрасли.</div></div>
+        }
+        else
+        {
+            <form method="post" asp-page-handler="Subscribe" class="sys-actions">
+                <input class="sys-input" asp-for="SubscribeEmail" type="email" placeholder="you@company.ru" style="max-width:320px" />
+                <button class="sys-btn sys-btn-pri" type="submit">Подписаться на новые задачи</button>
+            </form>
+            <span asp-validation-for="SubscribeEmail" class="sys-small" style="color:var(--sys-bad)"></span>
+        }
+    </div>
+</section>

@@ -1,0 +1,54 @@
+@page
+@model Ailot.Web.Pages.Test.BlindModel
+@{
+    ViewData["Title"] = "Слепой подбор — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Слепой подбор</span>
+        <span class="sys-tag sys-tag-ex">без имён до шортлиста</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Сначала кейсы и стек — имя после отбора</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">До шортлиста скрыты имена и логотипы: оценивайте только подтверждённые кейсы, стек и отрасль. Имя исполнителя раскрывается после того, как вы взяли кандидата в шортлист.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread">
+            <span class="sys-small">В шортлисте: <strong>@Model.RevealedCount</strong> из @Model.Candidates.Count</span>
+            <form method="post" asp-page-handler="Reset">
+                <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Начать раунд заново</button>
+            </form>
+        </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">
+        @foreach (var candidate in Model.Candidates)
+        {
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:6px">
+                    <div class="sys-sub" style="margin:0">@(candidate.IsRevealed ? candidate.SellerName : candidate.AnonymousLabel)</div>
+                    @if (candidate.IsRevealed)
+                    {
+                        <span class="sys-pill sys-st-ok"><span class="dot"></span>имя раскрыто</span>
+                    }
+                    else
+                    {
+                        <span class="sys-pill sys-st-gray"><span class="dot"></span>имя скрыто</span>
+                    }
+                </div>
+                <div class="sys-kv"><span class="k">Кейсы</span><span class="v">@candidate.ConfirmedCases подтверждённых</span></div>
+                <div class="sys-kv"><span class="k">Стек</span><span class="v">@candidate.Stack</span></div>
+                <div class="sys-kv"><span class="k">Отрасль</span><span class="v">@candidate.Industries</span></div>
+                @if (candidate.IsRevealed)
+                {
+                    <div class="sys-small" style="color:var(--sys-ok);margin-top:8px">Исполнитель @candidate.SellerName раскрыт после отбора.</div>
+                }
+                else
+                {
+                    <form method="post" asp-page-handler="Shortlist" style="margin-top:12px">
+                        <input type="hidden" name="id" value="@candidate.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Взять в шортлист</button>
+                    </form>
+                }
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:16px">Слепой подбор снижает предвзятость к бренду: на первом круге решают кейсы, стек и отрасль; имя — только после того, как кандидат прошёл отбор.</div>
+</section>

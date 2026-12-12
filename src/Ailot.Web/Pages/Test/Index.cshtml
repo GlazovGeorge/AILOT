@@ -1,0 +1,35 @@
+@page
+@model Ailot.Web.Pages.Test.IndexModel
+@{
+    ViewData["Title"] = "Диагностика — AILOT";
+}
+<section class="sys-wrap" style="max-width:680px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Шаг 1 · Диагностика</span>
+        <span class="sys-tag sys-tag-ex">живой анализ</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Разбор компании из открытых источников</h1>
+    <p class="sys-muted" style="margin:0 0 24px">Укажите компанию — AI-диагност соберёт её проблемы: с ссылками на источники, оценкой риска и эффекта. Это вход в маршрут, а не анкета.</p>
+    <form class="sys-card" method="post">
+        <div asp-validation-summary="All" class="sys-note sys-note-bad" style="margin-bottom:12px"></div>
+        <div class="sys-field">
+            <label class="sys-b" for="query">Сайт, название или ИНН</label>
+            <input class="sys-input" id="query" asp-for="Query" placeholder="Например: ailot.ru или ООО «Ромашка»" autocomplete="off" />
+            <span class="sys-small sys-faint">Данные — только из открытых источников: сайт компании, карты и отзывы, вакансии, реестры.</span>
+            <span asp-validation-for="Query" class="sys-small" style="color:var(--sys-bad)"></span>
+        </div>
+        <button class="sys-btn sys-btn-pri sys-btn-lg" type="submit" style="width:100%;margin-top:16px">Начать анализ →</button>
+        <div style="margin-top:16px">
+            <div class="sys-small sys-faint sys-b" style="margin-bottom:8px">БЫСТРОЕ ЗАПОЛНЕНИЕ · СКВОЗНОЙ ПРИМЕР</div>
+            <div class="sys-chips">
+                <button class="sys-chip" type="button" onclick="document.getElementById('query').value='ООО «Ромашка»'">⚡ ООО «Ромашка»</button>
+                <button class="sys-chip" type="button" onclick="document.getElementById('query').value='romashka-stroy.ru'">⚡ romashka-stroy.ru</button>
+                <button class="sys-chip" type="button" onclick="document.getElementById('query').value='7712345678'">⚡ 7712345678</button>
+            </div>
+        </div>
+    </form>
+    <div class="sys-note sys-note-info" style="margin-top:24px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        <div>Диагностика хранится ограниченное время (настройка платформы). После этого ссылка истекает — честно, без «вечного доступа».</div>
+    </div>
+</section>

@@ -1,0 +1,55 @@
+@page "/console/employees/edit/{id}"
+@model Ailot.Web.Pages.Console.Employees.EditModel
+@using Ailot.Application
+@{
+    ViewData["Title"] = Model.Email;
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Сотрудники", "/console/employees"), (Model.Email, null),
+    };
+    var statusText = Model.Status switch
+    {
+        ConsoleEmployeeStatus.Active => "активен",
+        ConsoleEmployeeStatus.Blocked => "заблокирован",
+        _ => "деактивирован",
+    };
+}
+
+<h1>@Model.Email</h1>
+
+<p>Статус: @statusText</p>
+
+@if (Model.Errors.Count > 0)
+{
+    <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+}
+
+<form method="post" asp-page-handler="ChangeRole">
+    <input type="hidden" asp-for="Input.UserId" />
+    <label class="required-label">
+        Роль
+        <select asp-for="Input.ConsoleRoleId" required>
+            <option value="">— выберите —</option>
+            @foreach (var role in Model.Roles)
+            {
+                <option value="@role.Id">@role.Name</option>
+            }
+        </select>
+    </label>
+    <button type="submit">Сохранить роль</button>
+</form>
+
+<form method="post" asp-page-handler="Block">
+    <input type="hidden" asp-for="Input.UserId" />
+    <button type="submit">Заблокировать</button>
+</form>
+
+<form method="post" asp-page-handler="Unblock">
+    <input type="hidden" asp-for="Input.UserId" />
+    <button type="submit">Разблокировать</button>
+</form>
+
+<form method="post" asp-page-handler="Deactivate">
+    <input type="hidden" asp-for="Input.UserId" />
+    <button type="submit">Деактивировать</button>
+</form>

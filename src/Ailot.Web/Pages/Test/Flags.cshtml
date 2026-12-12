@@ -1,0 +1,29 @@
+@page
+@model Ailot.Web.Pages.Test.FlagsModel
+@{
+    ViewData["Title"] = "Флаги функций — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Флаги функций</span>
+        <span class="sys-tag sys-tag-ex">включение без перезапуска</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Механика включается и выключается флагом</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Флаг хранится в настройках платформы и применяется на следующем запросе: выключенная механика скрыта на своём экране, включённая работает снова. Значение по умолчанию задано в настройках поставки.</div>
+    @foreach (var flag in Model.Flags)
+    {
+        <div class="sys-card" style="margin-bottom:12px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@flag.Title</div>
+                <span class="sys-pill @(flag.Enabled ? "sys-st-ok" : "sys-st-gray")"><span class="dot"></span>@(flag.Enabled ? "включён" : "выключен")</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:8px">@flag.Description · код: @flag.Code</div>
+            <form method="post" asp-page-handler="Toggle">
+                <input type="hidden" name="code" value="@flag.Code" />
+                <input type="hidden" name="enabled" value="@(flag.Enabled ? "false" : "true")" />
+                <button class="sys-btn @(flag.Enabled ? "sys-btn-sec" : "sys-btn-pri") sys-btn-sm" type="submit">@(flag.Enabled ? "Выключить механику" : "Включить механику")</button>
+            </form>
+        </div>
+    }
+    <div class="sys-small sys-faint">Флаги — настройки платформы, а не код: владелец площадки включает механику для сегмента без выкладки. Хранение — таблица настроек, значения по умолчанию — в конфигурации поставки.</div>
+</section>

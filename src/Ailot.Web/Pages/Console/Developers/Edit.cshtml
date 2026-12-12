@@ -1,0 +1,139 @@
+@page "/console/developers/{id:int}/edit"
+@model Ailot.Web.Pages.Console.Developers.EditModel
+@using Ailot.Domain
+@using Ailot.Web.ConsoleShell
+@using Ailot.Web.TagHelpers
+@{
+    ViewData["Title"] = "Правка — " + (Model.Seller?.Name ?? "разработчик");
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Разработчики", "/console/developers"),
+        (Model.Seller?.Name ?? "Разработчик", Model.Seller is null ? null : $"/console/developers/{Model.Seller.Id}"),
+        ("Правка", null),
+    };
+    var tabs = new List<CardTab> { new("general", "Профиль") };
+    string StateClass(SellerState state) => state switch
+    {
+        SellerState.Active => "is-active",
+        SellerState.Pending => "is-pending",
+        SellerState.Rejected => "is-rejected",
+        SellerState.Blocked => "is-blocked",
+        _ => "is-muted",
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+@if (Model.Seller is not { } seller)
+{
+    <partial name="_EmptyState" model="@("Разработчик не найден.")" />
+}
+else
+{
+    <h1>Правка профиля — @seller.Name</h1>
+
+    <p class="cs-badge-row">
+        <span class="state-badge @StateClass(seller.State)">@SellerStateLabels.Get(seller.State)</span>
+        @if (seller.Verified)
+        {
+            <span class="badge">Проверен площадкой</span>
+        }
+        <a class="badge" href="/console/developers/@seller.Id">← В карточку разработчика</a>
+    </p>
+
+    @if (Model.IsConflict)
+    {
+        <div class="conflict-banner" role="alert">Запись изменена другим пользователем — проверьте значения ниже и сохраните ещё раз.</div>
+    }
+    else if (Model.Errors.Count > 0)
+    {
+        <partial name="_ErrorState" model="@string.Join(" ", Model.Errors)" />
+    }
+
+    <form method="post">
+        <card-shell tabs="tabs" active-tab="@("general")" build-tab-url="@(tab => $"/console/developers/{seller.Id}/edit?tab={tab}")"
+                     delete-url="@($"/console/developers/{seller.Id}/delete")">
+            <input type="hidden" asp-for="RowVersion" />
+            <label class="required-label">
+                Название
+                <input asp-for="Input.Name" required maxlength="200" />
+            </label>
+            <label>
+                Описание
+                <textarea asp-for="Input.Description" maxlength="2000"></textarea>
+            </label>
+            <div class="form-row">
+                <label>
+                    Отрасли
+                    <input asp-for="Input.Industries" maxlength="300" />
+                </label>
+                <label>
+                    Стек технологий
+                    <input asp-for="Input.Stack" maxlength="300" />
+                </label>
+            </div>
+            <label>
+                Условия оплаты
+                <textarea asp-for="Input.PaymentTerms" maxlength="1000"></textarea>
+            </label>
+            <label>
+                Условия внедрения
+                <textarea asp-for="Input.DeliveryTerms" maxlength="1000"></textarea>
+            </label>
+            <p class="cs-hint">Почта входа и адрес страницы (<span class="cs-break">/seller/@seller.Slug</span>) здесь не меняются.</p>
+        </card-shell>
+    </form>
+
+    <section class="cs-panel">
+        <h2>Состояние и проверка</h2>
+        <div class="cs-actions">
+            @if (seller.State == SellerState.Pending)
+            {
+                <form method="post" asp-page="/Console/Developers/Details" asp-page-handler="Approve" asp-route-id="@seller.Id" class="cs-action">
+                    <button type="submit" class="btn-primary">Одобрить заявку</button>
+                </form>
+                <form method="post" asp-page="/Console/Developers/Details" asp-page-handler="Reject" asp-route-id="@seller.Id" class="cs-action">
+                    <label>
+                        Причина отказа (необязательно)
+                        <input name="reason" maxlength="500" />
+                    </label>
+                    <button type="submit" class="btn-danger">Отклонить</button>
+                </form>
+            }
+            else if (seller.State == SellerState.Active)
+            {
+                <form method="post" asp-page="/Console/Developers/Details" asp-page-handler="Block" asp-route-id="@seller.Id" class="cs-action">
+                    <label class="required-label">
+                        Причина блокировки (уйдёт разработчику в письме)
+                        <input name="reason" required maxlength="500" />
+                    </label>
+                    <button type="submit" class="btn-danger">Заблокировать</button>
+                </form>
+            }
+            else if (seller.State == SellerState.Blocked)
+            {
+                <form method="post" asp-page="/Console/Developers/Details" asp-page-handler="Unblock" asp-route-id="@seller.Id" class="cs-action">
+                    <label>
+                        Причина разблокировки (необязательно)
+                        <input name="reason" maxlength="500" />
+                    </label>
+                    <button type="submit" class="btn-primary">Разблокировать</button>
+                </form>
+            }
+            else
+            {
+                <p class="cs-hint">Заявка отклонена — состояние не меняется.</p>
+            }
+
+            @if (seller.State == SellerState.Active)
+            {
+                <form method="post" asp-page="/Console/Developers/Details"
+                      asp-page-handler="@(seller.Verified ? "Unverify" : "Verify")" asp-route-id="@seller.Id" class="cs-action">
+                    <button type="submit">@(seller.Verified ? "Снять отметку «Проверен»" : "Отметить проверенным")</button>
+                </form>
+            }
+        </div>
+    </section>
+}

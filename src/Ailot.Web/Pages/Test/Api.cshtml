@@ -1,0 +1,91 @@
+@page
+@model Ailot.Web.Pages.Test.ApiModel
+@{
+    ViewData["Title"] = "API и вебхуки — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>API и вебхуки</span>
+        <span class="sys-tag sys-tag-ex">заявки, статусы, документы</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">API для исполнителей и вебхуки на события</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Ключи API по клиентам, подписки на события и журнал доставок. Внешние вызовы демонстрационные: payload собирается на площадке и фиксируется в журнале.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">API-клиенты</div>
+        @foreach (var client in Model.Clients)
+        {
+            <div class="sys-kv">
+                <span class="k">@client.Name · @client.Company<div class="sys-small sys-faint">ключ: @client.MaskedKey</div></span>
+                <span class="v"><span class="sys-chip">@(client.IsActive ? "активен" : "выключен")</span></span>
+            </div>
+        }
+        <form method="post" asp-page-handler="CreateClient" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Имя клиента</label>
+                <input asp-for="NewClientName" class="sys-input" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Компания</label>
+                <input asp-for="NewClientCompany" class="sys-input" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Выпустить ключ</button>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписки на вебхуки</div>
+        @foreach (var row in Model.Subscriptions)
+        {
+            <div class="sys-kv">
+                <span class="k">@row.ClientName<div class="sys-small sys-faint">@row.Subscription.Url · события: @row.Subscription.Events</div></span>
+                <span class="v">
+                    <form method="post" asp-page-handler="SendEvent" style="display:inline">
+                        <input type="hidden" name="subscriptionId" value="@row.Subscription.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отправить тестовое событие</button>
+                    </form>
+                </span>
+            </div>
+        }
+        <form method="post" asp-page-handler="CreateWebhook" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">API-клиент</label>
+                <select asp-for="SelectedClientId" class="sys-input">
+                    @foreach (var client in Model.Clients)
+                    {
+                        <option value="@client.Id">@client.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:300px">
+                <label class="sys-b sys-small">Url вебхука (https)</label>
+                <input asp-for="NewWebhookUrl" class="sys-input" placeholder="https://company.ru/webhooks/ailot" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">События</label>
+                <input asp-for="NewWebhookEvents" class="sys-input" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Подписать вебхук</button>
+        </form>
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Журнал доставок</div>
+        @foreach (var row in Model.Deliveries)
+        {
+            <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                <div class="sys-spread" style="margin-bottom:4px">
+                    <div class="sys-small"><strong>@row.Delivery.EventName</strong> · @row.Url</div>
+                    <span class="sys-chip">@row.Delivery.Status · @row.Delivery.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span>
+                </div>
+                <div class="sys-small sys-muted" style="font-family:monospace;font-size:12px">@row.Delivery.Payload</div>
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">API и вебхуки демонстрационные: реальные HTTP-запросы не отправляются, ключи и события хранятся в демо-базе площадки.</div>
+</section>

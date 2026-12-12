@@ -1,0 +1,58 @@
+@page "/cabinet/questions"
+@model Ailot.Web.Pages.Cabinet.Questions.IndexModel
+@{
+    ViewData["Title"] = "Вопросы о моих решениях — кабинет исполнителя";
+}
+
+<p><a href="/cabinet">← Кабинет</a></p>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <partial name="_ErrorState" model="@Model.ErrorMessage" />
+}
+
+<list-shell title="Вопросы о моих решениях">
+    @if (Model.Rows.Items.Count == 0)
+    {
+        <partial name="_EmptyState" model="@("Вопросов пока нет.")" />
+    }
+    else
+    {
+        <ul class="photo-list">
+        @foreach (var question in Model.Rows.Items)
+        {
+            <li class="photo-item">
+                <div class="photo-item-media">
+                    <strong>@question.ProductName</strong> — @question.AuthorName, @question.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")
+                </div>
+                <p>@question.Text</p>
+                @if (question.AnsweredAtUtc is not null)
+                {
+                    <p><em>Ваш ответ (@question.AnsweredAtUtc.Value.ToString("dd.MM.yyyy HH:mm")):</em> @question.Answer</p>
+                }
+                <form method="post" asp-page-handler="Answer">
+                    <input type="hidden" name="questionId" value="@question.Id" />
+                    <label class="vh" for="answer-@question.Id">Ответ</label>
+                    <textarea id="answer-@question.Id" name="answer" required>@question.Answer</textarea>
+                    <button type="submit">@(question.AnsweredAtUtc is null ? "Ответить" : "Изменить ответ")</button>
+                </form>
+            </li>
+        }
+        </ul>
+
+        @if (Model.Rows.TotalPages > 1)
+        {
+            <nav class="pager" aria-label="Страницы">
+                <span>Страница @Model.Rows.Page из @Model.Rows.TotalPages</span>
+                @if (Model.Rows.Page > 1)
+                {
+                    <a href="/cabinet/questions?page=@(Model.Rows.Page - 1)">← Назад</a>
+                }
+                @if (Model.Rows.Page < Model.Rows.TotalPages)
+                {
+                    <a href="/cabinet/questions?page=@(Model.Rows.Page + 1)">Вперёд →</a>
+                }
+            </nav>
+        }
+    }
+</list-shell>

@@ -1,0 +1,115 @@
+@page "/console/collections/{id:int}"
+@model Ailot.Web.Pages.Console.Collections.EditModel
+@{
+    ViewData["Title"] = "Подборка";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Подборки", "/console/collections"), ("Правка", null) };
+}
+
+<p><a href="/console/collections">← Подборки</a></p>
+
+<h1>Подборка «@Model.Collection!.Name»</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <partial name="_ErrorState" model="Model.ErrorMessage" />
+}
+
+<form method="post" asp-page-handler="Rename" class="form-row">
+    <label class="required-label">Название
+        <input asp-for="Name" required />
+    </label>
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+</form>
+
+<form method="post" asp-page-handler="Activate" style="display:inline">
+    <button type="submit">Включить</button>
+</form>
+<form method="post" asp-page-handler="Deactivate" style="display:inline">
+    <button type="submit">Выключить</button>
+</form>
+<p>Состояние: @(Model.Collection.IsVisible ? "включена" : "выключена")</p>
+
+<h2>Решения подборки</h2>
+@if (Model.Collection.Products.Count == 0)
+{
+    <partial name="_EmptyState" model="@("Решений пока нет.")" />
+}
+else
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Решение</th>
+                <th>Исполнитель</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var product in Model.Collection.Products)
+        {
+            <tr>
+                <td><a href="/console/solutions/@product.ProductId">@product.ProductName</a></td>
+                <td>@product.SellerName</td>
+                <td>
+                    <div class="row-actions">
+                        <form method="post" asp-page-handler="MoveProductUp" style="display:inline">
+                            <input type="hidden" name="collectionProductId" value="@product.Id" />
+                            <button type="submit" title="Выше">↑</button>
+                        </form>
+                        <form method="post" asp-page-handler="MoveProductDown" style="display:inline">
+                            <input type="hidden" name="collectionProductId" value="@product.Id" />
+                            <button type="submit" title="Ниже">↓</button>
+                        </form>
+                        <form method="post" asp-page-handler="RemoveProduct" style="display:inline">
+                            <input type="hidden" name="collectionProductId" value="@product.Id" />
+                            <button class="btn btn-danger" type="submit">Убрать</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<h2>Добавить решение</h2>
+<form method="get" class="list-search" role="search">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <label>
+        Поиск
+        <input type="text" name="search" value="@Model.Search" placeholder="Название или артикул" />
+    </label>
+    <button type="submit">Найти</button>
+</form>
+
+@if (Model.SearchResults.Count > 0)
+{
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Решение</th>
+                <th>Исполнитель</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var product in Model.SearchResults)
+        {
+            <tr>
+                <td>@product.Name</td>
+                <td>@product.SellerName</td>
+                <td>
+                    <form method="post" asp-page-handler="AddProduct">
+                        <input type="hidden" name="productId" value="@product.Id" />
+                        <button type="submit">Добавить</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else if (!string.IsNullOrWhiteSpace(Model.Search))
+{
+    <partial name="_EmptyState" model="@("Ничего не найдено.")" />
+}

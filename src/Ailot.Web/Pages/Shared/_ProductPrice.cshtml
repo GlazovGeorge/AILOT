@@ -1,0 +1,11 @@
+@model Ailot.Domain.PriceQuote
+@using Ailot.Web.Formatting
+@if (Model.HasDiscount)
+{
+    <span class="price-old">@MoneyFormat.Rubles(Model.ListPriceKopecks)</span>
+    <span class="price-new">@MoneyFormat.Rubles(Model.EffectivePriceKopecks)</span>
+}
+else
+{
+    @MoneyFormat.Rubles(Model.ListPriceKopecks)
+}

@@ -1,0 +1,26 @@
+@* Инлайн-скрипт — исключение из обычного правила «весь JS во внешнем файле»: должен
+   выполниться до первой отрисовки, иначе тёмная система + сохранённая тема «Ночь» на секунду
+   мигнёт светлым. Сервер тему не знает и не варьирует HTML — состояние только в
+   localStorage клиента. *@
+<script>
+(function () {
+    // Метка «скрипты работают» — по ней CSS прячет мобильное меню за кнопкой; без скрипта
+    // меню остаётся видимым, чтобы страница не теряла навигацию.
+    document.documentElement.classList.add('js');
+    try {
+        if (window.localStorage.getItem('cookie-notice') === 'ok') {
+            /* плашка о куках уже закрыта — прячет её CSS до первой отрисовки, без мигания */
+            document.documentElement.classList.add('cookie-ok');
+        }
+        var stored = window.localStorage.getItem('theme');
+        if (stored === 'light' || stored === 'dark') {
+            document.documentElement.setAttribute('data-theme', stored);
+        } else if (stored !== 'auto') {
+            /* выбора не было — «День»: светлая тема основная, системная только по явному «Авто» */
+            document.documentElement.setAttribute('data-theme', 'light');
+        }
+    } catch (e) {
+        /* localStorage недоступен (приватный режим и т.п.) — работает системная тема, не критично */
+    }
+})();
+</script>

@@ -1,0 +1,20 @@
+@page
+@{
+    ViewData["Title"] = "AI-диагностики — кабинет исполнителя";
+    var items = new[]
+    {
+        new { Title = "Нужен разбор входящих заявок", Result = "Подобрано 3 решения" },
+        new { Title = "Хочу автоматизировать отчётность", Result = "Черновик задачи" }
+    };
+}
+<h1>AI-диагностики</h1>
+<p class="field-hint">Демо-данные: задачи, собранные AI-диагностом, и ответы исполнителя.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @foreach (var i in items)
+        {
+            <p><a href="/cabinet/diagnostics/@(i.Title.Length)">@i.Title</a> — <span class="field-hint">@i.Result</span></p>
+        }
+    </div>
+</div>
+<p><a href="/cabinet">← В кабинет</a></p>

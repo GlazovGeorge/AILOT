@@ -1,0 +1,20 @@
+@page
+@{
+    ViewData["Title"] = "Микрозадачи — кабинет исполнителя";
+    var tasks = new[]
+    {
+        new { Name = "Разметка 200 обращений", Days = "2 дня", Mentor = "с наставником" },
+        new { Name = "Тест-промпт для бота", Days = "1 день", Mentor = "с наставником" }
+    };
+}
+<h1>Микрозадачи</h1>
+<p class="field-hint">Демо-данные: микрозадачи для молодых специалистов — первый подтверждённый результат.</p>
+<div class="card-shell">
+    <div class="card-body">
+        @foreach (var t in tasks)
+        {
+            <p><strong>@t.Name</strong> — @t.Days, @t.Mentor</p>
+        }
+    </div>
+</div>
+<p><a href="/cabinet">← В кабинет</a></p>

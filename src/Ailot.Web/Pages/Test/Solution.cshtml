@@ -1,0 +1,56 @@
+@page
+@model Ailot.Web.Pages.Test.SolutionModel
+@{
+    ViewData["Title"] = "Черновик задачи — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Задача · черновик</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <div class="sys-spread" style="margin-bottom:16px">
+        <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0;font-weight:800">Задача без ТЗ — из ваших проблем</h1>
+        <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Results">← К разбору</a>
+    </div>
+    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start" class="sys-2col">
+        <div class="sys-card">
+            <div class="sys-sub" style="margin-bottom:8px">Отмеченные проблемы · галочки снимаются</div>
+            <div class="sys-chips" style="margin-bottom:16px">
+                <span class="sys-chip">Заявки обрабатываются вручную <span class="sys-faint">×</span></span>
+                <span class="sys-chip">Менеджеры тонут в типовых вопросах <span class="sys-faint">×</span></span>
+            </div>
+            <div class="sys-field">
+                <label class="sys-b" for="dtitle">Формулировка задачи — редактируйте под себя</label>
+                <textarea class="sys-input" id="dtitle" asp-for="Title" rows="3"></textarea>
+                <span class="sys-small sys-faint">Пишите на языке результата: что должно измениться в деньгах, сроках, нагрузке.</span>
+            </div>
+            <div class="sys-sub" style="margin:16px 0 8px">Направления решений</div>
+            <div class="sys-chips">
+                <span class="sys-chip">✦ ИИ-обработка входящих заявок</span>
+                <span class="sys-chip">✦ ИИ-ответы на типовые вопросы</span>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Сводный потенциал <span class="sys-tag sys-tag-est">оценка</span> <span class="sys-tag sys-tag-ex">пример</span></div>
+                <div class="sys-money" style="font-size:26px;font-weight:600">140–220 тыс ₽/мес</div>
+                <p class="sys-small sys-muted" style="margin:8px 0 0">Порядок эффекта по выбранным проблемам. Это оценка по открытым источникам, не обещание: точные пороги зафиксируются в KPI пилота.</p>
+                <hr class="sys-hr" />
+                <div class="sys-kv"><span class="k sys-small">Заявки обрабатываются вручную</span><span class="v sys-small">~90–140</span></div>
+                <div class="sys-kv"><span class="k sys-small">Менеджеры тонут в типовых вопросах</span><span class="v sys-small">~50–80</span></div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Сохранить задачу</div>
+                <form method="post">
+                <div class="sys-field" style="margin-bottom:12px">
+                    <label class="sys-b sys-small" for="demail">Почта — пришлём ссылку на задачу</label>
+                    <input class="sys-input" id="demail" asp-for="Email" type="email" placeholder="director@romashka-stroy.ru" />
+                    <span class="sys-small sys-faint">Без пароля: вход по ссылке из письма.</span>
+                </div>
+                <button class="sys-btn sys-btn-pri sys-btn-lg" type="submit" style="width:100%">Сохранить и подобрать исполнителей →</button>
+                </form>
+            </div>
+            <div class="sys-small sys-muted">Задача попадёт в кабинет заказчика — статусы и деньги будут там же.</div>
+        </div>
+    </div>
+</section>

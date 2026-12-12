@@ -1,0 +1,64 @@
+@page
+@{
+    ViewData["Title"] = "Моё обучение — AILOT";
+    var lessons = new (string Title, string Task, int Steps, int Minutes, int Done)[]
+    {
+        ("Что ИИ изменит в обработке заявок", "Сократить время ответа клиенту", 3, 6, 3),
+        ("Как измерять время ответа и ошибки", "Сократить время ответа клиенту", 3, 7, 1),
+        ("Эскроу и KPI: как защищены деньги", "Сократить время ответа клиенту", 2, 5, 0)
+    };
+    var total = lessons.Sum(l => l.Steps);
+    var done = lessons.Sum(l => l.Done);
+    var pct = (int)Math.Round(done * 100.0 / total);
+}
+<section class="sys-wrap" style="max-width:860px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-spread" style="margin-bottom:16px">
+        <div>
+            <div class="sys-chips" style="margin-bottom:8px">
+                <span class="sys-pill sys-st-violet"><span class="dot"></span>Обучение через внедрение</span>
+                <span class="sys-tag sys-tag-ex">пример</span>
+            </div>
+            <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 4px;font-weight:800">Моё обучение</h1>
+            <div class="sys-small sys-muted">Привязано к задаче: «Сократить время ответа клиенту и разгрузить менеджеров»</div>
+        </div>
+        <div style="text-align:right">
+            <div class="sys-percent" style="color:var(--sys-violet)">@pct %</div>
+            <div class="sys-small sys-muted">общий прогресс</div>
+        </div>
+    </div>
+    <div class="sys-prog" style="margin-bottom:24px"><div class="fill" style="width:@pct%"></div></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+        @foreach (var lesson in lessons)
+        {
+            <div class="sys-card">
+                <div class="sys-spread">
+                    <div style="display:flex;gap:12px;align-items:flex-start">
+                        <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">УР</span>
+                        <div>
+                            <div class="sys-b">@lesson.Title</div>
+                            <div class="sys-small sys-muted">@lesson.Steps шага · @lesson.Minutes мин · задача: @lesson.Task</div>
+                            <div style="margin-top:8px">
+                                @if (lesson.Done == lesson.Steps)
+                                {
+                                    <span class="sys-pill sys-st-ok">✓ Пройден</span>
+                                }
+                                else if (lesson.Done > 0)
+                                {
+                                    <span class="sys-pill sys-st-run"><span class="dot"></span>В процессе · шаг @(lesson.Done + 1)</span>
+                                }
+                                else
+                                {
+                                    <span class="sys-pill sys-st-gray"><span class="dot"></span>Не начат</span>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                    <a class="sys-btn @(lesson.Done > 0 ? "sys-btn-pri" : "sys-btn-sec")" href="/Test/Lesson">@(lesson.Done == lesson.Steps ? "Повторить" : lesson.Done > 0 ? "Продолжить с шага " + (lesson.Done + 1) : "Начать")</a>
+                </div>
+            </div>
+        }
+    </div>
+    <div class="sys-note sys-note-info" style="margin-top:16px">
+        <div>Прогресс привязан к задаче, а не к курсу: урок заканчивается шагом воронки — собрать задачу, запросить пилот, проверить KPI.</div>
+    </div>
+</section>

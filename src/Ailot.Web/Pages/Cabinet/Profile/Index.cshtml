@@ -1,0 +1,105 @@
+@page "/cabinet/profile"
+@model Ailot.Web.Pages.Cabinet.Profile.IndexModel
+@using Ailot.Web.Media
+@{
+    ViewData["Title"] = "Профиль исполнителя — кабинет";
+}
+
+<p><a href="/cabinet">← Кабинет</a> · Страница на витрине: <a href="/seller/@Model.Slug">/seller/@Model.Slug</a></p>
+
+<h1>Профиль исполнителя</h1>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <partial name="_ErrorState" model="@Model.ErrorMessage" />
+}
+@if (!string.IsNullOrEmpty(Model.StatusMessage))
+{
+    <div class="success-state" role="status">@Model.StatusMessage</div>
+}
+
+<div class="card-shell">
+    <div class="card-body">
+        <form method="post">
+            <input type="hidden" asp-for="Input.RowVersion" />
+            <label>Название на витрине
+                <input asp-for="Input.Name" />
+            </label>
+            <label>Описание
+                <textarea asp-for="Input.Description"></textarea>
+            </label>
+            <label>Условия оплаты
+                <textarea asp-for="Input.PaymentTerms"></textarea>
+                <span class="field-hint">Обычный текст, не HTML — переносы строк сохраняются.</span>
+            </label>
+            <label>Условия внедрения
+                <textarea asp-for="Input.DeliveryTerms"></textarea>
+                <span class="field-hint">Обычный текст, не HTML — переносы строк сохраняются.</span>
+            </label>
+            <p class="field-hint">Адрес страницы (<code>/seller/@Model.Slug</code>) не меняется — управлять им из кабинета нельзя.</p>
+            <div class="card-actions">
+                <button class="btn btn-primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <h2>Логотип</h2>
+        @if (SellerLogoUrl.Url(Model.LogoPath) is { } logoUrl)
+        {
+            <img class="seller-tile-logo" src="@logoUrl" alt="" width="96" height="96" />
+            <form method="post" asp-page-handler="RemoveLogo">
+                <button class="btn btn-secondary" type="submit">Удалить логотип</button>
+            </form>
+        }
+        else
+        {
+            <p class="field-hint">Логотипа пока нет — на плитках и странице показывается инициал названия.</p>
+        }
+        <form method="post" asp-page-handler="UploadLogo" enctype="multipart/form-data">
+            <label>Файл логотипа
+                <input asp-for="LogoFile" type="file" accept="image/jpeg,image/png,image/webp" />
+            </label>
+            <div class="card-actions">
+                <button class="btn btn-secondary" type="submit">Загрузить</button>
+            </div>
+        </form>
+    </div>
+    <div class="card-body">
+        <h2>Telegram</h2>
+
+        @if (Model.TelegramLinked)
+        {
+            <p><span class="state-badge is-active">привязан</span> — заявки приходят в чат.</p>
+            <form method="post" asp-page-handler="UnlinkTelegram">
+                <button class="btn btn-secondary" type="submit">Отвязать</button>
+            </form>
+        }
+        else
+        {
+            @if (!string.IsNullOrEmpty(Model.TelegramPendingCode) && Model.TelegramPendingCodeExpiresAtUtc is not null)
+            {
+                <p>
+                    <span class="state-badge is-pending">код выпущен</span>
+                    Код действует до @Model.TelegramPendingCodeExpiresAtUtc.Value.ToString("HH:mm") UTC — отправьте боту
+                    <code>/start @Model.TelegramPendingCode</code>
+                    @if (!string.IsNullOrEmpty(Model.TelegramDeepLink))
+                    {
+                        <text> (или перейдите по <a href="@Model.TelegramDeepLink">ссылке-приглашению</a>)</text>
+                    }
+                    .
+                </p>
+            }
+            else
+            {
+                <p><span class="state-badge is-muted">не подключён</span> — заявки приходят только почтой.</p>
+            }
+            <form method="post" asp-page-handler="GenerateTelegramCode">
+                <button class="btn btn-secondary" type="submit">Подключить Telegram</button>
+            </form>
+        }
+    </div>
+    <div class="card-body">
+        <h2>Стек и отрасли</h2>
+        <p class="field-hint">Раздел в разработке: здесь будут стек технологий, отрасли и подтверждённые кейсы — по ним AI-диагност подбирает исполнителя.</p>
+    </div>
+</div>

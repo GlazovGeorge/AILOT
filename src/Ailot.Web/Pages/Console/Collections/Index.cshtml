@@ -1,0 +1,82 @@
+@page "/console/collections"
+@model Ailot.Web.Pages.Console.Collections.IndexModel
+@{
+    ViewData["Title"] = "Подборки";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Подборки", null) };
+}
+
+<list-shell title="Подборки">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра подборок.")" />
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <partial name="_ErrorState" model="Model.ErrorMessage" />
+        }
+
+        @if (Model.Rows.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Подборок пока нет.")" />
+        }
+        else
+        {
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Решений</th>
+                        <th>Состояние</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var collection in Model.Rows)
+                {
+                    <tr>
+                        <td><a href="/console/collections/@collection.Id">@collection.Name</a></td>
+                        <td>@collection.ProductCount</td>
+                        <td>@(collection.IsVisible ? "включена" : "выключена")</td>
+                        <td>
+                            <div class="row-actions">
+                                @if (collection.IsVisible)
+                                {
+                                    <form method="post" asp-page-handler="Deactivate" style="display:inline">
+                                        <input type="hidden" name="id" value="@collection.Id" />
+                                        <button type="submit">Выключить</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" asp-page-handler="Activate" style="display:inline">
+                                        <input type="hidden" name="id" value="@collection.Id" />
+                                        <button type="submit">Включить</button>
+                                    </form>
+                                }
+                                <form method="post" asp-page-handler="MoveUp" style="display:inline">
+                                    <input type="hidden" name="id" value="@collection.Id" />
+                                    <button type="submit" title="Выше">↑</button>
+                                </form>
+                                <form method="post" asp-page-handler="MoveDown" style="display:inline">
+                                    <input type="hidden" name="id" value="@collection.Id" />
+                                    <button type="submit" title="Ниже">↓</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+
+        <h2>Новая подборка</h2>
+        <form method="post" asp-page-handler="Add" class="form-row">
+            <label class="required-label">Название
+                <input asp-for="NewName" required />
+            </label>
+            <button class="btn btn-primary" type="submit">Добавить</button>
+        </form>
+    }
+</list-shell>

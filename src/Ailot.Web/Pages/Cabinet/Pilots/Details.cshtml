@@ -1,0 +1,20 @@
+@page "/cabinet/pilots/{id:guid}"
+@model Ailot.Web.Pages.Cabinet.Pilots.DetailsModel
+@{
+    ViewData["Title"] = "Карточка пилота — кабинет исполнителя";
+}
+<h1>@(Model.Pilot?.Title ?? "Пилот")</h1>
+<p class="field-hint">Состав пилота, показатели, песочница и подтверждение результата.</p>
+<div class="card-shell">
+    <div class="card-body">
+        <p><strong>Статус:</strong> <span class="state-badge">@Model.Pilot?.Status</span></p>
+        <p><strong>Показатель (KPI):</strong> @Model.Pilot?.Kpi</p>
+        <p><strong>Песочница:</strong> демодоступ предоставлен, замер идёт по согласованным метрикам.</p>
+        <p><strong>Заказчик:</strong> демо-заказчик.</p>
+    </div>
+    <div class="card-body">
+        <h2>История пилота</h2>
+        <p class="field-hint">Вехи — старт, замер, подтверждение результата, оплата.</p>
+    </div>
+</div>
+<p><a href="/cabinet/pilots">← К пилотам</a></p>

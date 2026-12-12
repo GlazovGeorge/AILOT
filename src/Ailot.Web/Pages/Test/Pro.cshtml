@@ -1,0 +1,59 @@
+@page
+@model Ailot.Web.Pages.Test.ProModel
+@{
+    ViewData["Title"] = "Подписка Pro — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Подписка Pro</span>
+        <span class="sys-tag sys-tag-ex">тариф исполнителя</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Лимиты, статистика и выделение в подборе</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Pro: до @Model.ProSolutions решений и @Model.ProResponses откликов в месяц, приоритет в подборе — за @((Model.PriceKopecks / 100).ToString("N0")) ₽ в месяц. Бесплатный тариф: @Model.FreeSolutions решений и @Model.FreeResponses откликов. Оплата в прототипе имитируется.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Исполнители и их тарифы</div>
+        @foreach (var row in Model.Rows)
+        {
+            var subscription = row.Subscription;
+            <div style="padding:10px 0;border-top:1px solid var(--sys-line)">
+                <div class="sys-spread" style="margin-bottom:6px">
+                    <div class="sys-small">
+                        <strong>@subscription.SellerName</strong>
+                        @if (subscription.IsPro)
+                        {
+                            <span class="sys-pill sys-st-ok" style="margin-left:6px"><span class="dot"></span>Pro</span>
+                        }
+                        else
+                        {
+                            <span class="sys-pill sys-st-gray" style="margin-left:6px"><span class="dot"></span>бесплатный</span>
+                        }
+                    </div>
+                    <div class="sys-actions">
+                        @if (subscription.IsPro)
+                        {
+                            <form method="post" asp-page-handler="Cancel">
+                                <input type="hidden" name="id" value="@subscription.Id" />
+                                <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отменить Pro</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <form method="post" asp-page-handler="Upgrade">
+                                <input type="hidden" name="id" value="@subscription.Id" />
+                                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Оформить Pro</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                <div class="sys-kv"><span class="k">Решения</span><span class="v">@row.SolutionCount из @subscription.MaxSolutions</span></div>
+                <div class="sys-kv"><span class="k">Отклики за месяц</span><span class="v">@subscription.ResponsesUsed из @subscription.MaxResponses</span></div>
+                <div class="sys-kv"><span class="k">Оплата</span><span class="v">@((subscription.MonthlyPriceKopecks / 100).ToString("N0")) ₽@(subscription.UntilUtc is null ? string.Empty : $" · оплачен до {subscription.UntilUtc.Value.ToLocalTime():dd.MM.yyyy}")</span></div>
+            </div>
+        }
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Что даёт Pro</div>
+        <div class="sys-small">Увеличенные лимиты решений и откликов, статистика использования в кабинете и выделение в подборе: Pro-исполнители показываются первыми с отметкой Pro. Лимиты, цена и срок задаются настройками площадки.</div>
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">Платёж за подписку демонстрационный: провайдер не подключён, тариф переключается на экране площадки. Ограничение лимита отклика действует на уровне модели подписки.</div>
+</section>

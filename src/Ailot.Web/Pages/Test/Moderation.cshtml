@@ -1,0 +1,64 @@
+@page
+@model Ailot.Web.Pages.Test.ModerationModel
+@{
+    ViewData["Title"] = "Модерация контента — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Модерация контента</span>
+        <span class="sys-tag sys-tag-ex">очередь площадки</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Очередь решений и отзывов</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Подсказка проверки ищет рискованные обещания, ссылки и контакты; окончательное решение принимает модератор. Большая модель не подключена — подсказка эвристическая, это помечено в каждом пункте.</div>
+    @if (Model.CheckedByLastRun > 0)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>Проверка прошла по @Model.CheckedByLastRun пунктам — подсказки обновлены.</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread">
+            <div class="sys-small">В очереди: <strong>@Model.PendingCount</strong></div>
+            <form method="post" asp-page-handler="Check">
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Запустить проверку модели</button>
+            </form>
+        </div>
+    </div>
+    @if (Model.Items.Count == 0)
+    {
+        <div class="sys-note"><div>Очередь пуста.</div></div>
+    }
+    @foreach (var item in Model.Items)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Ailot.Domain.ModerationItem.KindLabel(item.Kind) · @item.Title</div>
+                <span class="sys-pill @(item.Status == Ailot.Domain.ModerationItemStatus.Pending ? "sys-st-gray" : item.Status == Ailot.Domain.ModerationItemStatus.Approved ? "sys-st-ok" : "sys-st-bad")"><span class="dot"></span>@Ailot.Domain.ModerationItem.StatusLabel(item.Status)</span>
+            </div>
+            <div class="sys-small" style="white-space:pre-wrap">@item.Content</div>
+            <div class="sys-small sys-muted" style="margin-top:6px">Добавлено @item.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")@(item.ReviewedAtUtc is null ? string.Empty : $" · решение {item.ReviewedAtUtc.Value.ToLocalTime():dd.MM.yyyy HH:mm}")</div>
+            @if (item.ModelHint is not null)
+            {
+                <div class="sys-note sys-note-info" style="margin-top:10px">
+                    <div>@item.ModelHint</div>
+                    <div class="sys-chips" style="margin-top:6px">
+                        <span class="sys-chip">предложено: @item.ProposedVerdict</span>
+                        <span class="sys-chip">риск проверки: @item.CheckScore</span>
+                    </div>
+                </div>
+            }
+            @if (item.Status == Ailot.Domain.ModerationItemStatus.Pending)
+            {
+                <div class="sys-actions" style="margin-top:12px">
+                    <form method="post" asp-page-handler="Approve">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Одобрить</button>
+                    </form>
+                    <form method="post" asp-page-handler="Reject">
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Отклонить</button>
+                    </form>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Подсказка — эвристика площадки (маркеры обещаний, ссылки, телефоны), не заключение языковой модели: решение и ответственность за модератором.</div>
+</section>

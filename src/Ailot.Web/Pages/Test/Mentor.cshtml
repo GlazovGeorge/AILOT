@@ -1,0 +1,41 @@
+@page
+@{
+    ViewData["Title"] = "Кабинет наставника — AILOT";
+}
+<section class="sys-wrap" style="max-width:900px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Кабинет наставника</span>
+        <span class="sys-chip">Сергей Ланев</span>
+        <span class="sys-tag sys-tag-ex">пример</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px" class="sys-2col">
+        <div class="sys-stat"><div class="sv" style="color:var(--sys-ok)">7 / 7</div><div class="sl">подтверждённых пилотов · индекс 100 %</div></div>
+        <div class="sys-stat"><div class="sv">1</div><div class="sl">микрозадач ждут вашей приёмки</div></div>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread" style="margin-bottom:12px">
+            <div class="sys-sub">Очередь приёмки</div>
+            <span class="sys-small sys-muted">возврат — обязательно с комментарием</span>
+        </div>
+        <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;padding:13px">
+            <div class="sys-spread">
+                <div>
+                    <div class="sys-b sys-small">Проверить качество ответов ИИ на 50 диалогах</div>
+                    <div class="sys-small sys-muted" style="margin-top:4px">Аня Крылова · 5 000 ₽ · критерии в карточке</div>
+                </div>
+                <div class="sys-actions">
+                    <a class="sys-btn sys-btn-ok sys-btn-sm" href="/Test/Microtask">Принять</a>
+                    <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Microtask">Открыть</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="sys-card">
+        <div class="sys-spread" style="margin-bottom:12px">
+            <div class="sys-sub">Ответственность за пилот</div>
+            <span class="sys-pill sys-st-run"><span class="dot"></span>Идёт</span>
+        </div>
+        <p class="sys-small sys-muted" style="margin:0 0 12px">Пилот с ООО «Ромашка»: за результат отвечаете вы, работу выполняет Аня Крылова. Цена ниже рыночной, риск покрыт эскроу.</p>
+        <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot">Карточка пилота</a>
+    </div>
+</section>

@@ -1,0 +1,79 @@
+@page
+@model Ailot.Web.Pages.Test.ChecklistModel
+@{
+    ViewData["Title"] = "Чек-лист «Где ИИ окупится» — AILOT";
+}
+<section class="sys-wrap" style="max-width:680px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Лид-магнит · без обязательств</span>
+        <span class="sys-tag sys-tag-est">оценка</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 8px;font-weight:800">Чек-лист «Где ИИ окупится»</h1>
+    <p class="sys-muted" style="margin:0 0 24px">6 вопросов о процессах — 2 минуты. Компанию вводить не нужно.</p>
+    <div class="sys-prog" style="margin-bottom:24px"><div class="fill" id="cl-prog" style="width:0"></div></div>
+    <div class="sys-card" id="cl-card"></div>
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Получить результат на почту</div>
+        @if (Model.Saved)
+        {
+            <div class="sys-note sys-note-ok"><div>Контакт сохранён — результат и разбор компании придут на почту.</div></div>
+        }
+        else
+        {
+            <form method="post" class="sys-actions">
+                <input class="sys-input" asp-for="Email" type="email" placeholder="you@company.ru" style="max-width:320px" />
+                <button class="sys-btn sys-btn-pri" type="submit">Получить на почту</button>
+            </form>
+            <span asp-validation-for="Email" class="sys-small" style="color:var(--sys-bad)"></span>
+        }
+    </div>
+</section>
+<script>
+    (function () {
+        var qs = [
+            { q: "Как обрабатываются входящие заявки?", opts: ["Вручную менеджерами", "Частично автоматизировано", "Есть автоответы и CRM"], w: [3, 1, 0] },
+            { q: "Сколько обращений клиентов в месяц?", opts: ["Больше 500", "100–500", "Меньше 100"], w: [2, 1, 0] },
+            { q: "Какая доля обращений — типовые вопросы?", opts: ["Больше половины", "Около трети", "Мало"], w: [3, 1, 0] },
+            { q: "Остатки на сайте расходятся с фактом?", opts: ["Часто", "Иногда", "Нет"], w: [3, 1, 0] },
+            { q: "Счета и документы готовятся вручную?", opts: ["Да, полностью", "Частично", "Автоматизировано"], w: [2, 1, 0] },
+            { q: "Отчёты для руководства собираются вручную?", opts: ["Да, каждый раз", "Частично", "Автоматически"], w: [2, 1, 0] }
+        ];
+        var dirs = ["ИИ-обработка входящих заявок", "ИИ-ответы на типовые вопросы", "Синхронизация остатков", "Автоподготовка документов", "Автосбор отчётности"];
+        var step = 0;
+        var score = 0;
+        var card = document.getElementById('cl-card');
+        var prog = document.getElementById('cl-prog');
+
+        function render() {
+            if (step >= qs.length) {
+                prog.style.width = '100%';
+                var level = score >= 10 ? "высокое" : score >= 6 ? "среднее" : "базовое";
+                card.innerHTML = '<div class="sys-pill sys-st-ok" style="margin-bottom:12px">✓ Чек-лист пройден</div>'
+                    + '<h3 style="margin:0 0 8px">Где ИИ окупится у вас</h3>'
+                    + '<p class="sys-small sys-muted" style="margin:0 0 16px">По вашим ответам совпадение ' + level + '. Суммы — порядок эффекта, оценка, не обещание: точные пороги фиксируются в KPI пилота.</p>'
+                    + dirs.map(function (d, i) {
+                        return '<div class="sys-kv"><span class="k sys-small">' + d + '</span><span class="v sys-small">' + (i < 3 ? 'подходит' : 'возможно') + '</span></div>';
+                    }).join('')
+                    + '<div class="sys-actions" style="margin-top:16px"><a class="sys-btn sys-btn-pri" href="/Test">Разобрать мою компанию →</a></div>';
+                return;
+            }
+            var q = qs[step];
+            prog.style.width = Math.round(step / qs.length * 100) + '%';
+            card.innerHTML = '<div class="sys-sub" style="margin-bottom:8px">Вопрос ' + (step + 1) + ' из ' + qs.length + '</div>'
+                + '<h3 style="margin:0 0 16px;font-size:18px">' + q.q + '</h3>'
+                + '<div style="display:flex;flex-direction:column;gap:9px">'
+                + q.opts.map(function (o, i) {
+                    return '<button class="sys-chip" style="justify-content:flex-start;padding:11px 13px;font-size:.95em" data-i="' + i + '" type="button">' + (i + 1) + '. ' + o + '</button>';
+                }).join('')
+                + '</div>';
+            card.querySelectorAll('button[data-i]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    score += q.w[+b.dataset.i];
+                    step++;
+                    render();
+                });
+            });
+        }
+        render();
+    })();
+</script>

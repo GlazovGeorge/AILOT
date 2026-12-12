@@ -1,0 +1,62 @@
+@page
+@model Ailot.Web.Pages.Test.SlotsModel
+@{
+    ViewData["Title"] = "Слоты демо и интервью — AILOT";
+    var freeCount = Model.Executors.Sum(group => group.Slots.Count(slot => slot.Status == Ailot.Domain.DemoSlotStatus.Free));
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Календарь исполнителей</span>
+        <span class="sys-tag sys-tag-ex">демо и интервью</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Запись на демо прямо из календаря</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Свободных слотов: @freeCount. Слот бронируется именем заказчика и сразу виден обеим сторонам: заказчик видит время, исполнитель — кто записался.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @foreach (var group in Model.Executors)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@group.ExecutorName</div>
+                <span class="sys-chip">слотов: @group.Slots.Count</span>
+            </div>
+            @foreach (var slot in group.Slots)
+            {
+                var booked = slot.Status == Ailot.Domain.DemoSlotStatus.Booked;
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div style="min-width:0">
+                        <div class="sys-small"><strong>@Ailot.Domain.DemoSlot.KindLabel(slot.Kind)</strong> · @slot.StartsAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")—@slot.EndsAtUtc.ToLocalTime().ToString("HH:mm")</div>
+                        <div class="sys-small sys-muted">
+                            @if (booked)
+                            {
+                                <text>забронирован: @slot.CustomerName · @slot.BookedAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</text>
+                            }
+                            else
+                            {
+                                <text>свободен</text>
+                            }
+                        </div>
+                    </div>
+                    @if (booked)
+                    {
+                        <form method="post" asp-page-handler="Cancel">
+                            <input type="hidden" name="id" value="@slot.Id" />
+                            <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отменить бронь</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Book" style="display:flex;gap:6px;align-items:center">
+                            <input type="hidden" name="id" value="@slot.Id" />
+                            <input name="customerName" class="sys-input" style="max-width:200px" placeholder="ООО «Заказчик»" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Записаться</button>
+                        </form>
+                    }
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Календарь демонстрационный: настоящие встречи не создаются, слоты живут в базе площадки и показывают бронь обеим сторонам.</div>
+</section>

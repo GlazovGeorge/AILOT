@@ -1,0 +1,414 @@
+@page "/product/{slug}"
+@model ProductModel
+@using Ailot.Domain
+@using Ailot.Web.Formatting
+@using Ailot.Web.Media
+@using Ailot.Web.Options
+@using Microsoft.Extensions.Options
+@inject IOptionsSnapshot<StorefrontOptions> StorefrontOptions
+@{
+    var images = Model.Product.Images.OrderBy(i => i.DisplayOrder).ToList();
+    var mainImage = images.FirstOrDefault();
+    var firstAvailableVariant = Model.Product.Variants.FirstOrDefault(v => Model.Product.IsVariantOrderable(v));
+    ViewData["OgType"] = "product";
+    if (mainImage is not null)
+    {
+        ViewData["OgImage"] = ProductImageUrl.Card(mainImage);
+    }
+    ViewData["BodyClass"] = "page-product";
+    var storefront = StorefrontOptions.Value;
+    var isOwnProduction = !string.IsNullOrWhiteSpace(storefront.OwnSellerSlug)
+        && string.Equals(Model.Product.Seller.Slug.Value, storefront.OwnSellerSlug, StringComparison.OrdinalIgnoreCase);
+
+    var parameters = Model.Product.Parameters.OrderBy(p => p.Order).ToList();
+    var documents = Model.Product.Documents.OrderBy(d => d.DisplayOrder).ToList();
+    var hasDescription = !string.IsNullOrWhiteSpace(Model.Product.DescriptionHtml);
+    const int KeyParameterCount = 5;
+    var seller = Model.Product.Seller;
+    var hasSellerTerms = !string.IsNullOrWhiteSpace(seller.PaymentTerms) || !string.IsNullOrWhiteSpace(seller.DeliveryTerms);
+    // Номера разделов считаются по фактически показанным блокам: у решения без характеристик,
+    // документов или описания этих разделов нет, и нумерация не должна прыгать.
+    var sectionNumber = 0;
+    string NextNumber() => (++sectionNumber).ToString("00");
+    // Метка формата документа — по расширению файла; сегодня все документы PDF.
+    string DocumentFormat(ProductDocument document)
+    {
+        var extension = System.IO.Path.GetExtension(document.FilePath).TrimStart('.');
+        return extension.Length == 0 ? "PDF" : extension.ToUpperInvariant();
+    }
+}
+
+<nav class="crumbs" aria-label="Путь по каталогу">
+    <a asp-page="/Index">Главная</a><span class="crumbs-sep" aria-hidden="true">/</span>
+    <a asp-page="/Category" asp-route-slug="@Model.Product.Category.Slug.Value">@Model.Product.Category.Name</a><span class="crumbs-sep" aria-hidden="true">/</span>
+    <span aria-current="page">@Model.Product.Name</span>
+</nav>
+
+<div class="product-hero">
+    <div class="product-gallery">
+        <img id="main-photo" class="gallery-main" src="@ProductImageUrl.Card(mainImage)" alt="@Model.Product.Name"
+             width="@(mainImage?.Width ?? 400)" height="@(mainImage?.Height ?? 400)" />
+        @if (images.Count > 1)
+        {
+            <div class="gallery-thumbs" id="gallery">
+                @for (var i = 0; i < images.Count; i++)
+                {
+                    var image = images[i];
+                    <button type="button" data-gallery-image="@ProductImageUrl.Card(image)"
+                            aria-current="@(i == 0 ? "true" : "false")" aria-label="Фото @(i + 1)">
+                        <img src="@ProductImageUrl.Preview(image)" alt="" width="@image.Width" height="@image.Height" />
+                    </button>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="product-info">
+        <p class="product-meta">
+            <span>@Model.Product.Category.Name</span>
+            @if (!string.IsNullOrWhiteSpace(Model.Product.Sku))
+            {
+                <span>Арт. <b>@Model.Product.Sku</b></span>
+            }
+            @if (!string.IsNullOrWhiteSpace(Model.Product.Manufacturer))
+            {
+                <span>Производитель: <b>@Model.Product.Manufacturer</b></span>
+            }
+        </p>
+        <h1 class="product-title">@Model.H1</h1>
+        @if (isOwnProduction || (Model.Product.VerifiedByOwner && !string.IsNullOrWhiteSpace(storefront.VerifiedByLabel)))
+        {
+            <div class="product-card-badges">
+                @if (isOwnProduction)
+                {
+                    <span class="badge badge-own-production">Производство @Model.Product.Seller.Name</span>
+                }
+                @if (Model.Product.VerifiedByOwner && !string.IsNullOrWhiteSpace(storefront.VerifiedByLabel))
+                {
+                    <span class="badge badge-verified">Проверено @storefront.VerifiedByLabel</span>
+                }
+            </div>
+        }
+        @if (!string.IsNullOrWhiteSpace(Model.Product.ShortDescription))
+        {
+            <p class="product-lead">@Model.Product.ShortDescription</p>
+        }
+
+        <div class="buy-board">
+            <div class="buy-board-main">
+                <p class="price"><partial name="_ProductPrice" model="Model.PriceQuote" /></p>
+                <p class="product-availability @AvailabilityLabel.Modifier(Model.Product)"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#@AvailabilityLabel.Icon(Model.Product)"></use></svg>@AvailabilityLabel.For(Model.Product)</p>
+                @if (Model.Product.Variants.Count > 0)
+                {
+                    <div>
+                        <span class="buy-board-label">Вариант</span>
+                        <div class="variant-list">
+                            @foreach (var variant in Model.Product.Variants)
+                            {
+                                var available = Model.Product.IsVariantOrderable(variant);
+                                var isSelected = firstAvailableVariant is not null && variant.Id == firstAvailableVariant.Id;
+                                <button type="button" class="variant-option" data-variant-option data-variant-id="@variant.Id"
+                                        aria-pressed="@(isSelected ? "true" : "false")" disabled="@(!available)">
+                                    @(available ? variant.Name : $"{variant.Name} (нет в наличии)")
+                                </button>
+                            }
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-primary buy-board-cta" data-add-to-cart
+                            data-product-id="@Model.Product.Id" data-variant-id="@firstAvailableVariant?.Id"
+                            disabled="@(firstAvailableVariant is null)">В заявку</button>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-primary buy-board-cta" data-add-to-cart
+                            data-product-id="@Model.Product.Id" disabled="@(!Model.Product.IsOrderable)">В заявку</button>
+                }
+            </div>
+            <div class="seller-block">
+                <span class="buy-board-label">Исполнитель</span>
+                <div class="seller-block-name">
+                    <a asp-page="/Seller" asp-route-slug="@seller.Slug.Value">@seller.Name</a>
+                </div>
+                @if (hasSellerTerms)
+                {
+                    <dl class="seller-terms">
+                        @if (!string.IsNullOrWhiteSpace(seller.PaymentTerms))
+                        {
+                            <dt>Оплата</dt>
+                            <dd>@seller.PaymentTerms</dd>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(seller.DeliveryTerms))
+                        {
+                            <dt>Внедрение</dt>
+                            <dd>@seller.DeliveryTerms</dd>
+                        }
+                    </dl>
+                }
+                else
+                {
+                    <p class="seller-terms-empty">Условия оплаты и внедрения исполнитель не указал — уточните их у исполнителя.</p>
+                }
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Product.Industry) || !string.IsNullOrWhiteSpace(Model.Product.Stack) || !string.IsNullOrWhiteSpace(Model.Product.Maturity) || !string.IsNullOrWhiteSpace(Model.Product.Limitations))
+        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Паспорт решения</span>
+                <table class="specs-table">
+                    <tbody>
+                        <tr><th>Отрасль</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Industry) ? "—" : Model.Product.Industry)</td></tr>
+                        <tr><th>Стек</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Stack) ? "—" : Model.Product.Stack)</td></tr>
+                        <tr><th>Зрелость</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Maturity) ? "—" : Model.Product.Maturity)</td></tr>
+                        <tr><th>Ограничения</th><td>@(string.IsNullOrWhiteSpace(Model.Product.Limitations) ? "—" : Model.Product.Limitations)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (Model.Compliance.Count > 0)
+        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Compliance</span>
+                <table class="specs-table">
+                    <tbody>
+                        @foreach (var item in Model.Compliance)
+                        {
+                            <tr><th>@item.Code</th><td>@item.Title — @Ailot.Domain.ComplianceRequirement.StatusLabel(item.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (Model.Integrators.Count > 0)
+        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Партнёры внедрения</span>
+                <table class="specs-table">
+                    <tbody>
+                        @foreach (var integrator in Model.Integrators)
+                        {
+                            <tr><th>@integrator.Name</th><td>рейтинг @integrator.Rating.ToString("0.0") из 5 · @integrator.Region · @integrator.Responsibility</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (parameters.Count > 0)        {
+            <div class="spec-peek">
+                <span class="buy-board-label">Ключевые характеристики</span>
+                <table class="specs-table">
+                    <tbody>
+                    @foreach (var parameter in parameters.Take(KeyParameterCount))
+                    {
+                        <tr>
+                            <th>@parameter.Characteristic.Value</th>
+                            <td>@parameter.Value</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+                @if (parameters.Count > KeyParameterCount)
+                {
+                    <a class="section-more" href="#specs">Все характеристики (@parameters.Count) ↓</a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<nav class="page-anchors" aria-label="Разделы карточки">
+    @if (parameters.Count > 0)
+    {
+        <a href="#specs">Характеристики</a>
+    }
+    @if (documents.Count > 0)
+    {
+        <a href="#docs">Документы <span class="count">@documents.Count</span></a>
+    }
+    @if (hasDescription)
+    {
+        <a href="#about">Описание</a>
+    }
+    <a href="#reviews">Отзывы
+        @if (Model.Reviews.Count > 0)
+        {
+            <span class="count">@Model.Reviews.Count</span>
+        }
+    </a>
+    <a href="#questions">Вопросы
+        @if (Model.Questions.Count > 0)
+        {
+            <span class="count">@Model.Questions.Count</span>
+        }
+    </a>
+</nav>
+
+@if (parameters.Count > 0)
+{
+    <section class="section" id="specs">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Характеристики</h2>
+        </div>
+        <div class="section-body">
+            <table class="specs-table">
+                <tbody>
+                @foreach (var parameter in parameters)
+                {
+                    <tr>
+                        <th>@parameter.Characteristic.Value</th>
+                        <td>@parameter.Value</td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </section>
+}
+
+@if (documents.Count > 0)
+{
+    <section class="section" id="docs">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Документы</h2>
+        </div>
+        <div class="section-body">
+            <ul class="document-list">
+                @foreach (var document in documents)
+                {
+                    <li><a href="/i/@document.FilePath" target="_blank" rel="noopener"><span class="badge">@DocumentFormat(document)</span><span class="document-title">@document.Title</span><span class="document-size">@((document.SizeBytes / 1024.0).ToString("0")) КБ</span><span class="cell-arrow" aria-hidden="true">↓</span></a></li>
+                }
+            </ul>
+        </div>
+    </section>
+}
+
+@if (hasDescription)
+{
+    <section class="section" id="about">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Описание</h2>
+        </div>
+        <div class="section-body prose">@Html.Raw(Model.Product.DescriptionHtml)</div>
+    </section>
+}
+
+<section class="section" id="reviews">
+    <div class="section-head">
+        <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+        <h2 class="section-title">Отзывы</h2>
+    </div>
+    <div class="section-body">
+        @if (Model.Reviews.Count == 0)
+        {
+            <p class="list-empty">Отзывов пока нет.</p>
+        }
+        else
+        {
+            <ul class="review-list">
+                @foreach (var review in Model.Reviews)
+                {
+                    <li class="review-item">
+                        <div class="review-item-header">
+                            <span class="review-author">@review.AuthorName</span>
+                            <span class="review-date">@review.CreatedAtUtc.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <p class="review-text">@review.Text</p>
+                    </li>
+                }
+            </ul>
+        }
+
+        <div id="review-form-slot" data-product-id="@Model.Product.Id">
+            <p class="qa-login" id="review-login-link"><a class="section-more" href="/Account/Login?returnUrl=%2Fproduct%2F@Model.Product.Slug.Value%23reviews">Войдите, чтобы оставить отзыв →</a></p>
+            <p class="qa-login" id="review-already-message" hidden>Вы уже оставили отзыв на этот решение.</p>
+            <form class="qa-form" id="review-form" method="post" hidden>
+                <label class="vh" for="review-website">Оставьте это поле пустым</label>
+                <input type="text" id="review-website" name="website" class="hp-field" tabindex="-1" autocomplete="off" />
+                <div class="field">
+                    <label for="review-text">Ваш отзыв</label>
+                    <textarea id="review-text" name="text" maxlength="2000" required></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">Отправить отзыв</button>
+                <p class="notice" id="review-form-error" role="alert" hidden></p>
+            </form>
+            @* Подтверждение — вне формы: после отправки скрипт прячет форму целиком. *@
+            <p class="notice" id="review-form-success" hidden>Спасибо! Отзыв отправлен на модерацию.</p>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="questions">
+    <div class="section-head">
+        <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+        <h2 class="section-title">Вопросы о решении</h2>
+    </div>
+    <div class="section-body">
+        @if (Model.Questions.Count == 0)
+        {
+            <p class="list-empty">Вопросов пока нет.</p>
+        }
+        else
+        {
+            <ul class="review-list">
+                @foreach (var question in Model.Questions)
+                {
+                    <li class="review-item">
+                        <div class="review-item-header">
+                            <span class="review-author">@question.AuthorName</span>
+                            <span class="review-date">@question.CreatedAtUtc.ToString("dd.MM.yyyy")</span>
+                        </div>
+                        <p class="review-text">@question.Text</p>
+                        @if (question.AnsweredAtUtc is not null)
+                        {
+                            <div class="review-answer"><span class="review-answer-label">Ответ исполнителя</span>@question.Answer</div>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <form class="qa-form" id="question-form" method="post" data-product-id="@Model.Product.Id" hidden>
+            <label class="vh" for="question-website">Оставьте это поле пустым</label>
+            <input type="text" id="question-website" name="website" class="hp-field" tabindex="-1" autocomplete="off" />
+            <div class="qa-form-row">
+                <div class="field">
+                    <label for="question-name">Ваше имя</label>
+                    <input type="text" id="question-name" name="name" maxlength="200" aria-describedby="question-name-hint" />
+                    <span class="field-hint" id="question-name-hint">Не нужно, если вы вошли в аккаунт заказчика.</span>
+                </div>
+                <div class="field">
+                    <label for="question-email">Почта</label>
+                    <input type="email" id="question-email" name="email" maxlength="320" aria-describedby="question-email-hint" />
+                    <span class="field-hint" id="question-email-hint">Не показывается, только для связи.</span>
+                </div>
+            </div>
+            <div class="field">
+                <label for="question-text">Вопрос</label>
+                <textarea id="question-text" name="text" maxlength="1000" required></textarea>
+            </div>
+            <button class="btn btn-secondary" type="submit">Задать вопрос</button>
+            <p class="notice" id="question-form-error" role="alert" hidden></p>
+            <p class="notice" id="question-form-success" hidden>Спасибо! Вопрос опубликован.</p>
+        </form>
+    </div>
+</section>
+
+@{
+    var productJson = ProductJsonLd.Build(HttpContext, Model.Product, Model.PriceQuote);
+    var breadcrumbJson = BreadcrumbJsonLd.Build(
+        HttpContext, ("Главная", "/"), (Model.Product.Category.Name, $"/category/{Model.Product.Category.Slug.Value}"), (Model.Product.Name, null));
+}
+<script type="application/ld+json">@Html.Raw(productJson)</script>
+<script type="application/ld+json">@Html.Raw(breadcrumbJson)</script>
+
+@section Scripts {
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+    <script src="~/js/reviews.js" asp-append-version="true"></script>
+    <script src="~/js/questions.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,115 @@
+@page "/console/reviews"
+@using Ailot.Domain
+@model Ailot.Web.Pages.Console.Reviews.IndexModel
+@{
+    ViewData["Title"] = "Отзывы";
+    ViewData["Breadcrumbs"] = new List<(string, string?)> { ("Кабинет", "/console"), ("Отзывы", null) };
+    static string StatusName(ReviewStatus status) => status switch
+    {
+        ReviewStatus.Pending => "на модерации",
+        ReviewStatus.Published => "опубликован",
+        ReviewStatus.Hidden => "скрыт",
+        _ => status.ToString(),
+    };
+}
+
+<list-shell title="Отзывы">
+    @if (!Model.HasAccess)
+    {
+        <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра отзывов.")" />
+    }
+    else
+    {
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <partial name="_ErrorState" model="Model.ErrorMessage" />
+        }
+
+        <form method="get" class="list-search" role="search">
+            <label>
+                Статус
+                <select name="Status">
+                    <option value="">Все</option>
+                    @foreach (var status in Enum.GetValues<ReviewStatus>())
+                    {
+                        <option value="@status" selected="@(Model.Status == status)">@StatusName(status)</option>
+                    }
+                </select>
+            </label>
+            <button type="submit">Показать</button>
+            @if (Model.Status is not null)
+            {
+                <a href="/console/reviews">Сбросить</a>
+            }
+        </form>
+
+        @if (Model.Rows.Items.Count == 0)
+        {
+            <partial name="_EmptyState" model="@("Отзывов не найдено.")" />
+        }
+        else
+        {
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Решение</th>
+                            <th>Автор</th>
+                            <th>Текст</th>
+                            <th>Отправлен</th>
+                            <th>Статус</th>
+                            <th>Действия</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var review in Model.Rows.Items)
+                    {
+                        <tr>
+                            <td><a href="/console/solutions/@review.ProductId">@review.ProductName</a></td>
+                            <td>@review.AuthorName</td>
+                            <td class="cell-wide">@review.Text</td>
+                            <td class="cell-id">@review.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@StatusName(review.Status)</td>
+                            <td>
+                                @if (review.Status != ReviewStatus.Published)
+                                {
+                                    <form method="post" asp-page-handler="Publish" style="display:inline">
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <input type="hidden" name="Status" value="@Model.Status" />
+                                        <input type="hidden" name="page" value="@Model.PageNumber" />
+                                        <button type="submit">Опубликовать</button>
+                                    </form>
+                                }
+                                @if (review.Status != ReviewStatus.Hidden)
+                                {
+                                    <form method="post" asp-page-handler="Hide" style="display:inline">
+                                        <input type="hidden" name="id" value="@review.Id" />
+                                        <input type="hidden" name="Status" value="@Model.Status" />
+                                        <input type="hidden" name="page" value="@Model.PageNumber" />
+                                        <button type="submit">Скрыть</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.Rows.TotalPages > 1)
+            {
+                <nav class="pager" aria-label="Страницы">
+                    <span>Страница @Model.Rows.Page из @Model.Rows.TotalPages</span>
+                    @if (Model.Rows.Page > 1)
+                    {
+                        <a href="/console/reviews?status=@Model.Status&amp;page=@(Model.Rows.Page - 1)">← Назад</a>
+                    }
+                    @if (Model.Rows.Page < Model.Rows.TotalPages)
+                    {
+                        <a href="/console/reviews?status=@Model.Status&amp;page=@(Model.Rows.Page + 1)">Вперёд →</a>
+                    }
+                </nav>
+            }
+        }
+    }
+</list-shell>

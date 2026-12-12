@@ -1,0 +1,32 @@
+@page "/console/customers/delete/{id:int}"
+@model Ailot.Web.Pages.Console.Customers.DeleteModel
+@{
+    ViewData["Title"] = "Удаление заказчика";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Заказчики", "/console/customers"),
+        (Model.CustomerName, $"/console/customers/edit/{Model.Id}"), ("Удаление", null),
+    };
+}
+
+<h1>Удалить заказчика «@Model.CustomerName»?</h1>
+
+<p>
+    Действие необратимо. Заявки заказчика не удаляются — контакты в них остаются как были,
+    привязка к заказчику снимается. Чтобы подтвердить, наберите имя заказчика точно как оно есть:
+    <strong>@Model.CustomerName</strong>
+</p>
+
+@if (!string.IsNullOrEmpty(Model.Error))
+{
+    <partial name="_ErrorState" model="Model.Error" />
+}
+
+<form method="post">
+    <label>
+        Имя заказчика
+        <input asp-for="Confirmation" required autocomplete="off" />
+    </label>
+    <button type="submit">Удалить</button>
+    <a href="/console/customers/edit/@Model.Id">Отмена</a>
+</form>

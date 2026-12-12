@@ -1,0 +1,305 @@
+@page "/console/developers/{id:int}"
+@model Ailot.Web.Pages.Console.Developers.DetailsModel
+@using Ailot.Domain
+@using Ailot.Web.ConsoleShell
+@using Ailot.Web.Formatting
+@using Ailot.Web.Pages.Cabinet.Orders
+@{
+    ViewData["Title"] = Model.Seller?.Name ?? "Разработчик";
+    ViewData["Breadcrumbs"] = new List<(string, string?)>
+    {
+        ("Кабинет", "/console"), ("Разработчики", "/console/developers"),
+        (Model.Seller?.Name ?? "Разработчик", null),
+    };
+    string StateClass(SellerState state) => state switch
+    {
+        SellerState.Active => "is-active",
+        SellerState.Pending => "is-pending",
+        SellerState.Rejected => "is-rejected",
+        SellerState.Blocked => "is-blocked",
+        _ => "is-muted",
+    };
+}
+
+@section Styles {
+    <link rel="stylesheet" href="~/css/console-sections.css" asp-append-version="true" />
+}
+
+@if (!Model.HasAccess)
+{
+    <partial name="_NoAccessState" model="@("Недостаточно прав для просмотра разработчиков.")" />
+}
+else if (Model.Seller is { } seller)
+{
+    <div class="cs-card-head">
+        <div>
+            <h1>@seller.Name</h1>
+            <p class="cs-card-sub">
+                <span class="cs-break">@seller.Slug</span>
+                · @(string.IsNullOrWhiteSpace(seller.Email) ? "почта не указана" : seller.Email)
+                · @(seller.UserId is null ? "без учётной записи" : "есть учётная запись")
+            </p>
+        </div>
+        <div class="cs-badge-row">
+            <span class="state-badge @StateClass(seller.State)">@SellerStateLabels.Get(seller.State)</span>
+            @if (seller.Verified)
+            {
+                <span class="badge">Проверен площадкой</span>
+            }
+            else
+            {
+                <span class="badge">Не проверен</span>
+            }
+            @if (seller.State == SellerState.Active)
+            {
+                <a class="badge" href="/seller/@seller.Slug">Страница на витрине →</a>
+            }
+            @if (Model.CanManage)
+            {
+                <a class="badge" href="/console/developers/@seller.Id/edit">Редактировать →</a>
+            }
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <p class="success-state" role="status">@Model.SuccessMessage</p>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <partial name="_ErrorState" model="Model.ErrorMessage" />
+    }
+
+    <div class="cs-card-grid">
+        <div>
+            <section class="cs-panel">
+                <h2>Профиль</h2>
+                <dl class="cs-kv">
+                    <dt>Почта</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(seller.Email) ? "— не указана —" : seller.Email)</dd>
+                    <dt>Адрес</dt>
+                    <dd class="cs-break">/seller/@seller.Slug</dd>
+                    <dt>Отрасли</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(seller.Industries) ? "— не заполнены —" : seller.Industries)</dd>
+                    <dt>Стек</dt>
+                    <dd>@(string.IsNullOrWhiteSpace(seller.Stack) ? "— не заполнен —" : seller.Stack)</dd>
+                    <dt>Оплата</dt>
+                    <dd class="cs-preline">@(string.IsNullOrWhiteSpace(seller.PaymentTerms) ? "— не заполнены —" : seller.PaymentTerms)</dd>
+                    <dt>Внедрение</dt>
+                    <dd class="cs-preline">@(string.IsNullOrWhiteSpace(seller.DeliveryTerms) ? "— не заполнены —" : seller.DeliveryTerms)</dd>
+                    <dt>Описание</dt>
+                    <dd class="cs-preline">@(string.IsNullOrWhiteSpace(seller.Description) ? "— не заполнено —" : seller.Description)</dd>
+                    <dt>Зарегистрирован</dt>
+                    <dd>@seller.CreatedAtUtc.ToProjectTime().ToString("dd.MM.yyyy HH:mm")</dd>
+                    <dt>Проверка</dt>
+                    <dd>
+                        @if (seller.VerifiedAtUtc is { } verifiedAt)
+                        {
+                            @verifiedAt.ToProjectTime().ToString("dd.MM.yyyy HH:mm")
+                        }
+                        else
+                        {
+                            @:не проводилась
+                        }
+                    </dd>
+                </dl>
+            </section>
+
+            <section class="cs-panel">
+                <div class="cs-subhead">
+                    <h2>Решения</h2>
+                    <span class="cs-count">@seller.ProductCount</span>
+                </div>
+                @if (seller.Products.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("У разработчика ещё нет решений.")" />
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Название</th>
+                                    <th>Категория</th>
+                                    <th>Цена</th>
+                                    <th>Состояние</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var product in seller.Products)
+                                {
+                                    <tr>
+                                        <td><a href="/console/solutions/@product.Id">@product.Name</a></td>
+                                        <td>@product.CategoryName</td>
+                                        <td class="cell-num">@((product.PriceKopecks / 100m).ToString("0.00")) ₽</td>
+                                        <td>
+                                            <div class="cs-badge-row">
+                                                <span class="badge">@(product.IsActive ? "Опубликовано" : "Скрыто автором")</span>
+                                                @if (product.HiddenByOwner)
+                                                {
+                                                    <span class="state-badge is-blocked">Скрыто владельцем</span>
+                                                }
+                                                @if (product.VerifiedByOwner)
+                                                {
+                                                    <span class="state-badge is-active">Проверено</span>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (seller.ProductCount > seller.Products.Count)
+                    {
+                        <p class="cs-hint">Показаны первые @seller.Products.Count из @seller.ProductCount — полный список в разделе «Решения».</p>
+                    }
+                    <p><a href="/console/solutions?sellerId=@seller.Id">Все решения разработчика →</a>
+                        @if (Model.CanCreateSolution)
+                        {
+                            <span> · <a href="/console/solutions/new?sellerId=@seller.Id">Создать решение →</a></span>
+                        }
+                    </p>
+                }
+            </section>
+
+            <section class="cs-panel">
+                <div class="cs-subhead">
+                    <h2>Заявки</h2>
+                    <span class="cs-count">@seller.OrderCount</span>
+                </div>
+                @if (seller.Orders.Count == 0)
+                {
+                    <partial name="_EmptyState" model="@("Заявок от разработчика ещё не было.")" />
+                }
+                else
+                {
+                    <div class="table-scroll">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Номер</th>
+                                    <th>Дата</th>
+                                    <th>Сумма</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var order in seller.Orders)
+                                {
+                                    <tr>
+                                        <td><a href="/console/orders/@order.Id">@order.Number</a></td>
+                                        <td class="cell-id">@order.CreatedAtUtc.ToProjectTime().ToString("dd.MM.yyyy HH:mm")</td>
+                                        <td class="cell-num">@((order.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                                        <td>@OrderStatusDisplay.Name(order.Status)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    @if (seller.OrderCount > seller.Orders.Count)
+                    {
+                        <p class="cs-hint">Показаны последние @seller.Orders.Count из @seller.OrderCount заявок — полная история в разделе «Сделки».</p>
+                    }
+                    <p><a href="/console/orders?sellerId=@seller.Id">Все заявки разработчика →</a></p>
+                }
+            </section>
+        </div>
+
+        <div>
+            <section class="cs-panel">
+                <h2>Показатели</h2>
+                <ul class="cs-metrics">
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@seller.ProductCount</span>
+                        <span class="cs-metric-label">Решений</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@seller.OrderCount</span>
+                        <span class="cs-metric-label">Заявок</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@((seller.RevenueKopecks / 100m).ToString("0")) ₽</span>
+                        <span class="cs-metric-label">Сумма заявок</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@seller.ReviewCount</span>
+                        <span class="cs-metric-label">Отзывов</span>
+                    </li>
+                    <li class="cs-metric">
+                        <span class="cs-metric-value">@seller.QuestionCount</span>
+                        <span class="cs-metric-label">Вопросов</span>
+                    </li>
+                </ul>
+                <p class="cs-hint">Сумма — по всем заявкам разработчика, включая отменённые.</p>
+            </section>
+
+            @if (Model.CanManage)
+            {
+                <section class="cs-panel">
+                    <h2>Действия</h2>
+                    <div class="cs-actions">
+                        @if (seller.State == SellerState.Pending)
+                        {
+                            <form method="post" asp-page-handler="Approve" asp-route-id="@seller.Id" class="cs-action">
+                                <button type="submit" class="btn-primary">Одобрить заявку</button>
+                                <p class="cs-action-note">Разработчик станет активным и появится на витрине, ему уйдёт письмо.</p>
+                            </form>
+                            <form method="post" asp-page-handler="Reject" asp-route-id="@seller.Id" class="cs-action">
+                                <label>
+                                    Причина отказа (необязательно, попадёт в письмо)
+                                    <input name="reason" maxlength="500" />
+                                </label>
+                                <button type="submit" class="btn-danger">Отклонить</button>
+                            </form>
+                        }
+                        else if (seller.State == SellerState.Active)
+                        {
+                            <form method="post" asp-page-handler="Block" asp-route-id="@seller.Id" class="cs-action">
+                                <label class="required-label">
+                                    Причина блокировки (уйдёт разработчику в письме)
+                                    <input name="reason" required maxlength="500" />
+                                </label>
+                                <button type="submit" class="btn-danger">Заблокировать</button>
+                            </form>
+                            <p class="cs-action-note">Блокировка скрывает все решения разработчика с витрины; действие обратимо.</p>
+                        }
+                        else if (seller.State == SellerState.Blocked)
+                        {
+                            <form method="post" asp-page-handler="Unblock" asp-route-id="@seller.Id" class="cs-action">
+                                <label>
+                                    Причина разблокировки (необязательно)
+                                    <input name="reason" maxlength="500" />
+                                </label>
+                                <button type="submit" class="btn-primary">Разблокировать</button>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="cs-hint">Заявка отклонена — состояние не меняется. Чтобы разработчик работал на площадке, он подаёт заявку заново.</p>
+                        }
+
+                        @if (seller.State == SellerState.Active)
+                        {
+                            <form method="post" asp-page-handler="@(seller.Verified ? "Unverify" : "Verify")" asp-route-id="@seller.Id" class="cs-action">
+                                <button type="submit" class="@(seller.Verified ? null : "btn-primary")">
+                                    @(seller.Verified ? "Снять отметку «Проверен»" : "Отметить проверенным")
+                                </button>
+                                <p class="cs-action-note">Отметка проверки — доверительный маркер площадки, не состояние регистрации.</p>
+                            </form>
+                        }
+
+                        <div class="cs-action cs-action-danger">
+                            <span class="cs-action-label">Удаление</span>
+                            <a class="btn btn-danger" href="/console/developers/@seller.Id/delete">Удалить разработчика</a>
+                            <p class="cs-action-note">Удаление возможно, только пока у разработчика нет решений и заявок.
+                                Иначе профиль блокируют — история площадки сохраняется.</p>
+                        </div>
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+}

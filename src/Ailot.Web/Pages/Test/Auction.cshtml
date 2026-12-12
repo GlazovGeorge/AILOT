@@ -1,0 +1,145 @@
+@page
+@model Ailot.Web.Pages.Test.AuctionModel
+@{
+    ViewData["Title"] = "Обратный аукцион — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Обратный аукцион</span>
+        <span class="sys-tag sys-tag-ex">ставки исполнителей</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Заказчик публикует задачу — исполнители предлагают цену</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">История ставок открыта: цена, срок и комментарий исполнителя. Заказчик выбирает ставку, после выбора сделка идёт обычным сценарием — пилот, эскроу, KPI.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.AuctionDisabledByFlag)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>Обратный аукцион выключен флагом платформы. <a href="/Test/Flags">Экран флагов</a></div></div>
+    }
+    else
+    {
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Опубликовать задачу</div>
+        <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Задача</label>
+                <input asp-for="NewTitle" class="sys-input" placeholder="Что нужно сделать" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:240px">
+                <label class="sys-b sys-small">KPI</label>
+                <input asp-for="NewKpi" class="sys-input" placeholder="Как измеряем результат" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:180px">
+                <label class="sys-b sys-small">Заказчик</label>
+                <input asp-for="NewCustomer" class="sys-input" placeholder="ООО «…»" />
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Опубликовать задачу</button>
+        </form>
+    </div>
+    }
+
+    @foreach (var auction in Model.Auctions)
+    {
+        var winner = auction.WinningBid;
+        var cheapest = auction.Bids.OrderBy(bid => bid.PriceKopecks).FirstOrDefault();
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@auction.Title</div>
+                <span class="sys-pill @(auction.Status == Ailot.Domain.AuctionStatus.Open ? "sys-st-run" : "sys-st-ok")"><span class="dot"></span>@Ailot.Domain.ReverseAuction.StatusLabel(auction.Status)</span>
+            </div>
+            <div class="sys-kv"><span class="k">KPI</span><span class="v">@auction.Kpi</span></div>
+            <div class="sys-kv"><span class="k">Заказчик</span><span class="v">@auction.CustomerName</span></div>
+            <div class="sys-kv"><span class="k">Опубликована</span><span class="v">@auction.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm") · ставок: @auction.Bids.Count</span></div>
+            @if (auction.Bids.Count == 0)
+            {
+                <div class="sys-small sys-muted">Ставок пока нет.</div>
+            }
+            else
+            {
+                <div style="overflow-x:auto;margin-top:8px">
+                    <table style="width:100%;border-collapse:collapse;font-size:13px">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Исполнитель</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Цена</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Срок</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Комментарий</th>
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Ставка</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var bid in auction.Bids)
+                            {
+                                <tr>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">
+                                        <strong>@bid.ExecutorName</strong>
+                                        @if (winner is not null && winner.Id == bid.Id)
+                                        {
+                                            <span class="sys-pill sys-st-ok" style="margin-left:6px">выбрана</span>
+                                        }
+                                        else if (cheapest is not null && cheapest.Id == bid.Id && auction.Status == Ailot.Domain.AuctionStatus.Open)
+                                        {
+                                            <span class="sys-pill sys-st-gray" style="margin-left:6px">минимальная</span>
+                                        }
+                                    </td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@((bid.PriceKopecks / 100).ToString("N0")) ₽</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@bid.Days дн.</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@bid.Comment</td>
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">
+                                        @if (auction.Status == Ailot.Domain.AuctionStatus.Open)
+                                        {
+                                            <form method="post" asp-page-handler="Select">
+                                                <input type="hidden" name="auctionId" value="@auction.Id" />
+                                                <input type="hidden" name="bidId" value="@bid.Id" />
+                                                <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Выбрать ставку</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="sys-small sys-muted">@bid.CreatedAtUtc.ToLocalTime().ToString("dd.MM HH:mm")</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            @if (auction.Status == Ailot.Domain.AuctionStatus.Open)
+            {
+                <form method="post" asp-page-handler="Bid" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                    <input type="hidden" name="auctionId" value="@auction.Id" />
+                    <div class="sys-field" style="margin:0;min-width:160px">
+                        <label class="sys-b sys-small">Исполнитель</label>
+                        <select asp-for="BidExecutor" class="sys-input">
+                            @foreach (var executor in Model.Executors)
+                            {
+                                <option value="@executor">@executor</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Цена, ₽</label>
+                        <input asp-for="BidPriceRubles" class="sys-input" style="max-width:140px" placeholder="220000" />
+                    </div>
+                    <div class="sys-field" style="margin:0">
+                        <label class="sys-b sys-small">Срок, дней</label>
+                        <input asp-for="BidDays" class="sys-input" style="max-width:100px" placeholder="21" />
+                    </div>
+                    <div class="sys-field" style="margin:0;min-width:240px">
+                        <label class="sys-b sys-small">Комментарий</label>
+                        <input asp-for="BidComment" class="sys-input" placeholder="Почему мы" />
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сделать ставку</button>
+                </form>
+            }
+            else if (winner is not null)
+            {
+                <div class="sys-note sys-note-ok" style="margin-top:12px"><div>Выбрана ставка @winner.ExecutorName: @((winner.PriceKopecks / 100).ToString("N0")) ₽ за @winner.Days дн. История ставок сохранена.</div></div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">Аукцион — только выбор исполнителя и цены; деньги и KPI идут через пилот с эскроу, чтобы результат подтверждался, а не обещался.</div>
+</section>

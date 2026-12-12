@@ -1,0 +1,80 @@
+@page
+@model Ailot.Web.Pages.Test.LandingAbModel
+@{
+    ViewData["Title"] = "A/B-тесты — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>A/B-тесты</span>
+        <span class="sys-tag sys-tag-ex">варианты и конверсии</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Варианты лендингов и сообщений</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Показы и конверсии записываются по вариантам A и B: конверсия считается как доля целевых действий от показов, лидер определяется по конверсии.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Новый эксперимент</div>
+        <form method="post" asp-page-handler="Create" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Название</label>
+                <input asp-for="NewName" class="sys-input" placeholder="Главная: заголовок" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Вариант A</label>
+                <input asp-for="NewVariantA" class="sys-input" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Вариант B</label>
+                <input asp-for="NewVariantB" class="sys-input" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:150px">
+                <label class="sys-b sys-small">Тип</label>
+                <select asp-for="NewKind" class="sys-input">
+                    <option value="Landing">лендинг</option>
+                    <option value="Message">сообщение</option>
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Создать эксперимент</button>
+        </form>
+    </div>
+    @foreach (var row in Model.Experiments)
+    {
+        var experiment = row.Experiment;
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@experiment.Name</div>
+                <span class="sys-chip">@(experiment.Kind == Ailot.Domain.AbExperimentKind.Landing ? "лендинг" : "сообщение") · лидер: @row.Leader</span>
+            </div>
+            @foreach (var stats in new[] { row.A, row.B })
+            {
+                <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-spread" style="margin-bottom:4px">
+                        <div class="sys-small"><strong>Вариант @stats.Variant</strong> · @stats.Text</div>
+                        <span class="sys-small sys-muted">показы @stats.Views · конверсии @stats.Conversions · CR @stats.ConversionRate %</span>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                        <form method="post" asp-page-handler="Event" style="display:inline">
+                            <input type="hidden" name="experimentId" value="@experiment.Id" />
+                            <input type="hidden" name="variant" value="@stats.Variant" />
+                            <input type="hidden" name="kind" value="View" />
+                            <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Показать @stats.Variant</button>
+                        </form>
+                        <form method="post" asp-page-handler="Event" style="display:inline">
+                            <input type="hidden" name="experimentId" value="@experiment.Id" />
+                            <input type="hidden" name="variant" value="@stats.Variant" />
+                            <input type="hidden" name="kind" value="Conversion" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Конверсия @stats.Variant</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    <div class="sys-small sys-faint">A/B-тест демонстрационный: показы и конверсии записываются на экране, разбиение по посетителям не автоматическое (нет cookie-сплиттера). Вариант и статистика видны и в демо-кабинете.</div>
+</section>

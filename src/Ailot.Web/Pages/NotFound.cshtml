@@ -1,0 +1,12 @@
+@page "/not-found"
+@model NotFoundModel
+@{
+    ViewData["Title"] = "Страница не найдена";
+}
+
+<div class="error-page">
+    <p class="error-code">404</p>
+    <h1>Страница не найдена</h1>
+    <p>Такого адреса нет. Возможно, он устарел или введён с опечаткой.</p>
+    <p><a class="btn btn-secondary" asp-page="/Index">На главную</a></p>
+</div>

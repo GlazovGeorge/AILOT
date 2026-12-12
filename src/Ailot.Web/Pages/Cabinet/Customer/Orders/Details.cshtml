@@ -1,0 +1,111 @@
+@page "/cabinet/customer/orders/{id:int}"
+@using Ailot.Domain
+@using Ailot.Web.Pages.Cabinet.Orders
+@model Ailot.Web.Pages.Cabinet.Customer.Orders.DetailsModel
+@{
+    ViewData["Title"] = "Заявка " + Model.Order?.Number;
+    static string BadgeClass(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "is-pending",
+        OrderStatus.Accepted => "is-active",
+        OrderStatus.Completed => "is-muted",
+        OrderStatus.Cancelled => "is-rejected",
+        _ => "is-muted",
+    };
+}
+
+<p><a href="/cabinet/customer/orders">← Мои заявки</a></p>
+
+@if (Model.Order is { } order)
+{
+    <h1>Заявка @order.Number</h1>
+    <p class="cabinet-page-lead">
+        Оформлена @order.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") · исполнитель
+        <a href="/seller/@order.SellerSlug">@order.SellerName</a>
+    </p>
+
+    <div class="card-shell">
+        <div class="card-body">
+            <div class="cabinet-meta">
+                <span>Статус: <span class="state-badge @BadgeClass(order.Status)">@OrderStatusDisplay.Name(order.Status)</span></span>
+                <span>Итог: <strong>@((order.TotalKopecks / 100m).ToString("N0")) ₽</strong></span>
+                @if (order.PromoCode.Length > 0)
+                {
+                    <span>Промокод @order.PromoCode — −@((order.PromoDiscountKopecks / 100m).ToString("N0")) ₽</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(order.PaymentTerms))
+                {
+                    <span>Оплата: @order.PaymentTerms</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(order.DeliveryTerms))
+                {
+                    <span>Внедрение: @order.DeliveryTerms</span>
+                }
+            </div>
+
+            <div class="table-scroll">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Решение</th>
+                            <th>Вариант</th>
+                            <th>Артикул</th>
+                            <th>Цена</th>
+                            <th>Скидка</th>
+                            <th>Количество</th>
+                            <th>Сумма</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+@foreach (var line in order.Lines)
+{
+                        <tr>
+                            <td class="cell-wide">@line.ProductName</td>
+                            <td>@line.VariantName</td>
+                            <td class="cell-id">@line.Sku</td>
+                            <td class="cell-num">@((line.UnitPriceKopecks / 100m).ToString("0.00")) ₽</td>
+                            <td class="cell-num">@(line.DiscountKopecks > 0 ? $"-{(line.DiscountKopecks / 100m).ToString("0.00")} ₽" : "—")</td>
+                            <td class="cell-num">@line.Quantity</td>
+                            <td class="cell-num">@((line.TotalKopecks / 100m).ToString("0.00")) ₽</td>
+                        </tr>
+}
+                    </tbody>
+                </table>
+            </div>
+
+            <noscript>
+                <p>Повтор заявки работает только с включённым JavaScript.</p>
+            </noscript>
+            @if (Model.ReorderLinesJson != "[]")
+            {
+                <p>
+                    <button type="button" class="btn btn-secondary" data-reorder-lines="@Model.ReorderLinesJson">Повторить заявку</button>
+                </p>
+            }
+            @if (Model.UnavailableLineCount > 0)
+            {
+                <p class="field-hint">@Model.UnavailableLineCount позиций из этой заявки больше недоступны на витрине.</p>
+            }
+        </div>
+    </div>
+
+    <div class="card-shell cabinet-section">
+        <div class="card-body">
+            <h2>История статусов</h2>
+            <ul class="field-hint">
+@foreach (var entry in order.StatusHistory)
+{
+                <li>
+                    @entry.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") —
+                    @(entry.FromStatus is null ? "заявка оформлена" : $"{OrderStatusDisplay.Name(entry.FromStatus.Value)} → {OrderStatusDisplay.Name(entry.ToStatus)}")
+                </li>
+}
+            </ul>
+            <p class="field-hint">Статус ведёт исполнитель — здесь только для чтения.</p>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/cart.js" asp-append-version="true"></script>
+}

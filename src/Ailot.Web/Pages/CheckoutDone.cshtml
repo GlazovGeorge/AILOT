@@ -1,0 +1,56 @@
+@page "/checkout/done/{reference:guid}"
+@model CheckoutDoneModel
+@using Ailot.Web.Formatting
+@{
+    ViewData["Title"] = "Заявка принят";
+}
+
+<h1>Заявка принят</h1>
+
+@if (Model.Orders.Count == 0)
+{
+    <p>Информация по этому оформлению не найдена — если вы только что оформляли заявка, исполнители уже видят его в кабинете.</p>
+    <p><a class="btn btn-secondary" href="/catalog">В каталог</a></p>
+}
+else
+{
+    <div class="order-confirmation">
+        <p>Спасибо! Заявка передан исполнителям — они свяжутся с вами напрямую.</p>
+
+        @foreach (var order in Model.Orders)
+        {
+            <div class="order-confirmation-item">
+                <div class="order-confirmation-number">@order.Number</div>
+                <div class="order-confirmation-seller">@order.SellerName</div>
+                <div class="order-confirmation-sum">@MoneyFormat.Rubles(order.TotalKopecks)</div>
+                @if (!string.IsNullOrWhiteSpace(order.PaymentTerms) || !string.IsNullOrWhiteSpace(order.DeliveryTerms))
+                {
+                    <div class="order-confirmation-terms">
+                        @if (!string.IsNullOrWhiteSpace(order.PaymentTerms))
+                        {
+                            <text>Оплата: @order.PaymentTerms</text>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(order.PaymentTerms) && !string.IsNullOrWhiteSpace(order.DeliveryTerms))
+                        {
+                            <text>. </text>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(order.DeliveryTerms))
+                        {
+                            <text>Внедрение: @order.DeliveryTerms</text>
+                        }
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Model.IsBuyer)
+        {
+            <a class="btn btn-secondary" href="/cabinet/customer/orders">Мои заявки</a>
+        }
+        <a class="btn btn-secondary" href="/catalog">В каталог</a>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/checkout-done.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,30 @@
+@model Ailot.Web.ConsoleShell.PagerViewModel
+@{
+    var sizeOptions = Ailot.Web.ConsoleShell.ConsolePageSizes.Options;
+}
+<nav class="pager" aria-label="Страницы">
+    <span>Всего: @Model.TotalCount</span>
+    <span>
+        Строк на странице:
+        @foreach (var size in sizeOptions)
+        {
+            if (size == Model.PageSize)
+            {
+                <strong>@size</strong>
+            }
+            else
+            {
+                <a href="@Model.BuildUrl(1, size)">@size</a>
+            }
+        }
+    </span>
+    @if (Model.HasPrevious)
+    {
+        <a href="@Model.BuildUrl(Model.Page - 1, null)">← Назад</a>
+    }
+    <span>Страница @Model.Page из @Model.TotalPages</span>
+    @if (Model.HasNext)
+    {
+        <a href="@Model.BuildUrl(Model.Page + 1, null)">Вперёд →</a>
+    }
+</nav>

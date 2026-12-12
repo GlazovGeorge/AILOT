@@ -1,0 +1,27 @@
+@page
+@model Ailot.Web.Pages.Console.Trust.IndexModel
+@{
+    ViewData["Title"] = "Доверие";
+}
+<h1>Пилоты и кейсы площадки</h1>
+<p class="field-hint">Совокупная информация по всем кабинетам исполнителей.</p>
+
+<h2>Пилоты</h2>
+@if (Model.Pilots.Count == 0)
+{
+    <p class="field-hint">Пилотов пока нет.</p>
+}
+@foreach (var p in Model.Pilots)
+{
+    <p><strong>@p.Title</strong> <span class="state-badge">@p.Status</span> — <span class="field-hint">@p.Kpi</span></p>
+}
+
+<h2>Подтверждённые кейсы</h2>
+@if (Model.Cases.Count == 0)
+{
+    <p class="field-hint">Кейсов пока нет.</p>
+}
+@foreach (var c in Model.Cases)
+{
+    <p><strong>@c.Title</strong> — @c.Result <span class="field-hint">(@c.Term)</span></p>
+}

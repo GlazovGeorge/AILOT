@@ -1,0 +1,70 @@
+@page "/Test/Analysis/{id:guid}"
+@model Ailot.Web.Pages.Test.AnalysisModel
+@{
+    ViewData["Title"] = "Анализ — AILOT";
+    var analysis = Model.Analysis!;
+    var companyName = analysis.Company?.DisplayName ?? analysis.InputText;
+    var companyLine = (analysis.Company?.Activity is null ? null : analysis.Company.Activity + " · ") + analysis.Company?.City;
+}
+<section class="sys-wrap" style="max-width:680px;padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Шаг 3 · Анализ</span>
+        <span class="sys-tag sys-tag-ex">живой анализ</span>
+    </div>
+    <div class="sys-card">
+        <div class="sys-spread" style="margin-bottom:16px">
+            <div>
+                <h3 style="margin:0">@companyName</h3>
+                <div class="sys-small sys-muted">@companyLine</div>
+            </div>
+            <div class="sys-percent" id="pg-pct">@analysis.Progress %</div>
+        </div>
+        <div class="sys-prog" style="margin-bottom:24px"><div class="fill" id="pg-bar" style="width:@analysis.Progress%"></div></div>
+        <div class="sys-small sys-muted" style="margin-bottom:16px">Состояние: <strong id="pg-state">@analysis.Status</strong></div>
+        <div id="pg-steps">
+            <div class="sys-tstep active"><span class="td">1</span><div><div class="sys-b sys-small">Собираем источники</div><div class="sys-small sys-muted">Сайт, карты, вакансии, реестры</div></div></div>
+            <div class="sys-tstep"><span class="td">2</span><div><div class="sys-b sys-small">Разбираем страницы</div><div class="sys-small sys-muted">Выделяем повторяющиеся боли</div></div></div>
+            <div class="sys-tstep"><span class="td">3</span><div><div class="sys-b sys-small">Проверяем ссылки</div><div class="sys-small sys-muted">Каждая проблема получит ссылку</div></div></div>
+            <div class="sys-tstep"><span class="td">4</span><div><div class="sys-b sys-small">Готово</div><div class="sys-small sys-muted">Отчёт собран</div></div></div>
+        </div>
+        <a class="sys-btn sys-btn-pri sys-btn-lg" id="pg-result" style="width:100%;margin-top:24px;display:@(analysis.Status == Ailot.Domain.CompanyAnalysisStatus.Done ? "inline-flex" : "none")" href="/Test/Results/@analysis.Id">Показать результат →</a>
+    </div>
+    <div class="sys-note sys-note-info" style="margin-top:16px">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5.5c0 4.3-2.9 7.4-7 9-4.1-1.6-7-4.7-7-9V6l7-3z"/></svg>
+        <div>Дедлайн и статус анализа видны и вам, и оператору платформы. Если источник упадёт — покажем причину и кнопку «Повторить», а не пустой экран.</div>
+    </div>
+</section>
+<script>
+    (function () {
+        var bar = document.getElementById('pg-bar');
+        var pct = document.getElementById('pg-pct');
+        var state = document.getElementById('pg-state');
+        var result = document.getElementById('pg-result');
+        var steps = document.querySelectorAll('#pg-steps .sys-tstep');
+        var timer = setInterval(poll, 1500);
+        poll();
+        function poll() {
+            fetch('?handler=State', { headers: { 'Accept': 'application/json' } })
+                .then(function (r) { return r.json(); })
+                .then(function (s) {
+                    var p = Math.max(0, Math.min(100, s.progress || 0));
+                    bar.style.width = p + '%';
+                    pct.textContent = p + ' %';
+                    state.textContent = s.status;
+                    var doneIndex = Math.floor(p / 25);
+                    steps.forEach(function (el, i) {
+                        el.className = 'sys-tstep ' + (i < doneIndex ? 'done' : i === doneIndex ? 'active' : '');
+                        el.querySelector('.td').textContent = i < doneIndex ? '✓' : (i + 1);
+                    });
+                    if (s.status === 'Done') {
+                        result.style.display = 'inline-flex';
+                        clearInterval(timer);
+                    } else if (s.status === 'Failed') {
+                        clearInterval(timer);
+                        state.textContent = s.error || 'Ошибка анализа';
+                    }
+                })
+                .catch(function () { });
+        }
+    })();
+</script>

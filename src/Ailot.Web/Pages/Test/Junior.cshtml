@@ -1,0 +1,92 @@
+@page
+@model Ailot.Web.Pages.Test.JuniorModel
+@{
+    ViewData["Title"] = "Кабинет начинающего — AILOT";
+    var accepted = Model.Tasks.Count(t => t.Status == Ailot.Domain.MicroTaskStatus.Done);
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-violet"><span class="dot"></span>Кабинет начинающего</span>
+        <span class="sys-chip">Аня Крылова</span>
+        <span class="sys-tag sys-tag-ex">данные площадки</span>
+    </div>
+    <div style="display:grid;grid-template-columns:1.9fr 1fr;gap:16px;align-items:start" class="sys-2col">
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:12px">Путь к первому подтверждённому кейсу</div>
+                <div class="sys-tstep @(accepted >= 3 ? "done" : "active")"><span class="td">@(accepted >= 3 ? "✓" : "•")</span><div><div class="sys-b sys-small">Микрозадачи с приёмкой наставника</div><div class="sys-small sys-muted">принято @accepted из 3</div></div></div>
+                <div class="sys-tstep"><span class="td">2</span><div><div class="sys-b sys-small">Пилот в команде «начинающий + наставник»</div><div class="sys-small sys-muted">откроется после принятых микрозадач</div></div></div>
+                <div class="sys-tstep"><span class="td">3</span><div><div class="sys-b sys-small">KPI подтверждён → кейс в профиль</div><div class="sys-small sys-muted">запись с планом/фактом и подписью платформы</div></div></div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-spread" style="margin-bottom:12px">
+                    <div class="sys-sub">Микрозадачи</div>
+                    <span class="sys-chip">всего: @Model.Tasks.Count</span>
+                </div>
+                @if (Model.Tasks.Count == 0)
+                {
+                    <p class="sys-small sys-muted" style="margin:0">Свободных микрозадач пока нет.</p>
+                }
+                @foreach (var task in Model.Tasks)
+                {
+                    <div class="sys-card" style="background:var(--sys-surface2);box-shadow:none;padding:13px;margin-bottom:12px">
+                        <div class="sys-spread">
+                            <div style="min-width:0">
+                                <div class="sys-b sys-small">@task.Title</div>
+                                <div class="sys-small sys-muted" style="margin-top:4px">срок @task.Days дн · <span class="sys-money">@((task.PriceKopecks / 100).ToString("N0")) ₽</span> · приёмка наставником</div>
+                                @if (!string.IsNullOrWhiteSpace(task.Comment))
+                                {
+                                    <div class="sys-small" style="color:var(--sys-bad);margin-top:4px">Возврат: @task.Comment</div>
+                                }
+                            </div>
+                            <div class="sys-actions">
+                                <span class="sys-pill @JuniorModel.StatusCss(task.Status)"><span class="dot"></span>@JuniorModel.StatusLabel(task.Status)</span>
+                                @if (task.Status == Ailot.Domain.MicroTaskStatus.Free)
+                                {
+                                    <form method="post" asp-page-handler="Take"><input type="hidden" name="id" value="@task.Id" /><button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Взять в работу</button></form>
+                                }
+                                else if (task.Status is Ailot.Domain.MicroTaskStatus.Work or Ailot.Domain.MicroTaskStatus.Returned)
+                                {
+                                    <form method="post" asp-page-handler="Submit"><input type="hidden" name="id" value="@task.Id" /><button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Сдать на приёмку</button></form>
+                                }
+                                else if (task.Status == Ailot.Domain.MicroTaskStatus.Review)
+                                {
+                                    <form method="post" asp-page-handler="Accept"><input type="hidden" name="id" value="@task.Id" /><button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Принять</button></form>
+                                    <form method="post" asp-page-handler="Return"><input type="hidden" name="id" value="@task.Id" /><input type="hidden" name="comment" value="Исправьте замечания по критериям и пришлите снова." /><button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Вернуть</button></form>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px">
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Наставник</div>
+                <div style="display:flex;gap:8px;align-items:center">
+                    <span class="sys-avatar" style="background:linear-gradient(120deg,var(--sys-violet),var(--sys-accent))">СЛ</span>
+                    <div class="sys-small"><strong>Сергей Ланев</strong><div class="sys-muted">принимает работы и отвечает за результат</div></div>
+                </div>
+                <a class="sys-btn sys-btn-ghost sys-btn-sm" style="margin-top:8px" href="/Test/Mentor">Взгляд наставника →</a>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Навыки · растут из принятых работ</div>
+                <div class="sys-small sys-muted">Принятые микрозадачи увеличивают навык и открывают пилот с наставником.</div>
+            </div>
+            <div class="sys-card">
+                <div class="sys-sub" style="margin-bottom:8px">Подтверждённые кейсы</div>
+                @if (Model.Cases.Count == 0)
+                {
+                    <p class="sys-small sys-muted" style="margin:0"><em>Кейсов пока нет.</em> Первый появится после пилота с наставником и подтверждённого KPI — не после отзыва или теста.</p>
+                }
+                @foreach (var item in Model.Cases)
+                {
+                    <div class="sys-kv">
+                        <span class="k sys-small"><strong>@item.Title</strong><div class="sys-faint">@item.Result · @item.Term</div></span>
+                        <span class="v"><span class="sys-pill sys-st-ok">✓ AILOT</span></span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</section>

@@ -23,6 +23,6 @@ public sealed class IndexModel(
             return;
         }
 
-        Documents = await CustomerCabinetQueries.DocumentsAsync(db, Profile.Name, cancellationToken);
+        Documents = await CustomerCabinetQueries.DocumentsAsync(db, Profile.Id, cancellationToken);
     }
 }

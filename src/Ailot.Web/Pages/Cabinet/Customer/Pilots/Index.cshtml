@@ -11,7 +11,7 @@
 <h1>Пилоты и оплаты</h1>
 <p class="cabinet-page-lead">
     Пилотные сделки заказчика: что проверяется, по какому KPI, как идут этапы и удерживаются деньги
-    в эскроу. В кабинете видны только сделки вашего профиля заказчика.
+    в эскроу. Здесь только сделки, привязанные к вашему профилю заказчика.
 </p>
 
 @if (Model.Profile is null)
@@ -37,8 +37,8 @@ else
         {
             <div class="cabinet-empty">
                 <strong>Пилотных сделок пока нет</strong>
-                Пилот запускается после согласования KPI с разработчиком; карточка появится здесь сразу,
-                как только сделка будет связана с вашим профилем заказчика.
+                Пилот запускается после согласования KPI с разработчиком; карточка появится здесь,
+                как только разработчик привяжет сделку к вашему профилю заказчика.
             </div>
         }
         else
@@ -54,7 +54,14 @@ else
                             </span>
                             <span>KPI: @pilot.Kpi</span>
                             <span>Этапы: @pilot.StagesDone из @pilot.StageCount</span>
-                            <span>Эскроу: @((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽ — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+                            @if (pilot.EscrowId is not null)
+                            {
+                                <span>Эскроу: @((pilot.EscrowAmountKopecks / 100m).ToString("N0")) ₽ — @CustomerCabinetQueries.EscrowStatusName(pilot.EscrowStatus)</span>
+                            }
+                            else
+                            {
+                                <span>Эскроу к пилоту пока не привязан</span>
+                            }
                             @if (pilot.MilestonesTotal > 0)
                             {
                                 <span>Этапов оплаты: @pilot.MilestonesPaid из @pilot.MilestonesTotal</span>

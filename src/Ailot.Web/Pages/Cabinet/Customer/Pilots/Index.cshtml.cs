@@ -25,7 +25,7 @@ public sealed class IndexModel(
             return;
         }
 
-        Pilots = await CustomerCabinetQueries.PilotsAsync(db, Profile.Name, cancellationToken);
-        Escrows = await CustomerCabinetQueries.EscrowsAsync(db, Profile.Name, cancellationToken);
+        Pilots = await CustomerCabinetQueries.PilotsAsync(db, Profile.Id, cancellationToken);
+        Escrows = await CustomerCabinetQueries.EscrowsAsync(db, Profile.Id, cancellationToken);
     }
 }

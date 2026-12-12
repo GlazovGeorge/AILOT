@@ -8,7 +8,8 @@ namespace Ailot.Web.Pages.Cabinet.Customer.Pilots;
 
 /// <summary>
 /// Карточка пилота заказчика. Чужой пилот неотличим от несуществующего: выборка из
-/// <see cref="CustomerCabinetQueries"/> ищет пилот только среди эскроу с его именем клиентской записи.
+/// <see cref="CustomerCabinetQueries"/> берёт только пилоты, привязанные к клиентской записи
+/// заказчика напрямую (<c>Pilot.CustomerId</c>) или через его эскроу (<c>Escrow.CustomerId</c>).
 /// </summary>
 [Authorize(Roles = Ailot.Infrastructure.Identity.IdentityRoles.Buyer)]
 public sealed class DetailsModel(
@@ -28,7 +29,7 @@ public sealed class DetailsModel(
             return NotFound();
         }
 
-        Details = await CustomerCabinetQueries.PilotDetailsAsync(db, profile.Name, Id, cancellationToken);
+        Details = await CustomerCabinetQueries.PilotDetailsAsync(db, profile.Id, Id, cancellationToken);
         return Details is null ? NotFound() : Page();
     }
 }

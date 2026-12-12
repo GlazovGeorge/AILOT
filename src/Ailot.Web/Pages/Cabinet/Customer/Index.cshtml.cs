@@ -40,9 +40,9 @@ public sealed class IndexModel(
         RecentOrders = (await buyerOrders.ListAsync(CurrentUserId, 1, cancellationToken)).Items
             .Take(RecentCount)
             .ToList();
-        Pilots = await CustomerCabinetQueries.PilotsAsync(db, Profile.Name, cancellationToken);
-        Escrows = await CustomerCabinetQueries.EscrowsAsync(db, Profile.Name, cancellationToken);
-        var documents = await CustomerCabinetQueries.DocumentsAsync(db, Profile.Name, cancellationToken);
+        Pilots = await CustomerCabinetQueries.PilotsAsync(db, Profile.Id, cancellationToken);
+        Escrows = await CustomerCabinetQueries.EscrowsAsync(db, Profile.Id, cancellationToken);
+        var documents = await CustomerCabinetQueries.DocumentsAsync(db, Profile.Id, cancellationToken);
         DocumentCount = documents.Count;
         RecentDocuments = documents.Take(RecentCount).ToList();
     }

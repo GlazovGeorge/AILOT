@@ -75,6 +75,30 @@ public class PilotDocumentTests
     }
 
     [Fact]
+    public void Sign_WithCertificates_CertificatesStored()
+    {
+        var document = Draft();
+        document.Issue(NowUtc);
+
+        document.SignByCustomer(NowUtc, "AILOT-CUST-1");
+        document.SignByExecutor(NowUtc, "AILOT-EXEC-1");
+
+        Assert.Equal("AILOT-CUST-1", document.CustomerSignatureCertificate);
+        Assert.Equal("AILOT-EXEC-1", document.ExecutorSignatureCertificate);
+        Assert.Equal(PilotDocumentStatus.Signed, document.Status);
+    }
+
+    [Fact]
+    public void Sign_CertificateTooLong_Throws()
+    {
+        var document = Draft();
+        document.Issue(NowUtc);
+
+        Assert.Throws<ArgumentException>(() =>
+            document.SignByCustomer(NowUtc, new string('x', PilotDocument.CertificateMaxLength + 1)));
+    }
+
+    [Fact]
     public void Edo_SendAndConfirm_Delivered()
     {
         var document = Draft();

@@ -104,9 +104,9 @@ public static class PilotDocumentHtml
         }
 
         html.Append("<div class=\"sign\"><div>Заказчик<div class=\"line\"></div>");
-        html.Append(Signature(document.SignedCustomerAtUtc));
+        html.Append(Signature(document.SignedCustomerAtUtc, document.CustomerSignatureCertificate));
         html.Append("</div><div>Исполнитель<div class=\"line\"></div>");
-        html.Append(Signature(document.SignedExecutorAtUtc));
+        html.Append(Signature(document.SignedExecutorAtUtc, document.ExecutorSignatureCertificate));
         html.Append("</div></div>");
 
         html.Append($"<div class=\"demo\">Демо-документ прототипа {E(operatorName)}: сформирован из данных сделки для проверки сценария. ");
@@ -120,10 +120,12 @@ public static class PilotDocumentHtml
     /// <summary>File name of the downloaded document.</summary>
     public static string FileName(PilotDocument document) => document.Number + ".html";
 
-    private static string Signature(DateTime? signedAtUtc) =>
+    private static string Signature(DateTime? signedAtUtc, string? certificate) =>
         signedAtUtc is null
             ? "<div class=\"muted\">не подписан</div>"
-            : $"<div class=\"stamp\">Подписан электронно {signedAtUtc.Value.ToLocalTime():dd.MM.yyyy HH:mm}</div>";
+            : $"<div class=\"stamp\">Подписан электронно {signedAtUtc.Value.ToLocalTime():dd.MM.yyyy HH:mm}"
+              + (string.IsNullOrWhiteSpace(certificate) ? string.Empty : $" · сертификат {E(certificate)}")
+              + "</div>";
 
     private static string Title(PilotDocumentKind kind) => kind switch
     {

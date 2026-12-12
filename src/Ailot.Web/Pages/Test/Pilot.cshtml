@@ -208,7 +208,25 @@
                             <div class="sys-small"><strong>@DocumentKindLabel(document.Kind) № @document.Number</strong></div>
                             <div class="sys-small sys-muted">@((document.AmountKopecks / 100).ToString("N0")) ₽ · @DocumentStatusLabel(document.Status) · @document.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div>
                         </div>
-                        <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@document.Id">Скачать</a>
+                        <div class="sys-actions">
+                            <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@document.Id">Скачать</a>
+                            @if (document.SignedCustomerAtUtc is null)
+                            {
+                                <form method="post" asp-page-handler="SignDocument">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <input type="hidden" name="side" value="customer" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать заказчику</button>
+                                </form>
+                            }
+                            @if (document.SignedExecutorAtUtc is null)
+                            {
+                                <form method="post" asp-page-handler="SignDocument">
+                                    <input type="hidden" name="documentId" value="@document.Id" />
+                                    <input type="hidden" name="side" value="executor" />
+                                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                </form>
+                            }
+                        </div>
                     </div>
                 }
             }
@@ -273,6 +291,22 @@
                             </div>
                             <div class="sys-actions">
                                 <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-documentId="@contract.Id">Скачать</a>
+                                @if (contract.SignedCustomerAtUtc is null)
+                                {
+                                    <form method="post" asp-page-handler="SignDocument">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <input type="hidden" name="side" value="customer" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать заказчику</button>
+                                    </form>
+                                }
+                                @if (contract.SignedExecutorAtUtc is null)
+                                {
+                                    <form method="post" asp-page-handler="SignDocument">
+                                        <input type="hidden" name="documentId" value="@contract.Id" />
+                                        <input type="hidden" name="side" value="executor" />
+                                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать исполнителю</button>
+                                    </form>
+                                }
                                 @if (contract.Status != Ailot.Domain.PilotDocumentStatus.Signed)
                                 {
                                     <form method="post" asp-page-handler="NewContractVersion">

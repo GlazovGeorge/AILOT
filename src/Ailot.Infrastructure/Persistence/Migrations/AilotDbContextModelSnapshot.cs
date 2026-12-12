@@ -895,6 +895,10 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CustomerSignatureCertificate")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
+
                     b.Property<DateTime?>("EdoDeliveredAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -903,6 +907,10 @@ namespace Ailot.Infrastructure.Persistence.Migrations
 
                     b.Property<int>("EdoStatus")
                         .HasColumnType("integer");
+
+                    b.Property<string>("ExecutorSignatureCertificate")
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)");
 
                     b.Property<DateTime?>("IssuedAtUtc")
                         .HasColumnType("timestamp with time zone");

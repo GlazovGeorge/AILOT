@@ -14,6 +14,8 @@ public sealed class PilotDocumentConfiguration : IEntityTypeConfiguration<PilotD
         builder.HasKey(d => d.Id);
         builder.Property(d => d.Number).HasMaxLength(PilotDocument.NumberMaxLength).IsRequired();
         builder.Property(d => d.Content).HasMaxLength(PilotDocument.ContentMaxLength);
+        builder.Property(d => d.CustomerSignatureCertificate).HasMaxLength(PilotDocument.CertificateMaxLength);
+        builder.Property(d => d.ExecutorSignatureCertificate).HasMaxLength(PilotDocument.CertificateMaxLength);
         builder.Property(d => d.AmountKopecks).IsRequired();
         builder.Property(d => d.Kind).IsRequired();
         builder.Property(d => d.Status).IsRequired();

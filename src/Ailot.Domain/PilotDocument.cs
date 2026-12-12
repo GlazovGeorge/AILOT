@@ -55,6 +55,9 @@ public sealed class PilotDocument
     /// <summary>Width of the <c>Content</c> column: the filled contract fields, if any.</summary>
     public const int ContentMaxLength = 20_000;
 
+    /// <summary>Width of a signature certificate identifier.</summary>
+    public const int CertificateMaxLength = 60;
+
     private PilotDocument()
     {
     }
@@ -140,6 +143,12 @@ public sealed class PilotDocument
     /// <summary>Moment the signed document came back through the electronic exchange, UTC.</summary>
     public DateTime? EdoDeliveredAtUtc { get; private set; }
 
+    /// <summary>Certificate of the customer signature, if the customer signed.</summary>
+    public string? CustomerSignatureCertificate { get; private set; }
+
+    /// <summary>Certificate of the executor signature, if the executor signed.</summary>
+    public string? ExecutorSignatureCertificate { get; private set; }
+
     /// <summary>Issues the draft: the document becomes visible and downloadable for both sides.</summary>
     public void Issue(DateTime updatedAtUtc)
     {
@@ -192,8 +201,8 @@ public sealed class PilotDocument
         return next;
     }
 
-    /// <summary>The customer signs the issued document.</summary>
-    public void SignByCustomer(DateTime updatedAtUtc)
+    /// <summary>The customer signs the issued document; the certificate identifies the signature.</summary>
+    public void SignByCustomer(DateTime updatedAtUtc, string? certificate = null)
     {
         if (Status == PilotDocumentStatus.Draft)
         {
@@ -201,11 +210,12 @@ public sealed class PilotDocument
         }
 
         SignedCustomerAtUtc = updatedAtUtc;
+        CustomerSignatureCertificate = NormalizeCertificate(certificate, nameof(certificate));
         CompleteWhenBothSigned(updatedAtUtc);
     }
 
-    /// <summary>The executor signs the issued document.</summary>
-    public void SignByExecutor(DateTime updatedAtUtc)
+    /// <summary>The executor signs the issued document; the certificate identifies the signature.</summary>
+    public void SignByExecutor(DateTime updatedAtUtc, string? certificate = null)
     {
         if (Status == PilotDocumentStatus.Draft)
         {
@@ -213,6 +223,7 @@ public sealed class PilotDocument
         }
 
         SignedExecutorAtUtc = updatedAtUtc;
+        ExecutorSignatureCertificate = NormalizeCertificate(certificate, nameof(certificate));
         CompleteWhenBothSigned(updatedAtUtc);
     }
 
@@ -250,5 +261,21 @@ public sealed class PilotDocument
         }
 
         UpdatedAtUtc = updatedAtUtc;
+    }
+
+    private static string? NormalizeCertificate(string? certificate, string parameterName)
+    {
+        if (string.IsNullOrWhiteSpace(certificate))
+        {
+            return null;
+        }
+
+        var trimmed = certificate.Trim();
+        if (trimmed.Length > CertificateMaxLength)
+        {
+            throw new ArgumentException($"Signature certificate cannot be longer than {CertificateMaxLength} characters.", parameterName);
+        }
+
+        return trimmed;
     }
 }

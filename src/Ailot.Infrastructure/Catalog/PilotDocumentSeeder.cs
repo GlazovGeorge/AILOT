@@ -56,8 +56,8 @@ public static class PilotDocumentSeeder
                 amount,
                 now.AddDays(-20));
             invoice.Issue(now.AddDays(-20));
-            invoice.SignByCustomer(now.AddDays(-19));
-            invoice.SignByExecutor(now.AddDays(-19));
+            invoice.SignByCustomer(now.AddDays(-19), "AILOT-CUST-20261122-0002");
+            invoice.SignByExecutor(now.AddDays(-19), "AILOT-EXEC-20261122-0002");
 
             var act = new PilotDocument(
                 confirmed.Id,
@@ -66,8 +66,8 @@ public static class PilotDocumentSeeder
                 amount,
                 now.AddDays(-10));
             act.Issue(now.AddDays(-10));
-            act.SignByCustomer(now.AddDays(-9));
-            act.SignByExecutor(now.AddDays(-9));
+            act.SignByCustomer(now.AddDays(-9), "AILOT-CUST-20261202-0001");
+            act.SignByExecutor(now.AddDays(-9), "AILOT-EXEC-20261202-0001");
 
             documents.Add(invoice);
             documents.Add(act);

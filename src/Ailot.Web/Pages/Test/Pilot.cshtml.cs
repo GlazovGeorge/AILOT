@@ -195,6 +195,37 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         return RedirectToPage();
     }
 
+    /// <summary>Signs the issued document for one side; the certificate marks the signature in the document.</summary>
+    public async Task<IActionResult> OnPostSignDocumentAsync(Guid documentId, string side, CancellationToken cancellationToken)
+    {
+        var document = await db.PilotDocuments.FirstOrDefaultAsync(d => d.Id == documentId, cancellationToken);
+        if (document is null || document.Status == PilotDocumentStatus.Draft)
+        {
+            return RedirectToPage();
+        }
+
+        var isCustomer = string.Equals(side, "customer", StringComparison.OrdinalIgnoreCase);
+        var isExecutor = string.Equals(side, "executor", StringComparison.OrdinalIgnoreCase);
+        if (!isCustomer && !isExecutor)
+        {
+            return RedirectToPage();
+        }
+
+        var now = DateTime.UtcNow;
+        var certificate = $"AILOT-{(isCustomer ? "CUST" : "EXEC")}-{now:yyyyMMddHHmmss}";
+        if (isCustomer)
+        {
+            document.SignByCustomer(now, certificate);
+        }
+        else
+        {
+            document.SignByExecutor(now, certificate);
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        return RedirectToPage();
+    }
+
     /// <summary>Splits the held money of the pilot into milestones from the platform settings.</summary>
     public async Task<IActionResult> OnPostPlanMilestonesAsync(Guid id, CancellationToken cancellationToken)
     {

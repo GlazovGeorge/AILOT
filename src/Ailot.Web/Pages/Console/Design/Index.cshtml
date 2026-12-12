@@ -214,6 +214,59 @@ else
                 </form>
             }
         </div>
+
+        <div class="palette-presets">
+            <h3>Наборы</h3>
+            <p class="console-hint">
+                Сохраните текущие цвета и типографику как набор — потом его можно применить одним нажатием
+                (например, «холодный корпоративный», «тёплый сезонный»). Набор хранится в настройках площадки.
+            </p>
+            @if (Model.CanEdit)
+            {
+                <form method="post" asp-page-handler="SavePreset" id="presetSaveForm" class="preset-save">
+                    <input type="text" name="presetName" maxlength="80" placeholder="Название набора" aria-label="Название набора" />
+                    <input type="hidden" name="presetValues" id="presetValues" />
+                    <button type="submit" class="btn btn-secondary">Сохранить набор</button>
+                </form>
+            }
+            @if (Model.Presets.Count == 0)
+            {
+                <p class="preset-empty">Сохранённых наборов пока нет — настройте схему и нажмите «Сохранить набор».</p>
+            }
+            else
+            {
+                <div class="preset-list">
+                    @foreach (var preset in Model.Presets)
+                    {
+                        <div class="preset-card">
+                            <div class="preset-head">
+                                <b>@preset.Name</b>
+                                <span>@preset.CreatedAtUtc.ToString("dd.MM.yyyy HH:mm") UTC</span>
+                            </div>
+                            <div class="palette-swatches" aria-label="Цвета набора">
+                                @foreach (var swatch in preset.Swatches)
+                                {
+                                    <span style="background:@swatch" title="@swatch"></span>
+                                }
+                            </div>
+                            @if (Model.CanEdit)
+                            {
+                                <div class="preset-actions">
+                                    <form method="post" asp-page-handler="ApplyPreset">
+                                        <input type="hidden" name="id" value="@preset.Id" />
+                                        <button type="submit" class="btn btn-secondary">Применить</button>
+                                    </form>
+                                    <form method="post" asp-page-handler="DeletePreset">
+                                        <input type="hidden" name="id" value="@preset.Id" />
+                                        <button type="submit" class="btn btn-secondary">Удалить</button>
+                                    </form>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </div>
     </section>
 
     <style>
@@ -618,12 +671,19 @@ else
                 const baseChroma = (Math.max(baseRgb.r, baseRgb.g, baseRgb.b) - Math.min(baseRgb.r, baseRgb.g, baseRgb.b)) / 255;
                 const schemes = paletteSchemes[count] || paletteSchemes[3];
                 const scheme = schemes[Math.floor(Math.random() * schemes.length)];
-                const anchor = baseChroma > 0.05 ? baseHsl.h : Math.random() * 360;
+                // Two-colour schemes always take a fresh random hue; wider schemes start from the base
+                // hue only when the background really has a visible colour, otherwise from a random hue.
+                const anchor = count === 2 ? Math.random() * 360 : (baseChroma > 0.05 ? baseHsl.h : Math.random() * 360);
                 const accents = scheme.offsets.map(function (offset) {
                     const hue = (anchor + offset + 360) % 360;
                     const saturation = isLight ? 0.55 + Math.random() * 0.15 : 0.6 + Math.random() * 0.15;
-                    const lightness = isLight ? 0.36 + Math.random() * 0.08 : 0.62 + Math.random() * 0.08;
-                    return hslToHex(hue, saturation, lightness);
+                    let lightness = isLight ? 0.36 + Math.random() * 0.08 : 0.62 + Math.random() * 0.08;
+                    let candidate = hslToHex(hue, saturation, lightness);
+                    if (Math.abs(luminance(candidate) - luminance(baseHex)) < 0.18) {
+                        lightness = isLight ? 0.28 + Math.random() * 0.06 : 0.72 + Math.random() * 0.06;
+                        candidate = hslToHex(hue, saturation, lightness);
+                    }
+                    return candidate;
                 });
                 const accent = accents[0];
                 const surface = isLight ? mixColors(baseHex, '#ffffff', 0.72) : mixColors(baseHex, '#ffffff', 0.08);
@@ -683,9 +743,37 @@ else
 
             if (paletteRandom) {
                 paletteRandom.addEventListener('click', function () {
-                    const base = paletteBase && /^#[0-9a-f]{6}$/i.test(paletteBase.value) ? paletteBase.value : '#fbfdfb';
-                    const count = Number(paletteCount && paletteCount.value) || 3;
-                    applyPalette(buildPalette(base, count));
+                    try {
+                        const parsed = paletteCount ? parseInt(paletteCount.value, 10) : 3;
+                        const count = paletteSchemes[parsed] ? parsed : 3;
+                        const base = paletteBase && /^#[0-9a-f]{6}$/i.test(paletteBase.value) ? paletteBase.value : '#fbfdfb';
+                        applyPalette(buildPalette(base, count));
+                    } catch (error) {
+                        if (paletteNote) {
+                            paletteNote.textContent = 'Не удалось построить схему: '
+                                + (error && error.message ? error.message : 'неизвестная ошибка') + '. Попробуйте ещё раз.';
+                        }
+                    }
+                });
+            }
+
+            if (paletteCount) {
+                paletteCount.addEventListener('change', function () {
+                    if (paletteNote) {
+                        paletteNote.textContent = 'Выбрано ' + paletteCount.value + ' цвета — нажмите «Случайно».';
+                    }
+                });
+            }
+
+            const presetSaveForm = document.getElementById('presetSaveForm');
+            const presetValuesInput = document.getElementById('presetValues');
+            if (presetSaveForm && presetValuesInput) {
+                presetSaveForm.addEventListener('submit', function () {
+                    const values = {};
+                    document.querySelectorAll('input[name^="Design:"], select[name^="Design:"], textarea[name^="Design:"]').forEach(function (input) {
+                        values[input.name] = input.value;
+                    });
+                    presetValuesInput.value = JSON.stringify(values);
                 });
             }
 

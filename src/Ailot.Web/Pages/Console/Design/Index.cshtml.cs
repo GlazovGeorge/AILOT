@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Security.Claims;
+using System.Text.Json;
 using Ailot.Application;
 using Ailot.Web.ConsoleShell;
 using Ailot.Web.Design;
@@ -50,8 +51,18 @@ public sealed class IndexModel(
     [TempData]
     public string? StatusMessage { get; set; }
 
+    /// <summary>Saved named design sets (full snapshots of the design keys).</summary>
+    public IReadOnlyList<DesignPresetView> Presets { get; private set; } = [];
+
     private const string BaselinePrefix = "Design:Baseline:";
     private const string BaselineCapturedAtKey = "Design:Baseline:CapturedAtUtc";
+    private const string PresetsKey = "Design:Presets";
+    private const int MaxPresets = 30;
+
+    /// <summary>Preset shown in the editor: id, name, capture time and a few swatches.</summary>
+    public sealed record DesignPresetView(string Id, string Name, DateTime CreatedAtUtc, IReadOnlyList<string> Swatches);
+
+    private sealed record StoredPreset(string Id, string Name, DateTime CreatedAtUtc, Dictionary<string, string> Values);
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -94,7 +105,152 @@ public sealed class IndexModel(
 
             BaselineColorSwatches = swatches;
         }
+
+        Presets = (await LoadPresetsAsync(cancellationToken))
+            .OrderByDescending(preset => preset.CreatedAtUtc)
+            .Select(preset => new DesignPresetView(
+                preset.Id,
+                preset.Name,
+                preset.CreatedAtUtc,
+                new[]
+                {
+                    preset.Values.GetValueOrDefault("Design:Colors:PageBackground", "#fbfdfb"),
+                    preset.Values.GetValueOrDefault("Design:Colors:Surface", "#ffffff"),
+                    preset.Values.GetValueOrDefault("Design:Colors:Accent", "#0f766e"),
+                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonBackground", "#0f766e"),
+                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonHover", "#0d655e"),
+                }.ToList()))
+            .ToList();
     }
+
+    [ConsolePermission(ConsolePermissions.DesignEdit)]
+    public async Task<IActionResult> OnPostSavePresetAsync(CancellationToken cancellationToken)
+    {
+        var userId = CurrentUserId;
+        if (!await consoleAccess.HasAsync(userId, ConsolePermissions.DesignEdit, cancellationToken))
+        {
+            return Forbid();
+        }
+
+        var name = (Request.Form["presetName"].ToString() ?? string.Empty).Trim();
+        if (name.Length == 0)
+        {
+            name = "Набор от " + DateTime.UtcNow.ToLocalTime().ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture);
+        }
+
+        if (name.Length > 80)
+        {
+            name = name[..80];
+        }
+
+        var values = new Dictionary<string, string>(StringComparer.Ordinal);
+        try
+        {
+            var submitted = JsonSerializer.Deserialize<Dictionary<string, string>>(Request.Form["presetValues"].ToString() ?? "{}");
+            if (submitted is not null)
+            {
+                foreach (var pair in submitted)
+                {
+                    if (DesignTheme.TryNormalize(pair.Key, pair.Value, out var normalized, out _))
+                    {
+                        values[pair.Key] = normalized;
+                    }
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            StatusMessage = "Не удалось сохранить набор: данные формы повреждены.";
+            return RedirectToPage();
+        }
+
+        if (values.Count == 0)
+        {
+            StatusMessage = "Не удалось сохранить набор: в форме нет значений дизайна.";
+            return RedirectToPage();
+        }
+
+        var presets = (await LoadPresetsAsync(cancellationToken)).ToList();
+        presets.Insert(0, new StoredPreset(Guid.NewGuid().ToString("N"), name, DateTime.UtcNow, values));
+        if (presets.Count > MaxPresets)
+        {
+            presets = presets.Take(MaxPresets).ToList();
+        }
+
+        await SavePresetsAsync(presets, userId, cancellationToken);
+        await auditLog.WriteAsync(
+            new AuditRecord(userId, User.Identity?.Name ?? userId, "DesignPresetSave", "Design", null, $"Сохранён набор дизайна «{name}»"),
+            cancellationToken);
+        StatusMessage = $"Набор «{name}» сохранён.";
+        return RedirectToPage();
+    }
+
+    [ConsolePermission(ConsolePermissions.DesignEdit)]
+    public async Task<IActionResult> OnPostApplyPresetAsync(string id, CancellationToken cancellationToken)
+    {
+        var userId = CurrentUserId;
+        if (!await consoleAccess.HasAsync(userId, ConsolePermissions.DesignEdit, cancellationToken))
+        {
+            return Forbid();
+        }
+
+        var preset = (await LoadPresetsAsync(cancellationToken)).FirstOrDefault(item => item.Id == id);
+        if (preset is null)
+        {
+            StatusMessage = "Набор не найден.";
+            return RedirectToPage();
+        }
+
+        foreach (var pair in preset.Values)
+        {
+            if (DesignTheme.TryNormalize(pair.Key, pair.Value, out var normalized, out _))
+            {
+                await settingsStore.SetAsync(pair.Key, normalized, userId, cancellationToken);
+            }
+        }
+
+        await auditLog.WriteAsync(
+            new AuditRecord(userId, User.Identity?.Name ?? userId, "DesignPresetApply", "Design", null, $"Применён набор дизайна «{preset.Name}»"),
+            cancellationToken);
+        StatusMessage = $"Применён набор «{preset.Name}».";
+        return RedirectToPage();
+    }
+
+    [ConsolePermission(ConsolePermissions.DesignEdit)]
+    public async Task<IActionResult> OnPostDeletePresetAsync(string id, CancellationToken cancellationToken)
+    {
+        var userId = CurrentUserId;
+        if (!await consoleAccess.HasAsync(userId, ConsolePermissions.DesignEdit, cancellationToken))
+        {
+            return Forbid();
+        }
+
+        var presets = (await LoadPresetsAsync(cancellationToken)).Where(preset => preset.Id != id).ToList();
+        await SavePresetsAsync(presets, userId, cancellationToken);
+        StatusMessage = "Набор удалён.";
+        return RedirectToPage();
+    }
+
+    private async Task<IReadOnlyList<StoredPreset>> LoadPresetsAsync(CancellationToken cancellationToken)
+    {
+        var raw = await settingsStore.GetAsync(PresetsKey, cancellationToken);
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<StoredPreset>>(raw) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    private Task SavePresetsAsync(IReadOnlyList<StoredPreset> presets, string userId, CancellationToken cancellationToken) =>
+        settingsStore.SetAsync(PresetsKey, JsonSerializer.Serialize(presets), userId, cancellationToken);
 
     [ConsolePermission(ConsolePermissions.DesignEdit)]
     public async Task<IActionResult> OnPostCaptureBaselineAsync(CancellationToken cancellationToken)

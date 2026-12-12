@@ -126,6 +126,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Эскроу: деньги пилота, удержанные платформой.</summary>
     public DbSet<Escrow> Escrows => Set<Escrow>();
 
+    /// <summary>Milestones of escrows: separate parts of the held money.</summary>
+    public DbSet<EscrowMilestone> EscrowMilestones => Set<EscrowMilestone>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

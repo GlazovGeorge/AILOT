@@ -504,6 +504,43 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("Escrows", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.EscrowMilestone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountKopecks")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("EscrowId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("PaidAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Sequence")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime?>("UnlockedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EscrowId", "Sequence")
+                        .IsUnique();
+
+                    b.ToTable("EscrowMilestones", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.InfoPage", b =>
                 {
                     b.Property<int>("Id")
@@ -2074,6 +2111,15 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Dictionary");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.EscrowMilestone", b =>
+                {
+                    b.HasOne("Ailot.Domain.Escrow", null)
+                        .WithMany("Milestones")
+                        .HasForeignKey("EscrowId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Ailot.Domain.InfoPage", b =>
                 {
                     b.OwnsOne("Ailot.Domain.SeoFields", "Seo", b1 =>
@@ -2520,6 +2566,11 @@ namespace Ailot.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Ailot.Domain.Dictionary", b =>
                 {
                     b.Navigation("Values");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.Escrow", b =>
+                {
+                    b.Navigation("Milestones");
                 });
 
             modelBuilder.Entity("Ailot.Domain.Order", b =>

@@ -3,6 +3,7 @@
 @{
     ViewData["Title"] = "Пилот — AILOT";
     var pilot = Model.Pilot;
+    var escrow = Model.Escrow;
 }
 <section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
     <div class="sys-chips" style="margin-bottom:16px">
@@ -83,7 +84,7 @@
             <div class="sys-kv"><span class="k">Статус</span><span class="v">@PilotModel.StatusLabel(pilot.Status)</span></div>
             <div class="sys-kv"><span class="k">Этапы</span><span class="v">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span></div>
             <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(pilot.StagesDone * 100 / Ailot.Domain.Pilot.StageCount)%"></div></div>
-            <div class="sys-kv"><span class="k">Оплата</span><span class="v">эскроу до подтверждения KPI</span></div>
+            <div class="sys-kv"><span class="k">Оплата</span><span class="v">@(escrow is null ? "эскроу не создан" : "эскроу до подтверждения KPI")</span></div>
         </div>
         <div class="sys-card" style="margin-top:16px">
             <div class="sys-sub" style="margin-bottom:8px">Сроки площадки (SLA)</div>
@@ -94,6 +95,7 @@
             {
                 <div class="sys-small" style="color:var(--sys-bad);font-weight:600;margin-top:8px">Просрочка: пилот идёт дольше согласованного срока</div>
             }
+        </div>
         <div class="sys-card" style="margin-top:16px">
             <div class="sys-sub" style="margin-bottom:8px">Библиотека KPI-шаблонов</div>
             @foreach (var template in Model.KpiTemplates)
@@ -126,7 +128,62 @@
             <div class="sys-kv"><span class="k">К выплате исполнителю</span><span class="v" style="color:var(--sys-ok);font-weight:600">@((Model.PayoutKopecks / 100).ToString("N0")) ₽</span></div>
             <div class="sys-small sys-faint" style="margin-top:8px">Расчёт виден заказчику и исполнителю одинаково; комиссия удерживается только при выплате.</div>
         </div>
-@*keep*@
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Вехи эскроу</div>
+                @if (escrow is not null)
+                {
+                    <span class="sys-chip">@EscrowStatusLabel(escrow.Status)</span>
+                }
+            </div>
+            @if (escrow is null)
+            {
+                <div class="sys-small sys-muted">Деньги на эскроу ещё не внесены: разбейте оплату на вехи после оплаты пилота.</div>
+            }
+            else if (escrow.Status != Ailot.Domain.EscrowStatus.Held)
+            {
+                <div class="sys-small sys-muted">Эскроу в состоянии «@EscrowStatusLabel(escrow.Status)»: вехи не разблокируются.</div>
+            }
+            else if (!escrow.HasMilestones)
+            {
+                <div class="sys-small sys-muted" style="margin-bottom:8px">
+                    План по умолчанию: @string.Join(" · ", Model.MilestonePlan.Select(m => $"{m.Title} {m.Percent}%")).
+                    Каждая веха разблокируется и выплачивается отдельно.
+                </div>
+                <form method="post" asp-page-handler="PlanMilestones">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Разбить оплату на вехи</button>
+                </form>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Выплачено по вехам</span><span class="v sys-money">@((Model.MilestonesPaidKopecks / 100).ToString("N0")) ₽ из @((escrow.AmountKopecks / 100).ToString("N0")) ₽</span></div>
+                <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(Model.MilestonesProgressPercent)%"></div></div>
+                @foreach (var milestone in escrow.Milestones.OrderBy(m => m.Sequence))
+                {
+                    <div class="sys-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-top:1px solid var(--sys-line)">
+                        <div style="min-width:0">
+                            <div class="sys-small"><strong>@milestone.Sequence. @milestone.Title</strong> · @((milestone.AmountKopecks / 100).ToString("N0")) ₽</div>
+                            <div class="sys-small sys-muted">@MilestoneStatusLabel(milestone)</div>
+                        </div>
+                        @if (milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Pending && milestone.Sequence == Model.NextPendingSequence)
+                        {
+                            <form method="post" asp-page-handler="UnlockMilestone">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Разблокировать веху</button>
+                            </form>
+                        }
+                        else if (milestone.Status == Ailot.Domain.EscrowMilestoneStatus.Unlocked)
+                        {
+                            <form method="post" asp-page-handler="PayMilestone">
+                                <input type="hidden" name="id" value="@pilot.Id" />
+                                <button class="sys-btn sys-btn-ok sys-btn-sm" type="submit">Выплатить веху</button>
+                            </form>
+                        }
+                    </div>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Комиссия удерживается при выплате последней вехи; при провале пилота деньги возвращаются заказчику.</div>
+            }
         </div>
         @if (pilot.MentorUserId is not null)
         {
@@ -139,3 +196,20 @@
         }
     }
 </section>
+@functions {
+    static string EscrowStatusLabel(Ailot.Domain.EscrowStatus status) => status switch
+    {
+        Ailot.Domain.EscrowStatus.Held => "на удержании",
+        Ailot.Domain.EscrowStatus.Paid => "выплачен",
+        Ailot.Domain.EscrowStatus.Refunded => "возвращён",
+        Ailot.Domain.EscrowStatus.Dispute => "спор",
+        _ => "не оплачен",
+    };
+
+    static string MilestoneStatusLabel(Ailot.Domain.EscrowMilestone milestone) => milestone.Status switch
+    {
+        Ailot.Domain.EscrowMilestoneStatus.Paid => $"выплачена {milestone.PaidAtUtc?.ToLocalTime().ToString("dd.MM.yyyy HH:mm")}",
+        Ailot.Domain.EscrowMilestoneStatus.Unlocked => "разблокирована, ждёт выплаты",
+        _ => "ожидает своей очереди",
+    };
+}

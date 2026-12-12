@@ -1,4 +1,5 @@
 using Ailot.Domain;
+using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -43,6 +44,72 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Amount the executor receives after the commission.</summary>
     public long PayoutKopecks { get; private set; }
 
+    /// <summary>Escrow that holds the money of the pilot, if it exists.</summary>
+    public Escrow? Escrow { get; private set; }
+
+    /// <summary>Milestone plan from the platform settings: titles and percentage shares.</summary>
+    public IReadOnlyList<(string Title, int Percent)> MilestonePlan { get; private set; } = [];
+
+    /// <summary>Amount paid out by milestones, in kopecks.</summary>
+    public long MilestonesPaidKopecks => Escrow?.PaidMilestonesKopecks ?? 0;
+
+    /// <summary>Share of the escrow already paid out by milestones, percent.</summary>
+    public int MilestonesProgressPercent => Escrow is null || Escrow.AmountKopecks == 0
+        ? 0
+        : (int)(MilestonesPaidKopecks * 100 / Escrow.AmountKopecks);
+
+    /// <summary>Sequence number of the first pending milestone, or zero when there is none.</summary>
+    public int NextPendingSequence => Escrow?.Milestones
+        .FirstOrDefault(m => m.Status == EscrowMilestoneStatus.Pending)?.Sequence ?? 0;
+
+    /// <summary>Splits the held money of the pilot into milestones from the platform settings.</summary>
+    public async Task<IActionResult> OnPostPlanMilestonesAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var escrow = await LoadEscrowAsync(id, cancellationToken);
+        if (escrow is { Status: EscrowStatus.Held } && !escrow.HasMilestones)
+        {
+            var created = escrow.PlanMilestones(EscrowMilestoneSettings.Read(configuration));
+            db.EscrowMilestones.AddRange(created);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage();
+    }
+
+    /// <summary>Unlocks the next milestone: its money can be paid separately.</summary>
+    public async Task<IActionResult> OnPostUnlockMilestoneAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var escrow = await LoadEscrowAsync(id, cancellationToken);
+        if (escrow is { Status: EscrowStatus.Held }
+            && escrow.Milestones.Any(m => m.Status == EscrowMilestoneStatus.Pending))
+        {
+            escrow.UnlockNextMilestone(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage();
+    }
+
+    /// <summary>Pays the next unlocked milestone separately; the last one closes the escrow.</summary>
+    public async Task<IActionResult> OnPostPayMilestoneAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var escrow = await LoadEscrowAsync(id, cancellationToken);
+        if (escrow is { Status: EscrowStatus.Held }
+            && escrow.Milestones.Any(m => m.Status == EscrowMilestoneStatus.Unlocked))
+        {
+            var commissionPercent = configuration.GetValue("Platform:CommissionPercent", 3);
+            escrow.PayNextMilestone(escrow.AmountKopecks * commissionPercent / 100, DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage();
+    }
+
+    private async Task<Escrow?> LoadEscrowAsync(Guid pilotId, CancellationToken cancellationToken) =>
+        await db.Escrows
+            .Include(e => e.Milestones)
+            .FirstOrDefaultAsync(e => e.PilotId == pilotId, cancellationToken);
+
     /// <summary>Records the baseline measurement of the pilot.</summary>
     public async Task<IActionResult> OnPostBaselineAsync(Guid id, CancellationToken cancellationToken)
     {
@@ -82,10 +149,11 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             && (DateTime.UtcNow - Pilot.CreatedAtUtc).TotalDays > SlaPilotDays;
 
         CommissionPercent = configuration.GetValue("Platform:CommissionPercent", 3);
+        MilestonePlan = EscrowMilestoneSettings.Read(configuration);
         if (Pilot is not null)
         {
-            var escrow = await db.Escrows.FirstOrDefaultAsync(e => e.PilotId == Pilot.Id, cancellationToken);
-            PilotAmountKopecks = escrow?.AmountKopecks ?? 12_000_000;
+            Escrow = await LoadEscrowAsync(Pilot.Id, cancellationToken);
+            PilotAmountKopecks = Escrow?.AmountKopecks ?? 12_000_000;
             CommissionKopecks = PilotAmountKopecks * CommissionPercent / 100;
             PayoutKopecks = PilotAmountKopecks - CommissionKopecks;
         }
@@ -135,6 +203,12 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             }
 
             escrow.Hold(DateTime.UtcNow);
+            if (!escrow.HasMilestones)
+            {
+                var created = escrow.PlanMilestones(EscrowMilestoneSettings.Read(configuration));
+                db.EscrowMilestones.AddRange(created);
+            }
+
             pilot.Start(DateTime.UtcNow);
             await db.SaveChangesAsync(cancellationToken);
         }

@@ -174,6 +174,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Queue of the content moderation.</summary>
     public DbSet<ModerationItem> ModerationItems => Set<ModerationItem>();
 
+    /// <summary>Reverse auctions of tasks.</summary>
+    public DbSet<ReverseAuction> ReverseAuctions => Set<ReverseAuction>();
+
+    /// <summary>Bids of the reverse auctions.</summary>
+    public DbSet<AuctionBid> AuctionBids => Set<AuctionBid>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

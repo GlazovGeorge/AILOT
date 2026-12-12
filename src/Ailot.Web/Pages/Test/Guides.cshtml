@@ -1,0 +1,57 @@
+@page
+@model Ailot.Web.Pages.Test.GuidesModel
+@{
+    ViewData["Title"] = "Библиотека гайдов — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Гайды и шаблоны</span>
+        <span class="sys-tag sys-tag-ex">рубрики и поиск</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Практические статьи площадки</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Шаблоны брифа, KPI, договора, эскроу, данных и выбора решения. Гайд открывается целиком и применяется на практике.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:260px">
+                <label class="sys-b sys-small">Поиск</label>
+                <input name="q" value="@Model.Query" class="sys-input" placeholder="KPI, договор, данные" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:200px">
+                <label class="sys-b sys-small">Рубрика</label>
+                <select name="category" class="sys-input">
+                    <option value="">Все рубрики</option>
+                    @foreach (var category in Model.Categories)
+                    {
+                        <option value="@category" selected="@(Model.Category == category)">@category</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Найти</button>
+            <span class="sys-small sys-muted">найдено: @Model.Guides.Count</span>
+        </form>
+    </div>
+    @if (Model.Opened is { } opened)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@opened.Title</div>
+                <span class="sys-chip">@opened.Category</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:8px">@opened.Summary</div>
+            <div class="sys-body" style="white-space:pre-wrap">@opened.Body</div>
+            <div class="sys-small sys-faint" style="margin-top:8px">Теги: @opened.Tags · <a href="/Test/Guides">закрыть</a></div>
+        </div>
+    }
+    @foreach (var guide in Model.Guides)
+    {
+        <div class="sys-card" style="margin-bottom:10px">
+            <div class="sys-spread" style="margin-bottom:4px">
+                <div class="sys-b">@guide.Title</div>
+                <span class="sys-chip">@guide.Category</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:4px">@guide.Summary</div>
+            <div class="sys-small"><a href="/Test/Guides?guideId=@guide.Id">Открыть гайд</a> · теги: @guide.Tags</div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Гайды — демонстрационные материалы площадки, без внешней базы знаний; поиск идёт по заголовку, краткому описанию, тегам и тексту.</div>
+</section>

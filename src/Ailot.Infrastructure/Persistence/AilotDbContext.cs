@@ -231,6 +231,15 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Attempts of the learners in the sandbox tasks.</summary>
     public DbSet<SandboxAttempt> SandboxAttempts => Set<SandboxAttempt>();
 
+    /// <summary>Library of guides and templates.</summary>
+    public DbSet<GuideItem> Guides => Set<GuideItem>();
+
+    /// <summary>Webinars and demo days of the platform.</summary>
+    public DbSet<Webinar> Webinars => Set<Webinar>();
+
+    /// <summary>Registrations for the webinars.</summary>
+    public DbSet<WebinarRegistration> WebinarRegistrations => Set<WebinarRegistration>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

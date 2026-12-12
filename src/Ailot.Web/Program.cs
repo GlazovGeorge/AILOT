@@ -244,6 +244,24 @@ app.UseWhen(
 
 app.UseHttpsRedirection();
 
+// Страницы входа, кабинета и консоли браузер и прокси не кешируют: в HTML лежит antiforgery-токен,
+// а в кабинете — личные данные. Закешированная старая форма входа после релиза давала 400 на
+// отправке (токен не расшифровывается новым ключом), а офлайн-кеш мог показать чужую сессию.
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (path.StartsWithSegments("/Account", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/Console", StringComparison.OrdinalIgnoreCase)
+        || path.StartsWithSegments("/Cabinet", StringComparison.OrdinalIgnoreCase))
+    {
+        context.Response.Headers.CacheControl = "no-store, no-cache, must-revalidate";
+        context.Response.Headers.Pragma = "no-cache";
+        context.Response.Headers.Expires = "0";
+    }
+
+    await next();
+});
+
 // Captures the traffic source of the first touch: utm_source and utm_campaign are kept in cookies
 // for the funnel screens and are never used as an identity.
 app.Use(async (context, next) =>

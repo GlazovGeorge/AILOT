@@ -41,6 +41,10 @@
                         </div>
                         <span class="sys-chip">@match.ConfirmedPilots из @match.TotalPilots</span>
                     </div>
+                    @if (match.Verified)
+                    {
+                        <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-bottom:8px">✓ Компания проверена</div>
+                    }
                     <div class="sys-kv"><span class="k">Решений в каталоге</span><span class="v">@match.ProductCount</span></div>
                     <div class="sys-kv"><span class="k">Отрасли</span><span class="v">@(match.Industries ?? "не указаны")</span></div>
                     <div class="sys-kv"><span class="k">Стек</span><span class="v">@(match.Stack ?? "не указан")</span></div>

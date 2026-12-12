@@ -77,6 +77,15 @@ public sealed class Seller
         Stack = string.IsNullOrWhiteSpace(stack) ? null : stack.Trim();
     }
 
+    /// <summary>Момент проверки исполнителя по открытым данным; <c>null</c> — не проверен.</summary>
+    public DateTime? VerifiedAtUtc { get; private set; }
+
+    /// <summary>Отмечает исполнителя проверенным: бейдж «компания проверена» в каталоге и подборе.</summary>
+    public void Verify(DateTime verifiedAtUtc)
+    {
+        VerifiedAtUtc = verifiedAtUtc;
+    }
+
     /// <summary>Условия оплаты — свободный текст, задаёт сам продавец.</summary>
     public string PaymentTerms { get; private set; } = string.Empty;
 

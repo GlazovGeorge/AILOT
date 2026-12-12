@@ -15,7 +15,7 @@ public sealed class CompareModel(AilotDbContext db) : PageModel
     {
         var sellers = await db.Sellers
             .Where(s => s.State == SellerState.Active)
-            .Select(s => new { s.Id, s.UserId, s.Name, s.Description, s.Slug, s.Industries, s.Stack })
+            .Select(s => new { s.Id, s.UserId, s.Name, s.Description, s.Slug, s.Industries, s.Stack, Verified = s.VerifiedAtUtc != null })
             .ToListAsync(cancellationToken);
 
         var products = await db.Products
@@ -37,7 +37,8 @@ public sealed class CompareModel(AilotDbContext db) : PageModel
                 pilots.Count(p => p.ExecutorUserId == s.UserId && p.Status == PilotStatus.Confirmed),
                 pilots.Count(p => p.ExecutorUserId == s.UserId),
                 s.Industries,
-                s.Stack))
+                s.Stack,
+                s.Verified))
             .OrderByDescending(m => m.ConfirmedPilots)
             .ThenByDescending(m => m.ProductCount)
             .Take(3)

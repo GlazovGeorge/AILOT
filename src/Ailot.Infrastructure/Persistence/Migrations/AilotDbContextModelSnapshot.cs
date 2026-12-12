@@ -961,6 +961,26 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<DateTime?>("KpiAcceptedByDataAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("KpiFactImportedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("KpiFactSource")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("KpiFactValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<int>("KpiThresholdDirection")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("KpiThresholdValue")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("MentorUserId")
                         .HasColumnType("text");
 

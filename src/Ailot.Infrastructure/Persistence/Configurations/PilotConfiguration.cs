@@ -30,6 +30,12 @@ internal sealed class PilotConfiguration : IEntityTypeConfiguration<Pilot>
         builder.Property(x => x.WarrantyDays).IsRequired();
         builder.Property(x => x.WarrantyEndsAtUtc);
         builder.Property(x => x.WarrantyClaimedAtUtc);
+        builder.Property(x => x.KpiFactValue).HasPrecision(18, 2);
+        builder.Property(x => x.KpiThresholdValue).HasPrecision(18, 2);
+        builder.Property(x => x.KpiThresholdDirection).IsRequired();
+        builder.Property(x => x.KpiFactSource).IsRequired();
+        builder.Property(x => x.KpiFactImportedAtUtc);
+        builder.Property(x => x.KpiAcceptedByDataAtUtc);
 
         // The cabinet lists pilots by executor and state; the card address is the identifier.
         builder.HasIndex(x => new { x.ExecutorUserId, x.Status });

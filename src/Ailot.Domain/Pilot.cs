@@ -9,6 +9,32 @@ public enum PilotStatus
     Failed,
 }
 
+/// <summary>Where the KPI fact came from.</summary>
+public enum KpiFactSource
+{
+    /// <summary>Факт не импортирован.</summary>
+    None,
+
+    /// <summary>Метрики внесены вручную.</summary>
+    Manual,
+
+    /// <summary>Метрики импортированы из CSV-файла.</summary>
+    Csv,
+
+    /// <summary>Метрики получены из API системы заказчика.</summary>
+    Api,
+}
+
+/// <summary>Direction of the agreed KPI threshold.</summary>
+public enum KpiDirection
+{
+    /// <summary>Не меньше порога (≥).</summary>
+    AtLeast,
+
+    /// <summary>Не больше порога (≤).</summary>
+    AtMost,
+}
+
 /// <summary>
 /// A micro-pilot of an executor: what is being tested, the agreed KPI, the executor and the state.
 /// The identifier is a random GUID generated in the constructor and also works as the public address.
@@ -206,12 +232,94 @@ public sealed class Pilot
 
     /// <summary>Warranty window after the confirmed pilot, in days; zero when the pilot has no warranty.</summary>
     public int WarrantyDays { get; private set; }
-
     /// <summary>End of the warranty window, UTC, if the warranty has started.</summary>
     public DateTime? WarrantyEndsAtUtc { get; private set; }
 
     /// <summary>Moment the customer claimed the warranty, UTC.</summary>
     public DateTime? WarrantyClaimedAtUtc { get; private set; }
+
+    /// <summary>KPI fact imported from the customer's data, if imported.</summary>
+    public decimal? KpiFactValue { get; private set; }
+
+    /// <summary>Agreed KPI threshold, if agreed.</summary>
+    public decimal? KpiThresholdValue { get; private set; }
+
+    /// <summary>Direction of the threshold comparison.</summary>
+    public KpiDirection KpiThresholdDirection { get; private set; } = KpiDirection.AtLeast;
+
+    /// <summary>Where the KPI fact came from.</summary>
+    public KpiFactSource KpiFactSource { get; private set; } = KpiFactSource.None;
+
+    /// <summary>Moment the KPI fact was imported, UTC.</summary>
+    public DateTime? KpiFactImportedAtUtc { get; private set; }
+
+    /// <summary>Moment both signatures were set from the imported data, UTC.</summary>
+    public DateTime? KpiAcceptedByDataAtUtc { get; private set; }
+
+    /// <summary>True when the imported fact meets the agreed threshold.</summary>
+    public bool IsKpiReached => KpiFactValue is { } fact
+        && KpiThresholdValue is { } threshold
+        && (KpiThresholdDirection == KpiDirection.AtLeast ? fact >= threshold : fact <= threshold);
+
+    /// <summary>Agrees the KPI threshold with its comparison direction.</summary>
+    public void SetKpiThreshold(decimal value, KpiDirection direction, DateTime updatedAtUtc)
+    {
+        if (value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), "KPI threshold cannot be negative.");
+        }
+
+        KpiThresholdValue = value;
+        KpiThresholdDirection = direction;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>Imports the KPI fact from the customer's data source.</summary>
+    public void ImportKpiFact(decimal value, KpiFactSource source, DateTime updatedAtUtc)
+    {
+        if (Status is not (PilotStatus.Running or PilotStatus.Confirmed))
+        {
+            throw new InvalidOperationException($"KPI fact can be imported only for a running or confirmed pilot; the pilot is {Status}.");
+        }
+
+        if (value < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(value), "KPI fact cannot be negative.");
+        }
+
+        if (source == KpiFactSource.None)
+        {
+            throw new ArgumentException("KPI fact source must be known.", nameof(source));
+        }
+
+        KpiFactValue = value;
+        KpiFactSource = source;
+        KpiFactImportedAtUtc = updatedAtUtc;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>
+    /// Auto acceptance by data: the imported fact meets the threshold, so both signatures are set from
+    /// the data source instead of being collected manually.
+    /// </summary>
+    public void AutoAcceptKpi(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Running)
+        {
+            throw new InvalidOperationException($"Only a running pilot can be accepted; the pilot is {Status}.");
+        }
+
+        if (!IsKpiReached)
+        {
+            throw new InvalidOperationException("The imported KPI fact does not meet the agreed threshold.");
+        }
+
+        CustomerConfirmedAtUtc = updatedAtUtc;
+        ExecutorConfirmedAtUtc = updatedAtUtc;
+        KpiAcceptedByDataAtUtc = updatedAtUtc;
+        Status = PilotStatus.Confirmed;
+        UpdatedAtUtc = updatedAtUtc;
+    }
 
     /// <summary>True when the pilot is confirmed and the warranty window is still open.</summary>
     public bool IsWarrantyActive(DateTime atUtc) =>

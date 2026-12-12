@@ -306,6 +306,21 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Messages of the bot dialog.</summary>
     public DbSet<BotMessage> BotMessages => Set<BotMessage>();
 
+    /// <summary>API clients of the executors.</summary>
+    public DbSet<ApiClient> ApiClients => Set<ApiClient>();
+
+    /// <summary>Webhook subscriptions of the API clients.</summary>
+    public DbSet<WebhookSubscription> WebhookSubscriptions => Set<WebhookSubscription>();
+
+    /// <summary>Deliveries of the webhook events.</summary>
+    public DbSet<WebhookDelivery> WebhookDeliveries => Set<WebhookDelivery>();
+
+    /// <summary>CRM connections of the platform.</summary>
+    public DbSet<CrmConnection> CrmConnections => Set<CrmConnection>();
+
+    /// <summary>Synchronization logs of the CRM connections.</summary>
+    public DbSet<CrmSyncLog> CrmSyncLogs => Set<CrmSyncLog>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

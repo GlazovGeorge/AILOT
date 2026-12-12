@@ -12,14 +12,17 @@
         {
             if (Model.IsBuyer)
             {
-                <div class="success-state" role="status">Почта подтверждена. Теперь можно войти.</div>
+                <div class="success-state" role="status">Почта подтверждена. Кабинет заказчика доступен после входа.</div>
                 <div class="card-actions">
-                    <a class="btn btn-primary" asp-page="/Account/Login">Войти</a>
+                    <a class="btn btn-primary" asp-page="/Account/Login" asp-route-returnUrl="/cabinet">Войти в кабинет заказчика</a>
                 </div>
             }
             else
             {
                 <div class="success-state" role="status">Почта подтверждена. Заявка передана владельцу на рассмотрение.</div>
+                <div class="card-actions">
+                    <a class="btn btn-secondary" asp-page="/Account/Login" asp-route-returnUrl="/cabinet">Войти</a>
+                </div>
             }
         }
         else

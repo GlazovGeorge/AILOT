@@ -11,7 +11,8 @@ namespace Ailot.Web.Pages.Account;
 [AllowAnonymous]
 [EnableRateLimiting("registration")]
 public class SignupModel(
-    IBuyerRegistrationService registrationService, IEmailSender emailSender, ISettingsStore settings, IReferralTracker referrals)
+    IBuyerRegistrationService registrationService, IEmailSender emailSender, ISettingsStore settings,
+    IReferralTracker referrals, IConfiguration configuration)
     : PageModel
 {
     private const string DefaultConsentText =
@@ -23,6 +24,14 @@ public class SignupModel(
     public bool Submitted { get; private set; }
 
     public string ConsentText { get; private set; } = DefaultConsentText;
+
+    /// <summary>
+    /// Ссылка подтверждения, показанная прямо на странице, когда почта на стенде не настроена:
+    /// заглушка <c>IEmailSender</c> только пишет в лог, письмо не уходит, а без подтверждения
+    /// покупатель не может войти — регистрация превращалась бы в тупик. Показывается только
+    /// созданной учётной записи и только при пустом <c>Email:Host</c>.
+    /// </summary>
+    public string? ConfirmationUrl { get; private set; }
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
@@ -72,12 +81,20 @@ public class SignupModel(
                 values: new { userId = result.UserId, token = result.EmailConfirmationToken },
                 protocol: Request.Scheme)!;
 
+            var emailConfigured = !string.IsNullOrWhiteSpace(configuration["Email:Host"]);
             await emailSender.SendAsync(
                 Input.Email,
                 "Подтвердите почту",
                 $"<p>Чтобы подтвердить почту и войти в личный кабинет, перейдите по ссылке:</p>"
                     + $"<p><a href=\"{confirmationUrl}\">{confirmationUrl}</a></p>",
                 cancellationToken);
+
+            // Почта на стенде не настроена — письмо не ушло, ссылку показываем на странице:
+            // иначе подтверждение недоступно и регистрация упирается в тупик.
+            if (!emailConfigured)
+            {
+                ConfirmationUrl = confirmationUrl;
+            }
         }
 
         // Тот же ответ, если адрес уже занят — анти-энумерация; вызывающий не отличит один случай от другого.

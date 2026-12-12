@@ -27,20 +27,25 @@
 
     // Рабочие разделы верхнего уровня — крупнее и контрастнее подпунктов групп, как в консоли.
     var primaryLinks = customerCabinet
-        ? new (string Text, string Url)[] { ("Обзор", "/cabinet/customer") }
+        ? new (string Text, string Url)[]
+        {
+            ("Обзор", "/cabinet/customer"),
+            ("Мои заявки", "/cabinet/customer/orders"),
+            ("Профиль", "/cabinet/customer/profile"),
+        }
         : new (string Text, string Url)[]
         {
             ("Обзор", "/cabinet"),
             ("Решения", "/cabinet/products"),
             ("Заявки", "/cabinet/orders"),
+            ("Профиль", "/cabinet/profile"),
         };
 
     var navGroups = customerCabinet
         ? new (string Label, (string Text, string Url)[] Items)[]
         {
-            ("Пилоты и документы", new[] { ("Пилоты", "/cabinet/customer/pilots"), ("Документы", "/cabinet/customer/documents") }),
-            ("Мои отзывы и вопросы", new[] { ("Отзывы", "/cabinet/customer/reviews"), ("Вопросы", "/cabinet/customer/questions") }),
-            ("Профиль", new[] { ("Настройки профиля", "/cabinet/customer/profile") }),
+            ("Пилоты и документы", new[] { ("Пилоты и оплаты", "/cabinet/customer/pilots"), ("Документы", "/cabinet/customer/documents") }),
+            ("Отзывы и вопросы", new[] { ("Мои отзывы", "/cabinet/customer/reviews"), ("Мои вопросы", "/cabinet/customer/questions") }),
         }
         : new (string Label, (string Text, string Url)[] Items)[]
         {
@@ -48,7 +53,6 @@
             ("Развитие", new[] { ("Диагностики", "/cabinet/diagnostics"), ("Микрозадачи", "/cabinet/microtasks"), ("Наставничество", "/cabinet/mentor") }),
             ("Репутация", new[] { ("Отзывы", "/cabinet/reviews"), ("Вопросы", "/cabinet/questions") }),
             ("Продвижение", new[] { ("Акции", "/cabinet/promotions"), ("Промокоды", "/cabinet/promo-codes") }),
-            ("Профиль", new[] { ("Профиль разработчика", "/cabinet/profile") }),
         };
 
     var profileUrl = customerCabinet ? "/cabinet/customer/profile" : "/cabinet/profile";
@@ -114,6 +118,11 @@
                         <a class="cabinet-topbar-link" href="/cabinet/customer">Кабинет заказчика</a>
                     }
                     <a class="cabinet-topbar-link" href="/catalog">Каталог решений</a>
+                    @* Выход — видимой кнопкой вне выпадающего профиля: в кабинете он должен
+                       находиться сразу, а не только после раскрытия меню учётной записи. *@
+                    <form method="post" asp-page="/Account/Logout" class="cabinet-topbar-logout">
+                        <button type="submit" class="btn btn-secondary">Выйти</button>
+                    </form>
                     <details class="cabinet-topbar-profile">
                         <summary>@displayName</summary>
                         <div class="cabinet-topbar-profile-body">

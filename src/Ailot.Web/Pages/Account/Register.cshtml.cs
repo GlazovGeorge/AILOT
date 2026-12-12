@@ -10,13 +10,22 @@ namespace Ailot.Web.Pages.Account;
 
 [AllowAnonymous]
 [EnableRateLimiting("registration")]
-public class RegisterModel(ISellerRegistrationService registrationService, IEmailSender emailSender, IReferralTracker referrals)
+public class RegisterModel(
+    ISellerRegistrationService registrationService, IEmailSender emailSender, IReferralTracker referrals,
+    IConfiguration configuration)
     : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
 
     public bool Submitted { get; private set; }
+
+    /// <summary>
+    /// Ссылка подтверждения, показанная прямо на странице, когда почта на стенде не настроена:
+    /// заглушка <c>IEmailSender</c> пишет только в лог, письма нет. Показывается только созданной
+    /// учётной записи и только при пустом <c>Email:Host</c>.
+    /// </summary>
+    public string? ConfirmationUrl { get; private set; }
 
     public void OnGet()
     {
@@ -65,6 +74,12 @@ public class RegisterModel(ISellerRegistrationService registrationService, IEmai
                 $"<p>Чтобы подтвердить почту и отправить заявку на рассмотрение, перейдите по ссылке:</p>"
                     + $"<p><a href=\"{confirmationUrl}\">{confirmationUrl}</a></p>",
                 cancellationToken);
+
+            // Без SMTP письмо не уходит — ссылка показывается на странице, иначе заявку не подтвердить.
+            if (string.IsNullOrWhiteSpace(configuration["Email:Host"]))
+            {
+                ConfirmationUrl = confirmationUrl;
+            }
         }
 
         // Тот же ответ, если адрес уже занят — анти-энумерация; вызывающий не отличит один случай от другого.

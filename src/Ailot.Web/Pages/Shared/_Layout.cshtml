@@ -82,6 +82,22 @@
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
     <partial name="_DesignTokens" />
+    @* Выход из публичной шапки — видимая кнопка для вошедших: раньше выход был спрятан в меню
+       кабинета/консоли, и владелец не находил его на витрине. Стили локальны для каркаса
+       (site.css — общий словарь витрины и не правится ради одной кнопки). *@
+    <style>
+        .header-account { display: flex; align-items: center; gap: 8px; }
+        @@media (min-width: 900px) { .header-account { order: 10; } }
+        .header-logout { margin: 0; }
+        .header-logout button {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-width: 44px; min-height: 44px; padding: 0 12px;
+            border: 1px solid var(--line); background: transparent; color: var(--ink); cursor: pointer;
+            font-family: var(--font-mono); font-size: 11px;
+            letter-spacing: calc(.08em * var(--label-spread)); text-transform: uppercase;
+        }
+        .header-logout button:hover { border-color: var(--accent); color: var(--accent-ink); }
+    </style>
 </head>
 <body class="@ViewData["BodyClass"]">
     <a class="skip-link" href="#main-content">К содержимому</a>
@@ -107,10 +123,18 @@
                 <svg class="icon icon-close" aria-hidden="true" focusable="false"><use href="/img/icons.svg#close"></use></svg>
                 <span class="header-label">Меню</span>
             </button>
-            <a class="header-cart" href="/cabinet">
-                <svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg>
-                <span class="header-label">Кабинет</span>
-            </a>
+            <div class="header-account">
+                <a class="header-cart" href="/cabinet">
+                    <svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg>
+                    <span class="header-label">Кабинет</span>
+                </a>
+                @if (Context.User.Identity?.IsAuthenticated == true)
+                {
+                    <form method="post" asp-page="/Account/Logout" class="header-logout">
+                        <button type="submit">Выйти</button>
+                    </form>
+                }
+            </div>
             <div class="header-panel" id="site-nav" data-nav-panel>
                 <nav class="main-nav" aria-label="Разделы">
                     <a asp-page="/Index" aria-current="@NavCurrent("/")">Главная</a>

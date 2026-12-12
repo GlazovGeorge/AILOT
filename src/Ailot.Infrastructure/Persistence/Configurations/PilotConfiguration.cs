@@ -38,6 +38,7 @@ internal sealed class PilotConfiguration : IEntityTypeConfiguration<Pilot>
         builder.Property(x => x.KpiAcceptedByDataAtUtc);
         builder.Property(x => x.PlaybookCode).HasMaxLength(Pilot.PlaybookCodeMaxLength);
         builder.Property(x => x.PlaybookAppliedAtUtc);
+        builder.Property(x => x.SyntheticDatasetCode).HasMaxLength(Pilot.SyntheticDatasetCodeMaxLength);
 
         // The cabinet lists pilots by executor and state; the card address is the identifier.
         builder.HasIndex(x => new { x.ExecutorUserId, x.Status });

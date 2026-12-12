@@ -265,6 +265,37 @@ public sealed class Pilot
     /// <summary>Moment the playbook was applied, UTC.</summary>
     public DateTime? PlaybookAppliedAtUtc { get; private set; }
 
+    /// <summary>Width of the <c>SyntheticDatasetCode</c> column.</summary>
+    public const int SyntheticDatasetCodeMaxLength = 40;
+
+    /// <summary>Code of the synthetic dataset chosen for the pilot demo, if any.</summary>
+    public string? SyntheticDatasetCode { get; private set; }
+
+    /// <summary>
+    /// Chooses the synthetic dataset for the pilot demo: the pilot runs on anonymized rows instead of
+    /// the customer's data until the customer connects its own source.
+    /// </summary>
+    public void ChooseSyntheticDataset(string code, DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Draft)
+        {
+            throw new InvalidOperationException($"The dataset is chosen before the pilot starts; the pilot is {Status}.");
+        }
+
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new ArgumentException("Dataset code cannot be empty.", nameof(code));
+        }
+
+        if (code.Length > SyntheticDatasetCodeMaxLength)
+        {
+            throw new ArgumentException($"Dataset code cannot be longer than {SyntheticDatasetCodeMaxLength} characters.", nameof(code));
+        }
+
+        SyntheticDatasetCode = code.Trim();
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
     /// <summary>
     /// Starts a new pilot from an implementation playbook: the template brings the stages, the roles
     /// and the artifacts of the rollout, the pilot keeps the code of the template it came from.

@@ -99,6 +99,24 @@
             <div class="sys-kv"><span class="k">Этапы</span><span class="v">@pilot.StagesDone из @Ailot.Domain.Pilot.StageCount</span></div>
             <div class="sys-prog" style="margin:8px 0"><div class="fill" style="width:@(pilot.StagesDone * 100 / Ailot.Domain.Pilot.StageCount)%"></div></div>
             <div class="sys-kv"><span class="k">Оплата</span><span class="v">@(escrow is null ? "эскроу не создан" : "эскроу до подтверждения KPI")</span></div>
+            <div class="sys-kv"><span class="k">Демо-данные</span><span class="v">@(Model.ChosenDataset is null ? "не выбраны" : $"{Model.ChosenDataset.Title} · {Model.SyntheticDatasetRows} строк")</span></div>
+            @if (pilot.Status == Ailot.Domain.PilotStatus.Draft)
+            {
+                <form method="post" asp-page-handler="ChooseDataset" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:8px">
+                    <input type="hidden" name="id" value="@pilot.Id" />
+                    <div class="sys-field" style="margin:0;min-width:220px">
+                        <label class="sys-b sys-small">Набор для демо</label>
+                        <select name="datasetCode" class="sys-input">
+                            @foreach (var dataset in Model.Datasets)
+                            {
+                                <option value="@dataset.Code" selected="@(pilot.SyntheticDatasetCode == dataset.Code)">@dataset.Title</option>
+                            }
+                        </select>
+                    </div>
+                    <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Выбрать набор данных</button>
+                    <a class="sys-btn sys-btn-ghost sys-btn-sm" href="/Test/Synthetic">Библиотека</a>
+                </form>
+            }
         </div>
         <div class="sys-card" style="margin-top:16px">
             <div class="sys-sub" style="margin-bottom:8px">Сроки площадки (SLA)</div>

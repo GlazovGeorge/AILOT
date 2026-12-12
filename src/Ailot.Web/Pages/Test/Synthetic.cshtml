@@ -1,0 +1,51 @@
+@page
+@model Ailot.Web.Pages.Test.SyntheticModel
+@{
+    ViewData["Title"] = "Синтетические данные — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Синтетические данные</span>
+        <span class="sys-tag sys-tag-ex">обезличенные наборы</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Наборы для демо и обучения</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Данные сгенерированы площадкой: это не данные заказчика. Скачивайте CSV или выбирайте набор для черновика пилота — в карточке пилота есть поле «Демо-данные».</div>
+    @foreach (var item in Model.Items)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@item.Dataset.Title</div>
+                <span class="sys-chip">@item.Dataset.Code · строк: @Model.Rows</span>
+            </div>
+            <div class="sys-small sys-muted" style="margin-bottom:12px">@item.Dataset.Description</div>
+            <div style="overflow-x:auto;margin-bottom:12px">
+                <table style="width:100%;border-collapse:collapse;font-size:13px">
+                    <thead>
+                        <tr>
+                            @foreach (var column in item.Dataset.Columns)
+                            {
+                                <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">@column</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in item.Preview)
+                        {
+                            <tr>
+                                @foreach (var cell in row)
+                                {
+                                    <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cell</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="sys-actions">
+                <a class="sys-btn sys-btn-sec sys-btn-sm" asp-page-handler="Download" asp-route-code="@item.Dataset.Code">Скачать CSV (@Model.Rows строк)</a>
+                <a class="sys-btn sys-btn-sec sys-btn-sm" href="/Test/Pilot">Выбрать для черновика пилота</a>
+            </div>
+        </div>
+    }
+    <div class="sys-small sys-faint">Наборы детерминированы: один и тот же код даёт одни и те же строки. Данные не содержат персональных данных и не связаны с реальными компаниями.</div>
+</section>

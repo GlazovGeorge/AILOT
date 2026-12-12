@@ -28,6 +28,28 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Warranty window after the confirmed pilot, a platform setting.</summary>
     public int WarrantyDays { get; private set; }
 
+    /// <summary>Synthetic datasets available for the demo.</summary>
+    public IReadOnlyList<SyntheticDataset> Datasets { get; private set; } = [];
+
+    /// <summary>Number of rows in a synthetic dataset, a platform setting.</summary>
+    public int SyntheticDatasetRows { get; private set; } = 40;
+
+    /// <summary>Synthetic dataset chosen for the pilot, if any.</summary>
+    public SyntheticDataset? ChosenDataset => SyntheticDatasets.Find(Pilot?.SyntheticDatasetCode);
+
+    /// <summary>Chooses the synthetic dataset for the demo of a draft pilot.</summary>
+    public async Task<IActionResult> OnPostChooseDatasetAsync(Guid id, string datasetCode, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.Status == PilotStatus.Draft && SyntheticDatasets.Find(datasetCode) is not null)
+        {
+            pilot.ChooseSyntheticDataset(datasetCode, DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage("/Test/Pilot", new { pilotId = id });
+    }
+
     /// <summary>True when the running pilot is older than the agreed SLA.</summary>
     public bool IsOverdue { get; private set; }
 
@@ -483,6 +505,8 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         SlaPilotDays = configuration.GetValue("Platform:SlaPilotDays", 21);
         SlaPayoutDays = configuration.GetValue("Platform:SlaPayoutDays", 3);
         WarrantyDays = configuration.GetValue("Platform:WarrantyDays", 30);
+        Datasets = SyntheticDatasets.All;
+        SyntheticDatasetRows = configuration.GetValue("Platform:SyntheticDatasetRows", 40);
         KpiTemplates = configuration.GetSection("KpiTemplates").GetChildren()
             .Select(s => (s["Metric"] ?? string.Empty, s["Threshold"] ?? string.Empty))
             .Where(s => s.Item1.Length > 0)

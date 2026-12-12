@@ -94,6 +94,13 @@
             {
                 <div class="sys-small" style="color:var(--sys-bad);font-weight:600;margin-top:8px">Просрочка: пилот идёт дольше согласованного срока</div>
             }
+        <div class="sys-card" style="margin-top:16px">
+            <div class="sys-sub" style="margin-bottom:8px">Библиотека KPI-шаблонов</div>
+            @foreach (var template in Model.KpiTemplates)
+            {
+                <div class="sys-kv"><span class="k">@template.Metric</span><span class="v">@template.Threshold</span></div>
+            }
+        </div>
 @*keep*@
         </div>
         @if (pilot.MentorUserId is not null)

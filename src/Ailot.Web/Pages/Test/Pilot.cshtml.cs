@@ -24,11 +24,18 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>True when the running pilot is older than the agreed SLA.</summary>
     public bool IsOverdue { get; private set; }
 
+    /// <summary>KPI templates of the platform: ready metrics with thresholds, a settings list.</summary>
+    public IReadOnlyList<(string Metric, string Threshold)> KpiTemplates { get; private set; } = [];
+
     public async Task OnGetAsync(CancellationToken cancellationToken)
     {
         SlaAnswerHours = configuration.GetValue("Platform:SlaAnswerHours", 24);
         SlaPilotDays = configuration.GetValue("Platform:SlaPilotDays", 21);
         SlaPayoutDays = configuration.GetValue("Platform:SlaPayoutDays", 3);
+        KpiTemplates = configuration.GetSection("KpiTemplates").GetChildren()
+            .Select(s => (s["Metric"] ?? string.Empty, s["Threshold"] ?? string.Empty))
+            .Where(s => s.Item1.Length > 0)
+            .ToList();
 
         // The actionable pilot first: the running one (stage controls), then a draft (payment), then the newest.
         Pilot = await db.Pilots

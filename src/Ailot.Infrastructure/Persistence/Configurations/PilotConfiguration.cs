@@ -27,6 +27,9 @@ internal sealed class PilotConfiguration : IEntityTypeConfiguration<Pilot>
 
         builder.Property(x => x.CreatedAtUtc).IsRequired();
         builder.Property(x => x.UpdatedAtUtc).IsRequired();
+        builder.Property(x => x.WarrantyDays).IsRequired();
+        builder.Property(x => x.WarrantyEndsAtUtc);
+        builder.Property(x => x.WarrantyClaimedAtUtc);
 
         // The cabinet lists pilots by executor and state; the card address is the identifier.
         builder.HasIndex(x => new { x.ExecutorUserId, x.Status });

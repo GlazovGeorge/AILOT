@@ -204,6 +204,62 @@ public sealed class Pilot
         UpdatedAtUtc = updatedAtUtc;
     }
 
+    /// <summary>Warranty window after the confirmed pilot, in days; zero when the pilot has no warranty.</summary>
+    public int WarrantyDays { get; private set; }
+
+    /// <summary>End of the warranty window, UTC, if the warranty has started.</summary>
+    public DateTime? WarrantyEndsAtUtc { get; private set; }
+
+    /// <summary>Moment the customer claimed the warranty, UTC.</summary>
+    public DateTime? WarrantyClaimedAtUtc { get; private set; }
+
+    /// <summary>True when the pilot is confirmed and the warranty window is still open.</summary>
+    public bool IsWarrantyActive(DateTime atUtc) =>
+        Status == PilotStatus.Confirmed && WarrantyEndsAtUtc is not null && WarrantyEndsAtUtc > atUtc;
+
+    /// <summary>
+    /// Starts the warranty window of a confirmed pilot: during the window the executor has to bring
+    /// the result to the agreed KPI.
+    /// </summary>
+    public void StartWarranty(int days, DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Confirmed)
+        {
+            throw new InvalidOperationException($"The warranty starts only after the result is confirmed; the pilot is {Status}.");
+        }
+
+        if (days is <= 0 or > 365)
+        {
+            throw new ArgumentOutOfRangeException(nameof(days), "Warranty must last from 1 to 365 days.");
+        }
+
+        WarrantyDays = days;
+        WarrantyEndsAtUtc = updatedAtUtc.AddDays(days);
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
+    /// <summary>The customer claims the warranty: the executor must bring the result to the agreed KPI.</summary>
+    public void ClaimWarranty(DateTime updatedAtUtc)
+    {
+        if (Status != PilotStatus.Confirmed || WarrantyEndsAtUtc is null)
+        {
+            throw new InvalidOperationException("There is no warranty to claim: the pilot is not confirmed or has no warranty.");
+        }
+
+        if (updatedAtUtc > WarrantyEndsAtUtc.Value)
+        {
+            throw new InvalidOperationException("The warranty window is over.");
+        }
+
+        if (WarrantyClaimedAtUtc is not null)
+        {
+            throw new InvalidOperationException("The warranty is already claimed.");
+        }
+
+        WarrantyClaimedAtUtc = updatedAtUtc;
+        UpdatedAtUtc = updatedAtUtc;
+    }
+
     private void CompleteWhenBothSigned(DateTime updatedAtUtc)
     {
         if (CustomerConfirmedAtUtc is not null && ExecutorConfirmedAtUtc is not null)

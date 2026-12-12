@@ -1,6 +1,7 @@
 using Ailot.Domain;
 using Ailot.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Ailot.Infrastructure.Catalog;
@@ -14,9 +15,11 @@ public static class PilotSeeder
     public static async Task SeedAsync(IServiceProvider services, CancellationToken cancellationToken = default)
     {
         var db = services.GetRequiredService<AilotDbContext>();
+        var configuration = services.GetRequiredService<IConfiguration>();
         if (await db.Pilots.AnyAsync(cancellationToken))
         {
             await EnsureDraftPilotAsync(db, cancellationToken);
+            await EnsureWarrantyAsync(db, configuration, cancellationToken);
             return;
         }
 
@@ -39,6 +42,36 @@ public static class PilotSeeder
             new ConfirmedCase("Авторазбор заявок в CRM", "Точность маршрутизации 92 %", "3 недели", userId, now),
             new ConfirmedCase("ИИ-ассистент поддержки", "Время ответа −40 %", "2 недели", userId, now));
         await db.SaveChangesAsync(cancellationToken);
+        await EnsureWarrantyAsync(db, configuration, cancellationToken);
+    }
+
+    /// <summary>
+    /// Gives the confirmed pilots the warranty window from the platform settings: during the window
+    /// the executor has to bring the result to the agreed KPI.
+    /// </summary>
+    private static async Task EnsureWarrantyAsync(
+        AilotDbContext db,
+        IConfiguration configuration,
+        CancellationToken cancellationToken)
+    {
+        var warrantyDays = configuration.GetValue("Platform:WarrantyDays", 30);
+        if (warrantyDays <= 0)
+        {
+            return;
+        }
+
+        var confirmed = await db.Pilots
+            .Where(p => p.Status == PilotStatus.Confirmed && p.WarrantyEndsAtUtc == null)
+            .ToListAsync(cancellationToken);
+        foreach (var pilot in confirmed)
+        {
+            pilot.StartWarranty(warrantyDays, pilot.CustomerConfirmedAtUtc ?? pilot.UpdatedAtUtc);
+        }
+
+        if (confirmed.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
     }
 
     /// <summary>

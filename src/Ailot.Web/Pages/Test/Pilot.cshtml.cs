@@ -25,6 +25,9 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     /// <summary>Agreed payout SLA in days, a platform setting.</summary>
     public int SlaPayoutDays { get; private set; }
 
+    /// <summary>Warranty window after the confirmed pilot, a platform setting.</summary>
+    public int WarrantyDays { get; private set; }
+
     /// <summary>True when the running pilot is older than the agreed SLA.</summary>
     public bool IsOverdue { get; private set; }
 
@@ -419,6 +422,18 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
             .Include(e => e.Milestones)
             .FirstOrDefaultAsync(e => e.PilotId == pilotId, cancellationToken);
 
+    /// <summary>The actionable pilot first: the running one, then a draft (payment), then the newest.</summary>
+    private async Task<Pilot?> PickDefaultPilotAsync(CancellationToken cancellationToken) =>
+        await db.Pilots
+            .Where(p => p.Status == PilotStatus.Running)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken)
+        ?? await db.Pilots
+            .Where(p => p.Status == PilotStatus.Draft)
+            .OrderByDescending(p => p.CreatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken)
+        ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+
     private async Task<string> LoadExecutorNameAsync(CancellationToken cancellationToken) =>
         await db.Sellers
             .OrderBy(s => s.Name)
@@ -462,26 +477,20 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         return RedirectToPage("/Test/Pilot");
     }
 
-    public async Task OnGetAsync(CancellationToken cancellationToken)
+    public async Task OnGetAsync(Guid? pilotId, CancellationToken cancellationToken)
     {
         SlaAnswerHours = configuration.GetValue("Platform:SlaAnswerHours", 24);
         SlaPilotDays = configuration.GetValue("Platform:SlaPilotDays", 21);
         SlaPayoutDays = configuration.GetValue("Platform:SlaPayoutDays", 3);
+        WarrantyDays = configuration.GetValue("Platform:WarrantyDays", 30);
         KpiTemplates = configuration.GetSection("KpiTemplates").GetChildren()
             .Select(s => (s["Metric"] ?? string.Empty, s["Threshold"] ?? string.Empty))
             .Where(s => s.Item1.Length > 0)
             .ToList();
 
-        // The actionable pilot first: the running one (stage controls), then a draft (payment), then the newest.
-        Pilot = await db.Pilots
-            .Where(p => p.Status == PilotStatus.Running)
-            .OrderByDescending(p => p.CreatedAtUtc)
-            .FirstOrDefaultAsync(cancellationToken)
-            ?? await db.Pilots
-                .Where(p => p.Status == PilotStatus.Draft)
-                .OrderByDescending(p => p.CreatedAtUtc)
-                .FirstOrDefaultAsync(cancellationToken)
-            ?? await db.Pilots.OrderByDescending(p => p.CreatedAtUtc).FirstOrDefaultAsync(cancellationToken);
+        Pilot = pilotId is { } requested
+            ? await db.Pilots.FirstOrDefaultAsync(p => p.Id == requested, cancellationToken)
+            : await PickDefaultPilotAsync(cancellationToken);
 
         IsOverdue = Pilot is not null
             && Pilot.Status == PilotStatus.Running
@@ -530,17 +539,37 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
         return RedirectToPage("/Test/Pilot");
     }
 
-    /// <summary>Running → confirmed: both sides have confirmed the KPI result.</summary>
+    /// <summary>Running → confirmed: both sides have confirmed the KPI result; the warranty starts.</summary>
     public async Task<IActionResult> OnPostConfirmAsync(Guid id, CancellationToken cancellationToken)
     {
         var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
         if (pilot is not null && pilot.Status == PilotStatus.Running)
         {
             pilot.Confirm(DateTime.UtcNow);
+            var warrantyDays = configuration.GetValue("Platform:WarrantyDays", 30);
+            if (warrantyDays > 0 && pilot.WarrantyEndsAtUtc is null)
+            {
+                pilot.StartWarranty(warrantyDays, DateTime.UtcNow);
+            }
+
             await db.SaveChangesAsync(cancellationToken);
         }
 
         return RedirectToPage("/Test/Pilot");
+    }
+
+    /// <summary>The customer claims the warranty: the executor has to bring the result to the agreed KPI.</summary>
+    public async Task<IActionResult> OnPostClaimWarrantyAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var pilot = await db.Pilots.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
+        if (pilot is not null && pilot.WarrantyEndsAtUtc is not null && pilot.WarrantyClaimedAtUtc is null
+            && pilot.WarrantyEndsAtUtc > DateTime.UtcNow)
+        {
+            pilot.ClaimWarranty(DateTime.UtcNow);
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        return RedirectToPage();
     }
 
     /// <summary>

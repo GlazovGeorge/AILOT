@@ -127,6 +127,34 @@
             }
         </div>
         <div class="sys-card" style="margin-top:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">Гарантийный период</div>
+                <span class="sys-small sys-faint">@Model.WarrantyDays дн. по настройке площадки</span>
+            </div>
+            @if (pilot.WarrantyEndsAtUtc is null)
+            {
+                <div class="sys-small sys-muted">Гарантия начнётся после подтверждения KPI: в этот срок исполнитель обязан довести результат до согласованной метрики.</div>
+            }
+            else
+            {
+                <div class="sys-kv"><span class="k">Срок гарантии</span><span class="v">@pilot.WarrantyDays дн.</span></div>
+                <div class="sys-kv"><span class="k">Действует до</span><span class="v">@pilot.WarrantyEndsAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+                <div class="sys-kv"><span class="k">Состояние</span><span class="v">@(pilot.WarrantyClaimedAtUtc is not null ? "предъявлена" : pilot.IsWarrantyActive(DateTime.UtcNow) ? "активна" : "истекла")</span></div>
+                @if (pilot.WarrantyClaimedAtUtc is not null)
+                {
+                    <div class="sys-small" style="color:var(--sys-ok);font-weight:600;margin-top:8px">Обращение по гарантии от @pilot.WarrantyClaimedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm"): исполнитель обязан довести результат до KPI.</div>
+                }
+                else if (pilot.IsWarrantyActive(DateTime.UtcNow))
+                {
+                    <form method="post" asp-page-handler="ClaimWarranty" style="margin-top:8px">
+                        <input type="hidden" name="id" value="@pilot.Id" />
+                        <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Обратиться по гарантии</button>
+                    </form>
+                }
+                <div class="sys-small sys-faint" style="margin-top:8px">Гарантия — обязательство исполнителя довести результат до KPI в согласованный срок; при споре деньги остаются в эскроу до решения оператора.</div>
+            }
+        </div>
+        <div class="sys-card" style="margin-top:16px">
             <div class="sys-sub" style="margin-bottom:8px">Расчёт комиссии</div>
             <div class="sys-kv"><span class="k">Сумма пилота</span><span class="v sys-money">@((Model.PilotAmountKopecks / 100).ToString("N0")) ₽</span></div>
             <div class="sys-kv"><span class="k">Комиссия платформы (@Model.CommissionPercent %)</span><span class="v">@((Model.CommissionKopecks / 100).ToString("N0")) ₽</span></div>

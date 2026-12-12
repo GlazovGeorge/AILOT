@@ -118,7 +118,8 @@ public sealed class ModernDesignTests
         Assert.Contains("data-analyst-save=\"signup\"", markup);
         Assert.Contains("product.problemTitle === item.title", script);
         Assert.Contains("/?handler=SaveAnalyst", script);
-        Assert.Contains("!analystAccount.bonusAvailable", script);
+        Assert.Contains("analystAccount.bonusAvailable && !analystAccount.authenticated", script);
+        Assert.Contains("data-analyst-compact", markup);
     }
 
     [Fact]

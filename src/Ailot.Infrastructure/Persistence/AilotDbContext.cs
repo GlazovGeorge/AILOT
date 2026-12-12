@@ -273,6 +273,18 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Deals attributed to the visits.</summary>
     public DbSet<AttributionDeal> AttributionDeals => Set<AttributionDeal>();
 
+    /// <summary>A/B experiments of the landings and the messages.</summary>
+    public DbSet<AbExperiment> AbExperiments => Set<AbExperiment>();
+
+    /// <summary>Events of the A/B experiments.</summary>
+    public DbSet<AbEvent> AbEvents => Set<AbEvent>();
+
+    /// <summary>Subscribers of the industry digest.</summary>
+    public DbSet<DigestSubscriber> DigestSubscribers => Set<DigestSubscriber>();
+
+    /// <summary>Issues of the industry digest.</summary>
+    public DbSet<DigestIssue> DigestIssues => Set<DigestIssue>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

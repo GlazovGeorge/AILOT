@@ -1,0 +1,100 @@
+@page
+@model Ailot.Web.Pages.Test.DigestModel
+@{
+    ViewData["Title"] = "Дайджест по отрасли — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Дайджест</span>
+        <span class="sys-tag sys-tag-ex">новые решения по отрасли</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Рассылка по отрасли</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Подписка на дайджест отрасли, отписка в кабинете и сборка выпуска из новых решений, подтверждённых кейсов и гайдов.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписаться</div>
+        <form method="post" asp-page-handler="Subscribe" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:240px">
+                <label class="sys-b sys-small">Почта</label>
+                <input asp-for="SubEmail" class="sys-input" placeholder="buyer@company.ru" />
+            </div>
+            <div class="sys-field" style="margin:0;min-width:240px">
+                <label class="sys-b sys-small">Отрасль</label>
+                <input asp-for="SubIndustry" class="sys-input" list="digestIndustries" />
+                <datalist id="digestIndustries">
+                    @foreach (var industry in Model.Industries)
+                    {
+                        <option value="@industry"></option>
+                    }
+                </datalist>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Подписаться</button>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Подписчики</div>
+        @if (Model.Subscribers.Count == 0)
+        {
+            <div class="sys-small sys-muted">Подписчиков пока нет.</div>
+        }
+        @foreach (var subscriber in Model.Subscribers)
+        {
+            <div class="sys-kv">
+                <span class="k">@subscriber.Email · @subscriber.Industry<div class="sys-small sys-faint">@(subscriber.IsActive ? "подписан" : "отписан" + (subscriber.UnsubscribedAtUtc is null ? string.Empty : " " + subscriber.UnsubscribedAtUtc.Value.ToLocalTime().ToString("dd.MM.yyyy")))</div></span>
+                <span class="v">
+                    @if (subscriber.IsActive)
+                    {
+                        <form method="post" asp-page-handler="Unsubscribe" style="display:inline">
+                            <input type="hidden" name="subscriberId" value="@subscriber.Id" />
+                            <button class="sys-btn sys-btn-ghost sys-btn-sm" type="submit">Отписаться</button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form method="post" asp-page-handler="Resubscribe" style="display:inline">
+                            <input type="hidden" name="subscriberId" value="@subscriber.Id" />
+                            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Подписать снова</button>
+                        </form>
+                    }
+                </span>
+            </div>
+        }
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Собрать выпуск</div>
+        <form method="post" asp-page-handler="Compose" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:280px">
+                <label class="sys-b sys-small">Отрасль выпуска</label>
+                <select asp-for="IssueIndustry" class="sys-input">
+                    <option value="">все отрасли</option>
+                    @foreach (var industry in Model.Industries)
+                    {
+                        <option value="@industry">@industry</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Собрать и отправить дайджест</button>
+        </form>
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Выпуски</div>
+        @foreach (var issue in Model.Issues)
+        {
+            <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                <div class="sys-spread" style="margin-bottom:4px">
+                    <div class="sys-b">@issue.Title</div>
+                    <span class="sys-chip">получателей: @issue.Recipients · @issue.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</span>
+                </div>
+                <div class="sys-small sys-muted" style="white-space:pre-wrap">@issue.Content</div>
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">Дайджест демонстрационный: письма не отправляются, выпуски собираются из данных площадки; получатели — активные подписчики отрасли.</div>
+</section>

@@ -534,6 +534,7 @@ using (var scope = app.Services.CreateScope())
     await PartnersSeeder.SeedAsync(scope.ServiceProvider);
     await AnalyticsSeeder.SeedAsync(scope.ServiceProvider);
     await MarketingSeeder.SeedAsync(scope.ServiceProvider);
+    await LandingDigestSeeder.SeedAsync(scope.ServiceProvider);
     await PilotDocumentSeeder.SeedAsync(scope.ServiceProvider);
 
     // Идемпотентно: после первого прогона непривязанных заказов не остаётся (индекс на

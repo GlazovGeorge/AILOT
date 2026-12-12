@@ -1,0 +1,98 @@
+@page
+@model Ailot.Web.Pages.Test.ComplianceModel
+@{
+    ViewData["Title"] = "Compliance-требования — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Compliance-библиотека</span>
+        <span class="sys-tag sys-tag-ex">152-ФЗ и отраслевые регуляторы</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Требования и соответствие решений</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Библиотека норм и отметки соответствия у решений: соответствует, частично, не соответствует. Отметка появляется и в публичной карточке решения.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread">
+            <span class="sys-small">Соответствует: <strong>@Model.CompliantCount</strong></span>
+            <span class="sys-small">Частично: <strong>@Model.PartialCount</strong></span>
+            <span class="sys-small">Не соответствует: <strong>@Model.NotCompliantCount</strong></span>
+            <span class="sys-small">Требований: <strong>@Model.Requirements.Count</strong></span>
+        </div>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Отметить соответствие</div>
+        <form method="post" asp-page-handler="Save" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:220px">
+                <label class="sys-b sys-small">Решение</label>
+                <select asp-for="SelectedProductId" class="sys-input">
+                    @foreach (var row in Model.Solutions)
+                    {
+                        <option value="@row.Product.Id">@row.Product.Name</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:280px">
+                <label class="sys-b sys-small">Требование</label>
+                <select asp-for="SelectedRequirementId" class="sys-input">
+                    @foreach (var requirement in Model.Requirements)
+                    {
+                        <option value="@requirement.Id">@requirement.Code — @requirement.Title</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:170px">
+                <label class="sys-b sys-small">Статус</label>
+                <select asp-for="SelectedStatus" class="sys-input">
+                    <option value="Compliant">соответствует</option>
+                    <option value="Partial">частично</option>
+                    <option value="NotCompliant">не соответствует</option>
+                    <option value="Unknown">не проверено</option>
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Сохранить отметку</button>
+        </form>
+    </div>
+    @foreach (var requirement in Model.Requirements)
+    {
+        <div class="sys-card" style="margin-bottom:12px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">@requirement.Code · @requirement.Title</div>
+                <span class="sys-chip">@requirement.Regulator@(string.IsNullOrWhiteSpace(requirement.Industry) ? string.Empty : $" · {requirement.Industry}")</span>
+            </div>
+            <div class="sys-small sys-muted">@requirement.Description</div>
+        </div>
+    }
+    <div class="sys-card" style="margin-top:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Матрица соответствия (первые 15 решений)</div>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:12px">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Решение</th>
+                        @foreach (var requirement in Model.Requirements)
+                        {
+                            <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">@requirement.Code</th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var row in Model.Solutions)
+                    {
+                        <tr>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@row.Product.Name</td>
+                            @foreach (var requirement in Model.Requirements)
+                            {
+                                var status = row.Statuses.GetValueOrDefault(requirement.Id, Ailot.Domain.ComplianceStatus.Unknown);
+                                <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line);color:@(status == Ailot.Domain.ComplianceStatus.Compliant ? "var(--sys-ok)" : status == Ailot.Domain.ComplianceStatus.Partial ? "var(--sys-warn)" : status == Ailot.Domain.ComplianceStatus.NotCompliant ? "var(--sys-bad)" : "var(--sys-muted)")">@Ailot.Domain.ComplianceRequirement.StatusLabel(status)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="sys-small sys-faint">Библиотека демонстрационная: требования и отметки вводятся оператором площадки, юридическую проверку не заменяют. Отметка видна и в карточке решения.</div>
+</section>

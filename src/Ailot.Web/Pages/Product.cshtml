@@ -166,8 +166,22 @@
             </div>
         }
 
-        @if (parameters.Count > 0)
+        @if (Model.Compliance.Count > 0)
         {
+            <div class="spec-peek">
+                <span class="buy-board-label">Compliance</span>
+                <table class="specs-table">
+                    <tbody>
+                        @foreach (var item in Model.Compliance)
+                        {
+                            <tr><th>@item.Code</th><td>@item.Title — @Ailot.Domain.ComplianceRequirement.StatusLabel(item.Status)</td></tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+
+        @if (parameters.Count > 0)        {
             <div class="spec-peek">
                 <span class="buy-board-label">Ключевые характеристики</span>
                 <table class="specs-table">

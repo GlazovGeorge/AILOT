@@ -201,6 +201,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Members of the assembled teams.</summary>
     public DbSet<TeamMember> TeamMembers => Set<TeamMember>();
 
+    /// <summary>Library of compliance requirements.</summary>
+    public DbSet<ComplianceRequirement> ComplianceRequirements => Set<ComplianceRequirement>();
+
+    /// <summary>Compliance status of the solutions.</summary>
+    public DbSet<ProductCompliance> ProductCompliances => Set<ProductCompliance>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

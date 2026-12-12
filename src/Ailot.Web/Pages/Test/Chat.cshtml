@@ -1,0 +1,65 @@
+@page
+@model Ailot.Web.Pages.Test.ChatModel
+@{
+    ViewData["Title"] = "Чат сделки — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Встроенный чат</span>
+        <span class="sys-tag sys-tag-ex">история и файлы</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Чат заказчика и исполнителя</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">История сообщений сохраняется и видна обеим сторонам; чат привязан к сделке, к сообщению можно приложить имя файла.</div>
+    @if (Model.Error is not null)
+    {
+        <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
+    }
+    @if (Model.Message is not null)
+    {
+        <div class="sys-note sys-note-ok" style="margin-bottom:16px"><div>@Model.Message</div></div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-chips">
+            @foreach (var thread in Model.Threads)
+            {
+                <a class="sys-chip" style="@(Model.Current is not null && Model.Current.Id == thread.Id ? "border-color:var(--sys-primary);color:var(--sys-primary)" : null)" href="/Test/Chat?threadId=@thread.Id">@thread.DealName</a>
+            }
+        </div>
+    </div>
+    @if (Model.Current is not null)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:8px">
+                <div class="sys-sub" style="margin:0">@Model.Current.DealName</div>
+                <span class="sys-chip">@Model.Current.CustomerName ↔ @Model.Current.ExecutorName</span>
+            </div>
+            @foreach (var message in Model.Messages)
+            {
+                <div style="padding:8px 0;border-top:1px solid var(--sys-line)">
+                    <div class="sys-small sys-muted">@message.Author · @message.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy HH:mm")@(message.AttachmentName is null ? string.Empty : $" · файл: {message.AttachmentName}")</div>
+                    <div class="sys-body">@message.Text</div>
+                </div>
+            }
+            <form method="post" asp-page-handler="Send" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-top:12px">
+                <input type="hidden" name="threadId" value="@Model.Current.Id" />
+                <div class="sys-field" style="margin:0;min-width:190px">
+                    <label class="sys-b sys-small">Автор</label>
+                    <select asp-for="SendAuthor" class="sys-input">
+                        <option value="@Model.Current.CustomerName">@Model.Current.CustomerName</option>
+                        <option value="@Model.Current.ExecutorName">@Model.Current.ExecutorName</option>
+                    </select>
+                </div>
+                <div class="sys-field" style="margin:0;flex:1;min-width:280px">
+                    <label class="sys-b sys-small">Сообщение</label>
+                    <input asp-for="SendText" class="sys-input" style="width:100%" />
+                </div>
+                <div class="sys-field" style="margin:0;min-width:180px">
+                    <label class="sys-b sys-small">Файл (имя)</label>
+                    <input asp-for="SendAttachment" class="sys-input" placeholder="отчёт.pdf" />
+                </div>
+                <button class="sys-btn sys-btn-pri sys-btn-sm" type="submit">Отправить</button>
+            </form>
+        </div>
+    }
+    <div class="sys-small sys-faint">Чат демонстрационный: сообщения хранятся в демо-базе, файлы не загружаются (сохраняется только имя), push-уведомлений нет — о новом сообщении сообщает баннер на экране.</div>
+</section>

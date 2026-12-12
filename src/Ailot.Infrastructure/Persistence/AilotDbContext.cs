@@ -285,6 +285,18 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Issues of the industry digest.</summary>
     public DbSet<DigestIssue> DigestIssues => Set<DigestIssue>();
 
+    /// <summary>Chat threads of the deals.</summary>
+    public DbSet<ChatThread> ChatThreads => Set<ChatThread>();
+
+    /// <summary>Messages of the chat threads.</summary>
+    public DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+
+    /// <summary>Requests of the operator inbox.</summary>
+    public DbSet<InboxItem> InboxItems => Set<InboxItem>();
+
+    /// <summary>Replies of the operator inbox.</summary>
+    public DbSet<InboxReply> InboxReplies => Set<InboxReply>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

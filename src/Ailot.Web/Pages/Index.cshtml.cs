@@ -40,7 +40,14 @@ public sealed class IndexModel(AilotDbContext db) : PageModel
             .Select(category => new CategoryLink(category.Name, category.Slug.Value))
             .ToListAsync(cancellationToken);
         ImplementedSolutions = await db.ConfirmedCases.CountAsync(cancellationToken);
-        AttestedExecutors = await db.Sellers.CountAsync(seller => seller.VerifiedAtUtc != null, cancellationToken);
+        var verifiedSellerIds = await db.ExecutorVerifications
+            .Where(verification => verification.Status == ExecutorVerificationStatus.Verified)
+            .Select(verification => verification.SellerId)
+            .Distinct()
+            .ToListAsync(cancellationToken);
+        AttestedExecutors = await db.Sellers.CountAsync(
+            seller => seller.VerifiedAtUtc != null || verifiedSellerIds.Contains(seller.Id),
+            cancellationToken);
         ProductCount = await db.Products.CountAsync(product => product.IsActive, cancellationToken);
     }
 

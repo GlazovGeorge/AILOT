@@ -66,6 +66,12 @@ builder.Services.AddRazorPages(options =>
     // Права по ключу — не эта конвенция (складывалась бы с ней через «И», см. XML-doc
     // ConsolePermissionPageFilter); папка требует только вход, право проверяет фильтр.
     options.Conventions.AuthorizeFolder("/Console");
+    // Prototype handlers operate on shared records (including escrow and pilot state), not on
+    // the current visitor's tenant. Public production access would permit cross-account reads/writes.
+    if (!builder.Environment.IsDevelopment())
+    {
+        options.Conventions.AuthorizeFolder("/Test", IdentityRoles.Owner);
+    }
     options.Conventions.AuthorizePage("/Account/ChangePassword");
     options.Conventions.AuthorizePage("/Account/Pending");
 })

@@ -51,10 +51,10 @@
                     </button>
                     <a class="landing-btn landing-btn-secondary" href="/catalog">
                         Я знаю, что делать — покажи каталог
-                        <small>@Model.ProductCount решений от проверенных исполнителей</small>
+                        <small>@Model.ProductCount решений в каталоге</small>
                     </a>
                 </div>
-                <div class="landing-demo-note">ИИ-аналитик в демо-режиме: внешняя модель не подключена, отчёт собирается из вашего описания и каталога площадки.</div>
+                <div class="landing-demo-note">ИИ-аналитик формирует предварительные гипотезы. При недоступности внешней модели используется резервный подбор из каталога.</div>
             </div>
             <aside class="landing-hero-aside">
                 <h2>Маршрут ИИ-аналитика</h2>
@@ -74,12 +74,12 @@
                 <div class="funnel-step" id="step2">
                     <h2 class="funnel-head">Укажите компанию: сайт, название или ИНН.</h2>
                     <label class="funnel-label" for="siteInput">Сайт, название или ИНН</label>
-                    <input class="funnel-input" id="siteInput" type="text" placeholder="Например: ailot.ru, ООО «Ромашка» или 7712345678" autocomplete="off" />
+                    <input class="funnel-input" id="siteInput" type="text" maxlength="500" placeholder="Например: ailot.ru, ООО «Ромашка» или 7712345678" autocomplete="off" />
                     <div class="funnel-or">или</div>
                     <h2 class="funnel-head" style="font-size:20px">Опишите вашу проблему или задачу</h2>
                     <p class="funnel-sub">Аналитик AILOT соберёт информацию и предложит решения.</p>
-                    <textarea class="funnel-textarea" id="textInput" placeholder="Например: менеджеры вручную отвечают на обращения, время ответа — несколько часов, часть заявок теряется"></textarea>
-                    <div class="funnel-hint">Введите адрес сайта, название компании или ИНН — сначала покажем карточку и спросим подтверждение, затем соберём данные. Второе поле можно оставить пустым.</div>
+                    <textarea class="funnel-textarea" id="textInput" maxlength="4000" placeholder="Например: менеджеры вручную отвечают на обращения, время ответа — несколько часов, часть заявок теряется"></textarea>
+                    <div class="funnel-hint">Введите сведения о компании или опишите задачу. Предварительный отчёт основан на вашем вводе, а не на проверке сайта.</div>
                     <div class="funnel-error" id="step2Error"></div>
                     <div class="funnel-actions">
                         <button class="landing-btn landing-btn-primary" id="runAnalysis" type="button">Запустить анализ<small>займёт несколько секунд</small></button>
@@ -111,7 +111,7 @@
                             <div class="chat-bubble ai" id="reportClarify"></div>
                             <div class="chat-bubble user" id="reportUserReply" hidden></div>
                             <div id="refineBox" hidden>
-                                <textarea class="funnel-textarea" id="refineInput" style="min-height:70px" placeholder="Напишите уточнение: что важно, что нельзя менять, какие сроки"></textarea>
+                                <textarea class="funnel-textarea" id="refineInput" maxlength="4000" style="min-height:70px" placeholder="Напишите уточнение: что важно, что нельзя менять, какие сроки"></textarea>
                                 <div class="funnel-actions" style="margin-top:8px">
                                     <button class="landing-btn landing-btn-secondary" id="sendRefine" type="button" style="padding:8px 12px">Отправить уточнение</button>
                                 </div>
@@ -137,9 +137,9 @@
 
                 <div class="funnel-step" id="step5">
                     <div class="promo-save">
-                        <p>Чтобы сохранить анализ, зарегистрируйтесь на сайте — информация навсегда сохранится в личном кабинете, и вы всегда сможете пользоваться ИИ-аналитиком AILOT.</p>
+                        <p>Зарегистрируйтесь, чтобы оформлять заявки и отслеживать их в личном кабинете. Сохранение текущего анализа пока не реализовано.</p>
                         <div style="display:flex;gap:8px;flex-wrap:wrap">
-                            <a class="landing-btn landing-btn-primary" href="/Account/Register" style="padding:10px 16px">Зарегистрироваться</a>
+                            <a class="landing-btn landing-btn-primary" href="/account/signup" style="padding:10px 16px">Зарегистрироваться</a>
                             <a class="landing-btn landing-btn-secondary" href="/Account/Login" style="padding:10px 16px">Войти</a>
                         </div>
                     </div>
@@ -172,7 +172,7 @@
         <b>🎁 Подарок: бесплатный ИИ-помощник</b>
         <span>Для сбора отчётов и анализа работы подразделений — заберёте в личном кабинете после регистрации.</span>
     </div>
-    <a href="/Account/Register">Забрать подарок</a>
+    <a href="/account/signup">Забрать подарок</a>
 </div>
 
 @section Scripts {
@@ -331,6 +331,11 @@
 
             const grid = document.getElementById('solutionsGrid');
             grid.innerHTML = '';
+            if (cards.length === 0) {
+                const empty = document.createElement('p');
+                empty.textContent = 'Подходящих решений не найдено. Уточните задачу или посмотрите каталог.';
+                grid.appendChild(empty);
+            }
             cards.forEach((item) => {
                 const card = document.createElement('article');
                 card.className = 'solution-card';
@@ -341,7 +346,7 @@
                 title.textContent = item.name;
                 const seller = document.createElement('div');
                 seller.className = 'seller';
-                seller.textContent = 'Исполнитель: ' + item.seller + (item.problemTitle ? ' · закрывает: ' + item.problemTitle : '');
+                seller.textContent = 'Исполнитель: ' + item.seller + (item.problemTitle ? ' · возможное применение: ' + item.problemTitle : '');
                 const price = document.createElement('div');
                 price.className = 'price';
                 price.textContent = item.priceLabel;

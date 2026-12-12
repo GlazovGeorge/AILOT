@@ -325,7 +325,7 @@
         }
 
         <div id="review-form-slot" data-product-id="@Model.Product.Id">
-            <p class="qa-login" id="review-login-link"><a class="section-more" href="/Account/Login?returnUrl=%2Fproduct%2F@Model.Product.Slug.Value%23reviews">Войдите, чтобы оставить отзыв →</a></p>
+            <p class="qa-login" id="review-login-link"><a class="section-more" asp-page="/Account/Login" asp-route-returnUrl="@($"/product/{Model.Product.Slug.Value}#reviews")">Войдите, чтобы оставить отзыв →</a></p>
             <p class="qa-login" id="review-already-message" hidden>Вы уже оставили отзыв на этот решение.</p>
             <form class="qa-form" id="review-form" method="post" hidden>
                 <label class="vh" for="review-website">Оставьте это поле пустым</label>

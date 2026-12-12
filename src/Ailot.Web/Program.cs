@@ -6,6 +6,7 @@ using Ailot.Application;
 using Ailot.Infrastructure;
 using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.ConsoleAdmin;
+using Ailot.Infrastructure.DemoData;
 using Ailot.Infrastructure.Identity;
 using Ailot.Infrastructure.Persistence;
 using Ailot.Infrastructure.Telegram;
@@ -75,6 +76,8 @@ builder.Services.Configure<MediaOptions>(builder.Configuration.GetSection("Media
 builder.Services.Configure<StorefrontOptions>(builder.Configuration.GetSection("Storefront"));
 builder.Services.Configure<CacheOptions>(builder.Configuration.GetSection("Cache"));
 builder.Services.Configure<DesignOptions>(builder.Configuration.GetSection("Design"));
+// Демо-данные площадки: пароль общий и никогда не коммитится, включение — настройка стенда.
+builder.Services.Configure<DemoOptions>(builder.Configuration.GetSection("Demo"));
 
 // Ключи защиты данных (cookie входа, antiforgery, токены Identity) обязаны переживать релиз:
 // имя приложения фиксировано, каталог ключей — настройка, а не путь рядом с релизом. Без каталога
@@ -586,6 +589,11 @@ using (var scope = app.Services.CreateScope())
     await IntegrationsSeeder.SeedAsync(scope.ServiceProvider);
     await MobileSeeder.SeedAsync(scope.ServiceProvider);
     await PilotDocumentSeeder.SeedAsync(scope.ServiceProvider);
+
+    // Демо-данные площадки: сначала учётные записи, затем контент, который на них ссылается.
+    // Оба сида идемпотентны; учётные записи пропускаются без заданного пароля.
+    await DemoAccountsSeeder.SeedAsync(scope.ServiceProvider);
+    await DemoContentSeeder.SeedAsync(scope.ServiceProvider);
 
     // Идемпотентно: после первого прогона непривязанных заказов не остаётся (индекс на
     // Orders.CustomerId делает повторную проверку на старте почти бесплатной), новый заказ

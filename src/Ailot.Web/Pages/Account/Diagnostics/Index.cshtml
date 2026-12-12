@@ -1,20 +1,2 @@
 @page
-@{
-    ViewData["Title"] = "Мои диагностики — личный кабинет";
-    var items = new[]
-    {
-        new { Title = "Разбор входящих заявок", Result = "Подобрано 3 решения" },
-        new { Title = "Автоматизация отчётности", Result = "Черновик задачи" }
-    };
-}
-<h1>Мои диагностики</h1>
-<p class="field-hint">Демо-данные: история AI-диагностик — черновики задач и подобранные решения.</p>
-<div class="card-shell">
-    <div class="card-body">
-        @foreach (var i in items)
-        {
-            <p><strong>@i.Title</strong> — <span class="field-hint">@i.Result</span></p>
-        }
-    </div>
-</div>
-<p><a href="/account">← В кабинет</a></p>
+@model Ailot.Web.Pages.Account.Diagnostics.IndexModel

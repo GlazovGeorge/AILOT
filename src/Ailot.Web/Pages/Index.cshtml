@@ -25,7 +25,7 @@
                     <span>аттестованных исполнителей</span>
                 </div>
             </div>
-            <a class="landing-cabinet" href="/account">Кабинет</a>
+            <a class="landing-cabinet" href="/cabinet">Кабинет</a>
         </div>
         <nav class="landing-categories" aria-label="Категории каталога">
             <a href="/catalog">Все решения</a>
@@ -59,7 +59,7 @@
             <aside class="landing-hero-aside">
                 <h2>Маршрут ИИ-аналитика</h2>
                 <ul class="landing-route">
-                    <li><span class="num">1</span><span><b>Сайт или задача</b> — ссылка на сайт либо описание проблемы</span></li>
+                    <li><span class="num">1</span><span><b>Компания или задача</b> — сайт, название, ИНН либо описание проблемы</span></li>
                     <li><span class="num">2</span><span><b>Глубокий анализ</b> — гипотезы проблем и уточняющие вопросы</span></li>
                     <li><span class="num">3</span><span><b>Подтверждение</b> — вы правите формулировки, ИИ уточняет</span></li>
                     <li><span class="num">4</span><span><b>Решения</b> — карточки специалистов с кейсами и ценами</span></li>
@@ -72,14 +72,14 @@
                 @Html.AntiForgeryToken()
 
                 <div class="funnel-step" id="step2">
-                    <h2 class="funnel-head">Управлять ИИ-аналитиком очень просто. Напишите ссылку на свой сайт.</h2>
-                    <label class="funnel-label" for="siteInput">Ссылка на сайт</label>
-                    <input class="funnel-input" id="siteInput" type="text" placeholder="https://your-company.ru" autocomplete="url" />
+                    <h2 class="funnel-head">Укажите компанию: сайт, название или ИНН.</h2>
+                    <label class="funnel-label" for="siteInput">Сайт, название или ИНН</label>
+                    <input class="funnel-input" id="siteInput" type="text" placeholder="Например: ailot.ru, ООО «Ромашка» или 7712345678" autocomplete="off" />
                     <div class="funnel-or">или</div>
                     <h2 class="funnel-head" style="font-size:20px">Опишите вашу проблему или задачу</h2>
                     <p class="funnel-sub">Аналитик AILOT соберёт информацию и предложит решения.</p>
                     <textarea class="funnel-textarea" id="textInput" placeholder="Например: менеджеры вручную отвечают на обращения, время ответа — несколько часов, часть заявок теряется"></textarea>
-                    <div class="funnel-hint">Достаточно ссылки или описания — второе поле можно оставить пустым.</div>
+                    <div class="funnel-hint">Введите адрес сайта, название компании или ИНН — сначала покажем карточку и спросим подтверждение, затем соберём данные. Второе поле можно оставить пустым.</div>
                     <div class="funnel-error" id="step2Error"></div>
                     <div class="funnel-actions">
                         <button class="landing-btn landing-btn-primary" id="runAnalysis" type="button">Запустить анализ<small>займёт несколько секунд</small></button>
@@ -206,6 +206,27 @@
             const box = document.getElementById('step2Error');
             box.textContent = '';
             box.classList.remove('is-visible');
+        }
+
+        // Company input goes to the two-stage diagnostics: first identification and the
+        // confirmation card, then the legal-entity research. The AI-analyst report stays for the
+        // "task description" branch, where there is no company to identify.
+        function goToDiagnostics(value) {
+            const form = document.createElement('form');
+            form.method = 'post';
+            form.action = '/Test';
+            const query = document.createElement('input');
+            query.type = 'hidden';
+            query.name = 'Query';
+            query.value = value;
+            form.appendChild(query);
+            const token = document.createElement('input');
+            token.type = 'hidden';
+            token.name = '__RequestVerificationToken';
+            token.value = (document.querySelector('input[name="__RequestVerificationToken"]') || {}).value || '';
+            form.appendChild(token);
+            document.body.appendChild(form);
+            form.submit();
         }
 
         async function requestAnalysis(payload) {
@@ -355,6 +376,11 @@
             const text = document.getElementById('textInput').value.trim();
             if (!site && !text) {
                 showError('Укажите ссылку на сайт или опишите задачу — хотя бы что-то одно.');
+                return;
+            }
+
+            if (site && !text) {
+                goToDiagnostics(site);
                 return;
             }
 

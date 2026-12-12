@@ -113,10 +113,11 @@ public class IndexModel(IConsoleDashboardService dashboard, IConsoleAccess conso
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
         return Period switch
         {
+            "today" => (today, today),
             "7d" => (today.AddDays(-6), today),
-            "30d" => (today.AddDays(-29), today),
             "custom" when DateFrom is not null && DateTo is not null && DateFrom <= DateTo => (DateFrom.Value, DateTo.Value),
-            _ => (today, today),
+            // Пустой период (первый заход) — месяц: та же величина, что по умолчанию в фильтре.
+            _ => (today.AddDays(-29), today),
         };
     }
 

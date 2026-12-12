@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Ailot.Application;
 using Ailot.Domain;
 using Ailot.Infrastructure.Identity;
 using Ailot.Infrastructure.Persistence;
@@ -11,7 +12,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Ailot.Web.Pages.Account;
 
 [AllowAnonymous]
-public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbContext db) : PageModel
+public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbContext db, IConsoleAccess consoleAccess)
+    : PageModel
 {
     [BindProperty]
     public InputModel Input { get; set; } = new();
@@ -95,9 +97,17 @@ public class LoginModel(SignInManager<ApplicationUser> signInManager, AilotDbCon
                 return LocalRedirect("/console");
             }
 
+            // Сотрудник команды входит в свой кабинет — тот же /console, но с меню и сводкой
+            // под свою роль. Проверка после владельца: владелец в модели ролей команды не состоит.
+            if (await consoleAccess.IsConsoleUserAsync(user!.Id, HttpContext.RequestAborted))
+            {
+                return LocalRedirect("/console");
+            }
+
             if (await signInManager.UserManager.IsInRoleAsync(user!, IdentityRoles.Buyer))
             {
-                return LocalRedirect("/account");
+                // Кабинет заказчика — один адрес входа, профиль и заявки внутри него.
+                return LocalRedirect("/cabinet");
             }
 
             return LocalRedirect("/");

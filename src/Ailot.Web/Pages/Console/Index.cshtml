@@ -3,7 +3,9 @@
 @using Ailot.Web.Pages.Cabinet.Orders
 @{
     ViewData["Title"] = "Обзор";
-    var period = Model.Period ?? "today";
+    // По умолчанию — месяц: сводка за один сегодняшний день на живой площадке выглядит пустой
+    // и не отвечает на вопрос «как идут дела»; «Сегодня» остаётся выбором в фильтре.
+    var period = Model.Period ?? "30d";
 }
 
 <div class="console-page-head">

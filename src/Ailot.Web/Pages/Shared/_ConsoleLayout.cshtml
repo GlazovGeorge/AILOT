@@ -60,31 +60,37 @@
                 <p class="console-brand-role" title="Роль в команде">@roleName</p>
             }
             <partial name="_ThemeSwitcher" />
-            <div class="console-nav">
-                @foreach (var group in menuGroups)
-                {
-                    if (group.Items.Count == 0)
+            @* На телефоне длинный список разделов занимает весь экран до содержимого —
+               поэтому панель сворачивается в одну строку «Разделы кабинета». На широком
+               экране заголовок панели скрыт и она всегда раскрыта. *@
+            <details class="console-menu-panel" open>
+                <summary>Разделы кабинета</summary>
+                <div class="console-nav">
+                    @foreach (var group in menuGroups)
                     {
-                        var url = group.Url ?? "/console";
-                        var isActive = IsActive(url);
-                        <a href="@url" class="console-menu-link console-menu-root@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@group.Text</a>
+                        if (group.Items.Count == 0)
+                        {
+                            var url = group.Url ?? "/console";
+                            var isActive = IsActive(url);
+                            <a href="@url" class="console-menu-link console-menu-root@(isActive ? " active" : "")" aria-current="@(isActive ? "page" : null)">@group.Text</a>
+                        }
+                        else
+                        {
+                            var groupIsActive = group.Items.Any(i => IsActive(i.Url));
+                            <details class="console-menu-group" data-console-group="@group.Text" open="@(groupIsActive ? "open" : null)">
+                                <summary><span>@group.Text</span></summary>
+                                <div>
+                                    @foreach (var item in group.Items)
+                                    {
+                                        var itemIsActive = IsActive(item.Url);
+                                        <a href="@item.Url" class="console-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
+                                    }
+                                </div>
+                            </details>
+                        }
                     }
-                    else
-                    {
-                        var groupIsActive = group.Items.Any(i => IsActive(i.Url));
-                        <details class="console-menu-group" data-console-group="@group.Text" open="@(groupIsActive ? "open" : null)">
-                            <summary><span>@group.Text</span></summary>
-                            <div>
-                                @foreach (var item in group.Items)
-                                {
-                                    var itemIsActive = IsActive(item.Url);
-                                    <a href="@item.Url" class="console-menu-link@(itemIsActive ? " active" : "")" aria-current="@(itemIsActive ? "page" : null)">@item.Text</a>
-                                }
-                            </div>
-                        </details>
-                    }
-                }
-            </div>
+                </div>
+            </details>
             <a class="console-menu-exit" href="/">← На витрину</a>
         </nav>
         <div class="console-content">

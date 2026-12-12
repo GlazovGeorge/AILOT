@@ -1,0 +1,56 @@
+@page
+@model Ailot.Web.Pages.Test.CustomerDashboardModel
+@{
+    ViewData["Title"] = "Кабинет заказчика — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Кабинет заказчика</span>
+        <span class="sys-tag sys-tag-ex">сделки, пилоты, ROI</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Все сделки и документы заказчика</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Задачи, пилоты, эскроу-оплаты и ROI кабинета. Документы пилота (счёт, акт, договор) открываются в карточке пилота и скачиваются там же.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-spread" style="flex-wrap:wrap;gap:12px">
+            <span class="sys-small">Задач: <strong>@Model.DraftCount</strong></span>
+            <span class="sys-small">Пилотов: <strong>@Model.Pilots.Count</strong></span>
+            <span class="sys-small">Подтверждённых кейсов: <strong>@Model.ConfirmedCases</strong></span>
+            <span class="sys-small">Оплачено: <strong>@((Model.PaidKopecks / 100).ToString("N0")) ₽</strong></span>
+            <span class="sys-small">В эскроу: <strong>@((Model.HeldKopecks / 100).ToString("N0")) ₽</strong></span>
+            <span class="sys-small">Возвращено: <strong>@((Model.RefundedKopecks / 100).ToString("N0")) ₽</strong></span>
+        </div>
+    </div>
+    @if (Model.Roi is { } roi)
+    {
+        <div class="sys-card" style="margin-bottom:16px">
+            <div class="sys-spread" style="margin-bottom:6px">
+                <div class="sys-sub" style="margin:0">ROI кабинета (оценка)</div>
+                <span class="sys-chip">эффект @roi.EffectPercent % от оплаченного</span>
+            </div>
+            <div class="sys-kv"><span class="k">Ожидаемый эффект</span><span class="v sys-money">@((roi.ExpectedEffectKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-kv"><span class="k">Чистый результат</span><span class="v">@((roi.NetKopecks / 100).ToString("N0")) ₽</span></div>
+            <div class="sys-small sys-faint">Эффект — настройка площадки и оценка кабинета, а не бухгалтерский расчёт: подтверждённый результат фиксируется KPI пилота.</div>
+        </div>
+    }
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Пилоты</div>
+        @foreach (var pilot in Model.Pilots)
+        {
+            <div class="sys-kv">
+                <span class="k">@pilot.Title<div class="sys-small sys-faint">@pilot.Status · создан @pilot.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy")</div></span>
+                <span class="v"><a href="/Test/Pilot?pilotId=@pilot.Id">Карточка и документы</a></span>
+            </div>
+        }
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Оплаты и эскроу</div>
+        @foreach (var escrow in Model.Escrows)
+        {
+            <div class="sys-kv">
+                <span class="k">@escrow.ClientName<div class="sys-small sys-faint">@escrow.CreatedAtUtc.ToLocalTime().ToString("dd.MM.yyyy") · @CustomerDashboardModel.StatusLabel(escrow.Status)</div></span>
+                <span class="v">@((escrow.AmountKopecks / 100).ToString("N0")) ₽</span>
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">Кабинет демонстрационный: данные тестовые, документы формируются в карточке пилота, отдельного архива скачиваний нет.</div>
+</section>

@@ -1,0 +1,92 @@
+@page
+@model Ailot.Web.Pages.Test.CohortsModel
+@{
+    ViewData["Title"] = "Когортный анализ — AILOT";
+}
+<section class="sys-wrap" style="padding-top:2.2rem;padding-bottom:3rem">
+    <div class="sys-chips" style="margin-bottom:16px">
+        <span class="sys-pill sys-st-blue"><span class="dot"></span>Когортный анализ</span>
+        <span class="sys-tag sys-tag-ex">месяц × источник × отрасль</span>
+    </div>
+    <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Конверсии по когортам сделок</h1>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Сделки сгруппированы по месяцу создания и фильтруются по источнику оплаты и отрасли исполнителя. Конверсия — доля оплаченных сделок когорты.</div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <form method="get" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+            <div class="sys-field" style="margin:0;min-width:240px">
+                <label class="sys-b sys-small">Отрасль</label>
+                <select name="industry" class="sys-input">
+                    <option value="">Все отрасли</option>
+                    @foreach (var industry in Model.Industries)
+                    {
+                        <option value="@industry" selected="@(Model.Industry == industry)">@industry</option>
+                    }
+                </select>
+            </div>
+            <div class="sys-field" style="margin:0;min-width:180px">
+                <label class="sys-b sys-small">Источник оплаты</label>
+                <select name="source" class="sys-input">
+                    <option value="">Все источники</option>
+                    @foreach (var source in Model.Sources)
+                    {
+                        <option value="@source" selected="@(Model.Source == source)">@source</option>
+                    }
+                </select>
+            </div>
+            <button class="sys-btn sys-btn-sec sys-btn-sm" type="submit">Показать</button>
+            <span class="sys-small sys-muted">месяцев: @Model.Months · когорт: @Model.Cohorts.Count</span>
+        </form>
+    </div>
+    <div class="sys-card" style="margin-bottom:16px">
+        <div class="sys-sub" style="margin-bottom:8px">Когорты сделок</div>
+        <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;font-size:13px">
+                <thead>
+                    <tr>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Месяц</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Сделок</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Сумма</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Оплачено</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Возвращено</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">В эскроу</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Спор</th>
+                        <th style="text-align:left;padding:6px 8px;border-bottom:1px solid var(--sys-line)">Конверсия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.Cohorts.Count == 0)
+                    {
+                        <tr><td colspan="8" style="padding:8px">За выбранные фильтры когорт нет.</td></tr>
+                    }
+                    @foreach (var cohort in Model.Cohorts)
+                    {
+                        <tr>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)"><strong>@cohort.Month</strong></td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.Deals</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@((cohort.AmountKopecks / 100).ToString("N0")) ₽</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.Paid</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.Refunded</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.Held</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.Dispute</td>
+                            <td style="padding:6px 8px;border-bottom:1px solid var(--sys-line)">@cohort.PaidShare %</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="sys-card">
+        <div class="sys-sub" style="margin-bottom:8px">Лиды по источникам</div>
+        @if (Model.Leads.Count == 0)
+        {
+            <div class="sys-small sys-muted">Лидов за период нет.</div>
+        }
+        @foreach (var lead in Model.Leads)
+        {
+            <div class="sys-kv">
+                <span class="k">@lead.Month</span>
+                <span class="v">@lead.Total лид(ов): @string.Join(", ", lead.Counts.Select(item => $"{item.Key} — {item.Value}"))</span>
+            </div>
+        }
+    </div>
+    <div class="sys-small sys-faint" style="margin-top:12px">Когорты демонстрационные: источник — способ оплаты, отрасль — отрасль исполнителя из карточки компании; лиды не связаны со сделками конверсией, поэтому показаны отдельно.</div>
+</section>

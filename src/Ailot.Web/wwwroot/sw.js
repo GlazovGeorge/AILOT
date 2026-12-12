@@ -2,18 +2,21 @@
 // Login, console and cabinet pages are never cached: the HTML carries an antiforgery token and the
 // account content is private, so a cached page would give a stale token (400 on submit) and leak data
 // between sessions. Offline navigation falls back to the static offline page.
-const CACHE_NAME = 'ailot-v2';
+const CACHE_NAME = 'ailot-v3';
 const OFFLINE_URL = '/offline.html';
 const STATIC_ASSETS = [
   OFFLINE_URL,
   '/manifest.webmanifest',
   '/img/icons.svg',
+  '/img/ailot-mark.svg',
   '/favicon.ico',
   '/css/site.css',
-  '/css/ailot-system.css'
+  '/css/ailot-system.css',
+  '/css/modern.css',
+  '/css/home-next.css'
 ];
 
-const PRIVATE_PREFIXES = ['/account', '/console', '/cabinet', '/login', '/logout', '/health', '/api'];
+const PRIVATE_PREFIXES = ['/account', '/console', '/cabinet', '/test', '/login', '/logout', '/health', '/api'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -27,7 +30,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))))
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith('ailot-') && key !== CACHE_NAME).map((key) => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

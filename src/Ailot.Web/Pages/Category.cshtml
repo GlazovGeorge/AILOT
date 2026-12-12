@@ -6,7 +6,8 @@
     var basePath = $"/category/{Model.Category.Slug.Value}";
 }
 
-<h1>@Model.H1</h1>
+<nav class="crumbs" aria-label="Путь по каталогу"><a asp-page="/Index">Главная</a><span aria-hidden="true">/</span><a asp-page="/Catalog">Каталог</a><span aria-hidden="true">/</span><span aria-current="page">@Model.Category.Name</span></nav>
+<header class="market-page-head"><div><span class="market-eyebrow">КАТЕГОРИЯ РЕШЕНИЙ</span><h1>@Model.H1</h1><p>Выберите инструмент и исполнителя, соответствующих вашей задаче.</p></div><a class="btn btn-secondary" asp-page="/Catalog">Все категории ↗</a></header>
 
 <section class="catalog-layout">
     @await Html.PartialAsync("_CatalogFilters", new CatalogFiltersViewModel(Model.Facets, Model.Filter, basePath, ShowSeller: true))

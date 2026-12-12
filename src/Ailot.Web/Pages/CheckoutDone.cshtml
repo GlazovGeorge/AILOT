@@ -2,10 +2,10 @@
 @model CheckoutDoneModel
 @using Ailot.Web.Formatting
 @{
-    ViewData["Title"] = "Заявка принят";
+    ViewData["Title"] = "Заявка принята";
 }
 
-<h1>Заявка принят</h1>
+<header class="market-page-head"><div><span class="market-eyebrow">ШАГ 03 / РЕЗУЛЬТАТ</span><h1>Заявка принята</h1></div></header>
 
 @if (Model.Orders.Count == 0)
 {
@@ -15,7 +15,7 @@
 else
 {
     <div class="order-confirmation">
-        <p>Спасибо! Заявка передан исполнителям — они свяжутся с вами напрямую.</p>
+        <p>Спасибо! Заявка передана исполнителям — они свяжутся с вами напрямую.</p>
 
         @foreach (var order in Model.Orders)
         {

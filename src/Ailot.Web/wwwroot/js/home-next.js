@@ -75,6 +75,9 @@
             results.append(refine);
         }
         if (data.demoNote) results.append(node('p', data.demoNote, 'hn-results-note'));
+        const profileLink = node('a', 'Зарегистрироваться и открыть личный кабинет →', 'hn-text-link');
+        profileLink.href = '/account/signup';
+        results.append(profileLink);
         results.hidden = false;
     }
 

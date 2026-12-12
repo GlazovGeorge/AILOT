@@ -2,11 +2,14 @@
 @model Ailot.Web.Pages.Account.SignupModel
 @{
     ViewData["Title"] = "Регистрация заказчика";
+    ViewData["BodyClass"] = "account-page";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
+        <span class="market-eyebrow">НАЧАЛО РАБОТЫ</span>
         <h1>Регистрация заказчика</h1>
+        <p class="auth-intro">Создайте личный кабинет для работы с выбранными решениями и заявками.</p>
 
         @if (Model.Submitted)
         {

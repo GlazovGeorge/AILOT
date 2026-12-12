@@ -2,11 +2,14 @@
 @model Ailot.Web.Pages.Account.RegisterModel
 @{
     ViewData["Title"] = "Стать исполнителем";
+    ViewData["BodyClass"] = "account-page";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
+        <span class="market-eyebrow">ДЛЯ ИСПОЛНИТЕЛЕЙ</span>
         <h1>Стать исполнителем</h1>
+        <p class="auth-intro">Представьте свои решения бизнесу и развивайте проекты на платформе AILOT.</p>
 
         @if (Model.Submitted)
         {

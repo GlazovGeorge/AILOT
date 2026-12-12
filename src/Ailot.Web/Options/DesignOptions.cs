@@ -16,33 +16,33 @@ public sealed class DesignOptions
 /// <summary>Colour tokens of the public site.</summary>
 public sealed class DesignColorOptions
 {
-    public string PageBackground { get; set; } = "#fbfdfb";
+    public string PageBackground { get; set; } = "#f8f9fc";
 
     public string Surface { get; set; } = "#ffffff";
 
-    public string Soft { get; set; } = "#f2f8f4";
+    public string Soft { get; set; } = "#eff2f8";
 
     public string HeaderBackground { get; set; } = "#ffffff";
 
-    public string Text { get; set; } = "#10211a";
+    public string Text { get; set; } = "#17233b";
 
-    public string Muted { get; set; } = "#5c6f65";
+    public string Muted { get; set; } = "#5e6b81";
 
-    public string Border { get; set; } = "#dfe8e2";
+    public string Border { get; set; } = "#e4e8ef";
 
-    public string Accent { get; set; } = "#0f766e";
+    public string Accent { get; set; } = "#415cd8";
 
-    public string PrimaryButtonBackground { get; set; } = "#0f766e";
+    public string PrimaryButtonBackground { get; set; } = "#415cd8";
 
     public string PrimaryButtonText { get; set; } = "#ffffff";
 
-    public string PrimaryButtonHover { get; set; } = "#0d655e";
+    public string PrimaryButtonHover { get; set; } = "#344bb9";
 
     public string SecondaryButtonBackground { get; set; } = "#ffffff";
 
-    public string SecondaryButtonText { get; set; } = "#10211a";
+    public string SecondaryButtonText { get; set; } = "#17233b";
 
-    public string SecondaryButtonBorder { get; set; } = "#dfe8e2";
+    public string SecondaryButtonBorder { get; set; } = "#e4e8ef";
 }
 
 /// <summary>One text role: font family, size, weight, line height and colour.</summary>
@@ -56,7 +56,7 @@ public sealed class DesignTextStyleOptions
 
     public string LineHeight { get; set; } = "1.5";
 
-    public string Color { get; set; } = "#10211a";
+    public string Color { get; set; } = "#17233b";
 }
 
 /// <summary>Typography per text role, as the console editor exposes it.</summary>
@@ -64,28 +64,28 @@ public sealed class DesignTypographyOptions
 {
     public DesignTextStyleOptions PageTitle { get; set; } = new()
     {
-        FontFamily = "Space Grotesk",
-        FontSize = "44px",
-        FontWeight = "700",
-        LineHeight = "1.2",
-        Color = "#10211a",
+        FontFamily = "Inter",
+        FontSize = "68px",
+        FontWeight = "600",
+        LineHeight = "1.1",
+        Color = "#17233b",
     };
 
     public DesignTextStyleOptions H1 { get; set; } = new()
     {
-        FontFamily = "Space Grotesk",
+        FontFamily = "Inter",
         FontSize = "32px",
-        FontWeight = "700",
+        FontWeight = "600",
         LineHeight = "1.25",
-        Color = "#10211a",
+        Color = "#17233b",
     };
 
     public DesignTextStyleOptions H2 { get; set; } = new()
     {
         FontSize = "26px",
-        FontWeight = "700",
+        FontWeight = "600",
         LineHeight = "1.25",
-        Color = "#10211a",
+        Color = "#17233b",
     };
 
     public DesignTextStyleOptions H3 { get; set; } = new()
@@ -93,15 +93,15 @@ public sealed class DesignTypographyOptions
         FontSize = "20px",
         FontWeight = "600",
         LineHeight = "1.3",
-        Color = "#10211a",
+        Color = "#17233b",
     };
 
     public DesignTextStyleOptions Body { get; set; } = new()
     {
-        FontSize = "16px",
+        FontSize = "15px",
         FontWeight = "400",
         LineHeight = "1.6",
-        Color = "#10211a",
+        Color = "#17233b",
     };
 
     public DesignTextStyleOptions Small { get; set; } = new()
@@ -109,7 +109,7 @@ public sealed class DesignTypographyOptions
         FontSize = "13px",
         FontWeight = "400",
         LineHeight = "1.5",
-        Color = "#5c6f65",
+        Color = "#5e6b81",
     };
 
     public DesignTextStyleOptions Button { get; set; } = new()
@@ -122,9 +122,9 @@ public sealed class DesignTypographyOptions
 
     public DesignTextStyleOptions Menu { get; set; } = new()
     {
-        FontSize = "14px",
-        FontWeight = "600",
+        FontSize = "13px",
+        FontWeight = "500",
         LineHeight = "1.4",
-        Color = "#10211a",
+        Color = "#17233b",
     };
 }

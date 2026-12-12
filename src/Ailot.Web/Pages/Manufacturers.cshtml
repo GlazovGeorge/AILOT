@@ -1,7 +1,7 @@
 @page "/manufacturers"
 @model ManufacturersModel
 
-<h1>@Model.H1</h1>
+<header class="market-page-head"><div><span class="market-eyebrow">AILOT / РАЗРАБОТЧИКИ</span><h1>@Model.H1</h1><p>Выберите производителя, чтобы открыть его решения в каталоге.</p></div><a class="btn btn-secondary" asp-page="/Catalog">Все решения ↗</a></header>
 
 @if (Model.Manufacturers.Count == 0)
 {

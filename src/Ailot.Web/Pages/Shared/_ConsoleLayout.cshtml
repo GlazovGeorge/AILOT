@@ -41,17 +41,23 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <link rel="icon" href="~/img/ailot-mark.svg" type="image/svg+xml" asp-append-version="true" />
     <title>@ViewData["Title"] — кабинет — @site.BrandName</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/workspace.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
+    <partial name="_DesignTokens" />
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
 </head>
 <body class="console">
     <div class="console-shell">
         <nav class="console-menu" aria-label="Меню кабинета">
             <a class="console-brand" href="/console">
+                <partial name="_BrandMark" />
                 <span class="console-brand-name">@site.BrandShortName</span>
                 <span class="console-brand-caption">Кабинет</span>
             </a>

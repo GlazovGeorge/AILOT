@@ -1,5 +1,8 @@
 <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Изображение отсутствует">
-  <rect x="150" y="150" width="100" height="70" fill="none" stroke="#797974" stroke-width="2"/>
-  <circle cx="200" cy="185" r="14" fill="none" stroke="#797974" stroke-width="2"/>
-  <text x="200" y="262" text-anchor="middle" font-family="JetBrains Mono, Consolas, monospace" font-size="13" letter-spacing="1" fill="#797974">ИЗОБРАЖЕНИЕ ОТСУТСТВУЕТ</text>
+  <rect x="0" y="0" width="400" height="400" rx="22" fill="#eff2f8"/>
+  <rect x="151" y="142" width="98" height="98" rx="24" fill="#e0e7f8"/>
+  <rect x="172" y="167" width="56" height="48" rx="8" fill="none" stroke="#6076bf" stroke-width="3.5"/>
+  <circle cx="189" cy="182" r="5" fill="#6076bf"/>
+  <path d="m174 207 15-15 10 10 12-13 15 18" fill="none" stroke="#6076bf" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="269" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="13" fill="#5e6b81">Изображение недоступно</text>
 </svg>

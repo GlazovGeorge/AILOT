@@ -1,521 +1,102 @@
 @page
 @model Ailot.Web.Pages.IndexModel
 @{
-    Layout = "_LandingLayout";
-    ViewData["Title"] = "AILOT — команда ИИ-помощников для вашего бизнеса";
+    ViewData["Title"] = "ИИ, который работает на ваш бизнес";
+    ViewData["Description"] = "AILOT — платформа осознанного внедрения ИИ: диагностика, подбор решений и пилот с измеримым результатом.";
+    ViewData["BodyClass"] = "modern-home";
 }
-<header class="landing-header">
-    <div class="landing-wrap">
-        <div class="landing-header-top">
-            <a class="landing-logo" href="/" aria-label="AILOT — на главную">
-                <b>AILOT</b>
-                <span>Армия ИИ-помощников для бизнеса</span>
-            </a>
-            <form class="landing-search" method="get" action="/search" role="search">
-                <input type="search" name="q" placeholder="Поиск по каталогу: поддержка, качество, прогноз…" aria-label="Поиск по каталогу" maxlength="200" />
-                <button type="submit">Найти</button>
-            </form>
-            <div class="landing-stats">
-                <div class="landing-stat" title="Решений внедрено через AILOT: подтверждённые кейсы">
-                    <b>@Model.ImplementedSolutions</b>
-                    <span>внедрено через AILOT</span>
-                </div>
-                <div class="landing-stat" title="Исполнители, прошедшие проверку документов и реквизитов">
-                    <b>@Model.AttestedExecutors</b>
-                    <span>аттестованных исполнителей</span>
-                </div>
-            </div>
-            <a class="landing-cabinet" href="/cabinet">Кабинет</a>
-        </div>
-        <nav class="landing-categories" aria-label="Категории каталога">
-            <a href="/catalog">Все решения</a>
-            @foreach (var category in Model.Categories)
-            {
-                <a href="/category/@category.Slug">@category.Name</a>
-            }
-        </nav>
-    </div>
-</header>
 
-<main class="landing-main">
-    <div class="landing-wrap">
-        <section class="landing-hero" aria-labelledby="landing-title">
-            <div>
-                <div class="landing-kicker">Маркетплейс ИИ-решений · от задачи до подтверждённого результата</div>
-                <h1 id="landing-title">Айлот — <em>команда ИИ-помощников</em> для вашего бизнеса</h1>
-                <p class="landing-cta-text">Пришло время научиться управлять возможностями! Обещаю, будет не больно.</p>
-                <div class="landing-actions">
-                    <button class="landing-btn landing-btn-primary" id="startAnalyze" type="button">
-                        Я не знаю, с чего начать
-                        <small>Проверь, как работает ИИ-аналитик на примере реальных задач</small>
-                    </button>
-                    <a class="landing-btn landing-btn-secondary" href="/catalog">
-                        Я знаю, что делать — покажи каталог
-                        <small>@Model.ProductCount решений в каталоге</small>
-                    </a>
+@section Styles {
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+}
+<div class="hn">
+
+        <section class="hn-wrap hn-hero" aria-labelledby="hero-title">
+            <div class="hn-hero-copy">
+                <span class="hn-eyebrow"><span class="hn-status-dot"></span> Платформа внедрения ИИ</span>
+                <h1 id="hero-title">ИИ, который работает<br class="hn-desktop-break" /> <span>на ваш бизнес.</span></h1>
+                <p>Найдите, где ИИ действительно принесёт пользу. AILOT поможет сформулировать задачу, подобрать исполнителя и двигаться к измеримому результату.</p>
+                <div class="hn-hero-actions">
+                    <a class="hn-button" href="#diagnostic">Начать диагностику <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+                    <a class="hn-button hn-button-secondary" href="/catalog">Смотреть решения <span aria-hidden="true">↗</span></a>
                 </div>
-                <div class="landing-demo-note">ИИ-аналитик формирует предварительные гипотезы. При недоступности внешней модели используется резервный подбор из каталога.</div>
+                <p class="hn-hero-note"><span>✓</span> Бесплатная первичная диагностика <span class="hn-note-separator"></span> Без сложного ТЗ</p>
             </div>
-            <aside class="landing-hero-aside">
-                <h2>Маршрут ИИ-аналитика</h2>
-                <ul class="landing-route">
-                    <li><span class="num">1</span><span><b>Компания или задача</b> — сайт, название, ИНН либо описание проблемы</span></li>
-                    <li><span class="num">2</span><span><b>Глубокий анализ</b> — гипотезы проблем и уточняющие вопросы</span></li>
-                    <li><span class="num">3</span><span><b>Подтверждение</b> — вы правите формулировки, ИИ уточняет</span></li>
-                    <li><span class="num">4</span><span><b>Решения</b> — карточки специалистов с кейсами и ценами</span></li>
-                </ul>
-            </aside>
+            <div class="hn-hero-visual" aria-label="Пример пути от задачи к решению">
+                <div class="hn-visual-grid" aria-hidden="true"></div>
+                <div class="hn-orbit hn-orbit-1" aria-hidden="true"></div><div class="hn-orbit hn-orbit-2" aria-hidden="true"></div>
+                <div class="hn-visual-top"><span><i></i> AILOT / АНАЛИТИК</span><span>ПРИМЕР</span></div>
+                <div class="hn-preview">
+                    <div class="hn-preview-header"><div class="hn-preview-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v4m0 10v4M3 12h4m10 0h4M5.6 5.6l2.8 2.8m7.2 7.2 2.8 2.8M18.4 5.6l-2.8 2.8m-7.2 7.2-2.8 2.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg></div><div><strong>Диагностика бизнеса</strong><small>От гипотезы к решению</small></div><span class="hn-preview-pill">Анализ</span></div>
+                    <div class="hn-preview-divider"></div>
+                    <div class="hn-preview-task"><span>ВАША ЗАДАЧА</span><strong>Ускорить обработку заявок клиентов</strong><div><i></i> Потенциал автоматизации</div></div>
+                    <div class="hn-preview-label">ПОДХОДЯЩИЕ НАПРАВЛЕНИЯ <span>01 / 02</span></div>
+                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-mint"><svg viewBox="0 0 24 24" fill="none"><path d="M5 5h14v10H9l-4 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 10h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><div><strong>Поддержка клиентов</strong><small>ИИ-ассистент для обращений</small></div><span class="hn-preview-arrow">↗</span></div>
+                    <div class="hn-preview-row"><span class="hn-row-icon hn-row-blue"><svg viewBox="0 0 24 24" fill="none"><path d="M5 17V7m0 10h14M8 13l4-4 3 3 4-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><strong>Аналитика процессов</strong><small>Измерение эффективности</small></div><span class="hn-preview-arrow">↗</span></div>
+                </div>
+                <div class="hn-visual-bottom"><span>Задача</span><i></i><span>Решение</span><i></i><span>Результат</span></div>
+            </div>
         </section>
 
-        <section class="funnel" id="funnel" hidden aria-live="polite">
-            <div class="funnel-card">
-                @Html.AntiForgeryToken()
+        <section class="hn-trust" aria-label="Принципы платформы">
+            <div class="hn-wrap hn-trust-inner">
+                <span class="hn-trust-title">В центре — эффект для бизнеса</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><path d="m12 3 8 3v6c0 4.2-3.6 7-8 9-4.4-2-8-4.8-8-9V6l8-3Z" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.4 2.4 4.7-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Проверка исполнителей</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><path d="M4 20h16M7 16v-4m5 4V8m5 8V4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> Измеримые KPI</span>
+                <span><svg viewBox="0 0 24 24" fill="none"><rect x="4" y="8" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 8V6a4 4 0 1 1 8 0v2m-4 5v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg> Пилот до внедрения</span>
+            </div>
+        </section>
 
-                <div class="funnel-step" id="step2">
-                    <h2 class="funnel-head">Укажите компанию: сайт, название или ИНН.</h2>
-                    <label class="funnel-label" for="siteInput">Сайт, название или ИНН</label>
-                    <input class="funnel-input" id="siteInput" type="text" maxlength="500" placeholder="Например: ailot.ru, ООО «Ромашка» или 7712345678" autocomplete="off" />
-                    <div class="funnel-or">или</div>
-                    <h2 class="funnel-head" style="font-size:20px">Опишите вашу проблему или задачу</h2>
-                    <p class="funnel-sub">Аналитик AILOT соберёт информацию и предложит решения.</p>
-                    <textarea class="funnel-textarea" id="textInput" maxlength="4000" placeholder="Например: менеджеры вручную отвечают на обращения, время ответа — несколько часов, часть заявок теряется"></textarea>
-                    <div class="funnel-hint">Введите сведения о компании или опишите задачу. Предварительный отчёт основан на вашем вводе, а не на проверке сайта.</div>
-                    <div class="funnel-error" id="step2Error"></div>
-                    <div class="funnel-actions">
-                        <button class="landing-btn landing-btn-primary" id="runAnalysis" type="button">Запустить анализ<small>займёт несколько секунд</small></button>
-                        <button class="funnel-back" id="backToStart" type="button">← назад</button>
-                    </div>
-                </div>
+        <section class="hn-wrap hn-market" aria-labelledby="market-title">
+            <div class="hn-market-intro"><div><span class="hn-eyebrow hn-blue">ВОЗМОЖНОСТИ AILOT</span><h2 id="market-title">Решения для вашего бизнеса.</h2></div><a href="/catalog" class="hn-text-link">Весь каталог <span>↗</span></a></div>
+            <div class="hn-market-grid">
+                @foreach (var category in Model.Categories)
+                {
+                    <a class="hn-market-category" asp-page="/Category" asp-route-slug="@category.Slug"><span>@category.Name</span><span aria-hidden="true">↗</span></a>
+                }
+            </div>
+            <div class="hn-live-stats" aria-label="Показатели площадки">
+                <div><strong>@Model.ProductCount</strong><span>решений в каталоге</span></div>
+                <div><strong>@Model.ImplementedSolutions</strong><span>подтверждённых кейсов</span></div>
+                <div><strong>@Model.AttestedExecutors</strong><span>проверенных исполнителей</span></div>
+            </div>
+        </section>
 
-                <div class="funnel-step" id="step3">
-                    <h2 class="funnel-head">Готовим глубокий анализ</h2>
-                    <p class="funnel-sub">Собираем данные, проверяем гипотезы и подбираем решения из каталога. Обычно это занимает несколько секунд.</p>
-                    <div class="analysis-stage">
-                        <div class="pulse-orbit" aria-hidden="true"><span></span><span></span><span></span><b>AILOT</b></div>
-                        <div>
-                            <div class="analysis-lines" id="analysisLines"></div>
-                            <div class="analysis-bar"><i id="analysisBar"></i></div>
-                        </div>
-                    </div>
-                </div>
+        <section class="hn-wrap hn-diagnostic" id="diagnostic" aria-labelledby="diagnostic-title">
+            <div class="hn-diagnostic-copy"><span class="hn-eyebrow hn-blue">01 / ДИАГНОСТИКА</span><h2 id="diagnostic-title">Начнём с вашей задачи.</h2><p>Расскажите о компании или опишите процесс, который хочется улучшить. Сформулируем гипотезы и предложим направления из каталога.</p><p class="hn-diagnostic-note">Первичный анализ основан на введённых данных. Он не заменяет экспертную оценку.</p>
+                @if (User.IsInRole(Ailot.Infrastructure.Identity.IdentityRoles.Owner))
+                {
+                    <a class="hn-text-link" href="/Test">Расширенный анализ по источникам ↗</a>
+                }
+            </div>
+            <div class="hn-form-card">
+                <form id="hn-analysis-form" method="post" action="/?handler=Analyze" novalidate>
+                    @Html.AntiForgeryToken()
+                    <label for="hn-company">Компания, сайт или ИНН <span>необязательно</span></label>
+                    <input id="hn-company" name="company" type="text" maxlength="500" placeholder="Например, example.ru" autocomplete="organization" />
+                    <label for="hn-problem">Что вы хотите улучшить? <span>необязательно, если указана компания</span></label>
+                    <textarea id="hn-problem" name="problem" rows="3" maxlength="4000" placeholder="Например, сотрудники тратят слишком много времени на ручную обработку заявок…"></textarea>
+                    <button type="submit" class="hn-button hn-form-submit">Получить рекомендации <span aria-hidden="true">→</span></button>
+                    <p class="hn-form-status" id="hn-analysis-status" role="status" aria-live="polite"></p>
+                </form>
+                <section id="hn-results" class="hn-results" hidden aria-live="polite" aria-label="Результат анализа"></section>
+                <noscript><p class="hn-form-status">Для интерактивного анализа необходимо включить JavaScript. <a href="/catalog">Открыть каталог</a>.</p></noscript>
+            </div>
+        </section>
 
-                <div class="funnel-step" id="step4">
-                    <h2 class="funnel-head">Короткий отчёт от ИИ</h2>
-                    <div class="report-grid">
-                        <div class="report-card">
-                            <h3>Что я понял(а)</h3>
-                            <p class="funnel-sub" id="reportUnderstanding" style="margin-bottom:10px"></p>
-                            <p class="funnel-hint" id="reportSource"></p>
-                        </div>
-                        <div class="chat-window" aria-label="Уточняющий вопрос">
-                            <div class="chat-bubble ai" id="reportClarify"></div>
-                            <div class="chat-bubble user" id="reportUserReply" hidden></div>
-                            <div id="refineBox" hidden>
-                                <textarea class="funnel-textarea" id="refineInput" maxlength="4000" style="min-height:70px" placeholder="Напишите уточнение: что важно, что нельзя менять, какие сроки"></textarea>
-                                <div class="funnel-actions" style="margin-top:8px">
-                                    <button class="landing-btn landing-btn-secondary" id="sendRefine" type="button" style="padding:8px 12px">Отправить уточнение</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="problem-table" id="problemTable">
-                        <div class="problem-row">
-                            <div>Проблема</div>
-                            <div>Описание</div>
-                            <div>Уточнение или правка</div>
-                        </div>
-                        <div id="problemRows"></div>
-                    </div>
-
-                    <div class="funnel-actions">
-                        <button class="landing-btn landing-btn-primary" id="confirmAnalysis" type="button">Да, всё верно — показать решения</button>
-                        <button class="landing-btn landing-btn-secondary" id="refineAnalysis" type="button">Уточнить формулировку</button>
-                    </div>
-                    <div class="landing-demo-note" id="demoNote"></div>
-                </div>
-
-                <div class="funnel-step" id="step5">
-                    <div class="promo-save">
-                        <p>Зарегистрируйтесь, чтобы оформлять заявки и отслеживать их в личном кабинете. Сохранение текущего анализа пока не реализовано.</p>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap">
-                            <a class="landing-btn landing-btn-primary" href="/account/signup" style="padding:10px 16px">Зарегистрироваться</a>
-                            <a class="landing-btn landing-btn-secondary" href="/Account/Login" style="padding:10px 16px">Войти</a>
-                        </div>
-                    </div>
-                    <div class="solutions-head">
-                        <div>
-                            <h2 class="funnel-head" style="margin-bottom:4px">Проблема → решение</h2>
-                            <p class="funnel-sub" id="solutionsSummary" style="margin-bottom:0"></p>
-                        </div>
-                        <button class="funnel-back" id="restartAnalysis" type="button">Начать заново</button>
-                    </div>
-                    <div class="report-card" style="margin-bottom:20px">
-                        <h3>Решение текстом</h3>
-                        <p id="solutionText" style="margin:0;color:var(--landing-muted)"></p>
-                    </div>
-                    <div class="solutions-grid" id="solutionsGrid"></div>
+        <section class="hn-how" id="how" aria-labelledby="how-title">
+            <div class="hn-wrap"><div class="hn-section-head"><div><span class="hn-eyebrow hn-blue">02 / МАРШРУТ</span><h2 id="how-title">От задачи к результату.</h2></div><p>Понятный процесс внедрения — даже если вы впервые работаете с ИИ.</p></div>
+                <div class="hn-steps">
+                    <article class="hn-step"><span>01</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><circle cx="14" cy="14" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m19.5 19.5 6 6m-11.5-15v7m-3.5-3.5h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Диагностика</h3><p>Определяем бизнес-задачу и направления применения ИИ.</p></article>
+                    <article class="hn-step"><span>02</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><rect x="7" y="7" width="18" height="18" rx="3" stroke="currentColor" stroke-width="1.8"/><path d="M7 13h18M13 13v12m4-8h5m-5 4h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Подбор решения</h3><p>Находим подходящие продукты и команды в каталоге.</p></article>
+                    <article class="hn-step"><span>03</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M12 5h8m-6 0v9l-6 10a2 2 0 0 0 2 3h12a2 2 0 0 0 2-3l-6-10V5m-6 15h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>Пилот</h3><p>Согласовываем ключевые показатели и проверяем подход.</p></article>
+                    <article class="hn-step"><span>04</span><div class="hn-step-icon"><svg viewBox="0 0 32 32" fill="none"><path d="M6 25h20M10 21v-6m6 6V10m6 11V6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></div><h3>Результат</h3><p>Оцениваем достигнутый эффект и принимаем решение о внедрении.</p></article>
                 </div>
             </div>
         </section>
-    </div>
-</main>
+        <section class="hn-wrap hn-final"><div><span class="hn-eyebrow hn-blue">ВАШ СЛЕДУЮЩИЙ ШАГ</span><h2>Знаете, какое решение нужно?</h2><p>Изучите каталог и выберите подходящего исполнителя.</p></div><a class="hn-button" href="/catalog">Открыть каталог <span aria-hidden="true">↗</span></a></section>
 
-<footer class="landing-foot">
-    <div class="landing-wrap">
-        AILOT · маркетплейс ИИ-решений · демонстрационный стенд. Данные и отчёты ИИ-аналитика — пример механики, не коммерческое предложение.
-    </div>
-</footer>
-
-<div class="gift" id="gift" role="complementary">
-    <div>
-        <b>🎁 Подарок: бесплатный ИИ-помощник</b>
-        <span>Для сбора отчётов и анализа работы подразделений — заберёте в личном кабинете после регистрации.</span>
-    </div>
-    <a href="/account/signup">Забрать подарок</a>
 </div>
-
 @section Scripts {
-<script>
-    (function () {
-        const funnel = document.getElementById('funnel');
-        const steps = {
-            2: document.getElementById('step2'),
-            3: document.getElementById('step3'),
-            4: document.getElementById('step4'),
-            5: document.getElementById('step5')
-        };
-        const tokenInput = funnel.querySelector('input[name="__RequestVerificationToken"]');
-        let lastResult = null;
-        let lastPayload = null;
-
-        function showStep(number) {
-            Object.values(steps).forEach((step) => step.classList.remove('is-active'));
-            steps[number].classList.add('is-active');
-            funnel.hidden = false;
-            steps[number].scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-
-        function showError(message) {
-            const box = document.getElementById('step2Error');
-            box.textContent = message;
-            box.classList.add('is-visible');
-        }
-
-        function clearError() {
-            const box = document.getElementById('step2Error');
-            box.textContent = '';
-            box.classList.remove('is-visible');
-        }
-
-        // Company input goes to the two-stage diagnostics: first identification and the
-        // confirmation card, then the legal-entity research. The AI-analyst report stays for the
-        // "task description" branch, where there is no company to identify.
-        function goToDiagnostics(value) {
-            const form = document.createElement('form');
-            form.method = 'post';
-            form.action = '/Test';
-            const query = document.createElement('input');
-            query.type = 'hidden';
-            query.name = 'Query';
-            query.value = value;
-            form.appendChild(query);
-            const token = document.createElement('input');
-            token.type = 'hidden';
-            token.name = '__RequestVerificationToken';
-            token.value = (document.querySelector('input[name="__RequestVerificationToken"]') || {}).value || '';
-            form.appendChild(token);
-            document.body.appendChild(form);
-            form.submit();
-        }
-
-        async function requestAnalysis(payload) {
-            // A deployment restarts the app and ends in-flight requests; the browser reports that
-            // as "Failed to fetch". One short retry turns a deploy window into a slow answer
-            // instead of a red error box; the second real failure still reaches the visitor.
-            let lastError = null;
-            for (let attempt = 0; attempt < 2; attempt++) {
-                try {
-                    const response = await fetch('?handler=Analyze', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                            'RequestVerificationToken': tokenInput.value
-                        },
-                        body: JSON.stringify(payload)
-                    });
-                    const data = await response.json().catch(() => null);
-                    if (!response.ok || !data || data.error) {
-                        throw new Error((data && data.error) || 'Не удалось получить анализ. Попробуйте ещё раз.');
-                    }
-
-                    return data;
-                } catch (error) {
-                    lastError = error;
-                    if (attempt === 0 && error instanceof TypeError) {
-                        await new Promise((resolve) => setTimeout(resolve, 2000));
-                        continue;
-                    }
-
-                    break;
-                }
-            }
-
-            if (lastError instanceof TypeError) {
-                throw new Error('Сайт обновляется — соединение прервалось. Повторите через минуту.');
-            }
-
-            throw lastError;
-        }
-
-        function collectClarification() {
-            const parts = [];
-            const globalValue = document.getElementById('refineInput').value.trim();
-            if (globalValue) {
-                parts.push(globalValue);
-            }
-
-            document.querySelectorAll('.problem-clarify').forEach((input) => {
-                if (input.value.trim()) {
-                    parts.push(input.value.trim());
-                }
-            });
-
-            return parts.join('; ');
-        }
-
-        function renderReport(data) {
-            lastResult = data;
-            document.getElementById('reportUnderstanding').textContent = data.understanding;
-            document.getElementById('reportSource').textContent = 'Источник: ' + data.source + ' · отрасль: ' + data.industry;
-            document.getElementById('reportClarify').textContent = data.clarifyQuestion;
-            document.getElementById('demoNote').textContent = data.demoNote || '';
-
-            const rows = document.getElementById('problemRows');
-            rows.innerHTML = '';
-            (data.problems || []).forEach((problem) => {
-                const row = document.createElement('div');
-                row.className = 'problem-row';
-                const title = document.createElement('div');
-                title.innerHTML = '<b></b>';
-                title.querySelector('b').textContent = problem.title;
-                const description = document.createElement('p');
-                description.textContent = problem.description;
-                const cell = document.createElement('div');
-                const input = document.createElement('input');
-                input.className = 'problem-clarify';
-                input.placeholder = 'Уточнить или исправить';
-                input.setAttribute('aria-label', 'Уточнение по проблеме: ' + problem.title);
-                cell.appendChild(input);
-                row.appendChild(title);
-                row.appendChild(description);
-                row.appendChild(cell);
-                rows.appendChild(row);
-            });
-
-            document.getElementById('refineBox').hidden = true;
-            const reply = document.getElementById('reportUserReply');
-            reply.hidden = true;
-            reply.textContent = '';
-            showStep(4);
-        }
-
-        function renderSolutions(data) {
-            lastResult = data;
-            const problems = (data.problems || []).map((problem) => problem.title);
-            const mainProblem = problems.length > 0 ? problems[0] : 'Задача автоматизации';
-            const cards = data.solutions || [];
-            document.getElementById('solutionsSummary').textContent = 'Проблема: ' + mainProblem + ' · подобрано решений: ' + cards.length;
-            document.getElementById('solutionText').textContent = data.understanding
-                + ' Решение: подобрать исполнителя с подтверждённым кейсом, зафиксировать KPI и пройти пилот с оплатой через эскроу.';
-
-            const grid = document.getElementById('solutionsGrid');
-            grid.innerHTML = '';
-            if (cards.length === 0) {
-                const empty = document.createElement('p');
-                empty.textContent = 'Подходящих решений не найдено. Уточните задачу или посмотрите каталог.';
-                grid.appendChild(empty);
-            }
-            cards.forEach((item) => {
-                const card = document.createElement('article');
-                card.className = 'solution-card';
-                const industry = document.createElement('div');
-                industry.className = 'industry';
-                industry.textContent = item.industry;
-                const title = document.createElement('h3');
-                title.textContent = item.name;
-                const seller = document.createElement('div');
-                seller.className = 'seller';
-                seller.textContent = 'Исполнитель: ' + item.seller + (item.problemTitle ? ' · возможное применение: ' + item.problemTitle : '');
-                const price = document.createElement('div');
-                price.className = 'price';
-                price.textContent = item.priceLabel;
-                const link = document.createElement('a');
-                link.href = item.url;
-                link.textContent = 'Открыть решение →';
-                card.appendChild(industry);
-                card.appendChild(title);
-                card.appendChild(seller);
-                card.appendChild(price);
-                card.appendChild(link);
-                grid.appendChild(card);
-            });
-
-            showStep(5);
-            revealGiftOnScroll();
-        }
-
-        document.getElementById('startAnalyze').addEventListener('click', () => {
-            funnel.hidden = false;
-            showStep(2);
-        });
-
-        document.getElementById('backToStart').addEventListener('click', () => {
-            funnel.hidden = true;
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        });
-
-        document.getElementById('runAnalysis').addEventListener('click', async () => {
-            clearError();
-            const site = document.getElementById('siteInput').value.trim();
-            const text = document.getElementById('textInput').value.trim();
-            if (!site && !text) {
-                showError('Укажите ссылку на сайт или опишите задачу — хотя бы что-то одно.');
-                return;
-            }
-
-            if (site && !text) {
-                goToDiagnostics(site);
-                return;
-            }
-
-            lastPayload = { site, text };
-            showStep(3);
-            startAnalysisAnimation();
-            const startedAt = Date.now();
-            try {
-                const data = await requestAnalysis(lastPayload);
-                const remain = Math.max(0, 4200 - (Date.now() - startedAt));
-                window.setTimeout(() => {
-                    finishAnalysisAnimation();
-                    renderReport(data);
-                }, remain);
-            } catch (error) {
-                showStep(2);
-                showError(error.message);
-            }
-        });
-
-        document.getElementById('confirmAnalysis').addEventListener('click', () => {
-            if (lastResult) {
-                renderSolutions(lastResult);
-            }
-        });
-
-        document.getElementById('refineAnalysis').addEventListener('click', () => {
-            document.getElementById('refineBox').hidden = false;
-            document.getElementById('refineInput').focus();
-        });
-
-        document.getElementById('sendRefine').addEventListener('click', async () => {
-            const clarification = collectClarification();
-            if (!clarification) {
-                document.getElementById('refineInput').focus();
-                return;
-            }
-
-            const payload = {
-                site: lastPayload ? lastPayload.site : '',
-                text: lastPayload ? lastPayload.text : '',
-                clarification
-            };
-
-            const reply = document.getElementById('reportUserReply');
-            reply.textContent = 'Уточнение: ' + clarification;
-            reply.hidden = false;
-            document.getElementById('refineBox').hidden = true;
-
-            try {
-                const data = await requestAnalysis(payload);
-                lastPayload = { site: payload.site, text: payload.text, clarification };
-                renderReport(data);
-            } catch (error) {
-                window.alert(error.message);
-            }
-        });
-
-        document.getElementById('restartAnalysis').addEventListener('click', () => {
-            document.getElementById('siteInput').value = '';
-            document.getElementById('textInput').value = '';
-            lastResult = null;
-            lastPayload = null;
-            showStep(2);
-        });
-
-        const lines = [
-            'Проверяю ввод и выделяю задачу…',
-            'Ищу похожие подтверждённые кейсы…',
-            'Сопоставляю решения каталога…',
-            'Формулирую гипотезы и уточняющие вопросы…',
-            'Готово — собираю короткий отчёт.'
-        ];
-        let animationTimer = null;
-        let progressTimer = null;
-
-        function startAnalysisAnimation() {
-            const container = document.getElementById('analysisLines');
-            const bar = document.getElementById('analysisBar');
-            container.innerHTML = '';
-            bar.style.width = '0%';
-            let index = 0;
-            window.clearInterval(animationTimer);
-            window.clearInterval(progressTimer);
-            animationTimer = window.setInterval(() => {
-                if (index >= lines.length) {
-                    window.clearInterval(animationTimer);
-                    return;
-                }
-
-                const line = document.createElement('div');
-                line.textContent = '› ' + lines[index];
-                container.appendChild(line);
-                index += 1;
-            }, 700);
-            progressTimer = window.setInterval(() => {
-                const width = Math.min(95, Number.parseFloat(bar.style.width || '0') + 9);
-                bar.style.width = width + '%';
-            }, 420);
-        }
-
-        function finishAnalysisAnimation() {
-            window.clearInterval(animationTimer);
-            window.clearInterval(progressTimer);
-            document.getElementById('analysisBar').style.width = '100%';
-            const container = document.getElementById('analysisLines');
-            container.querySelectorAll('div').forEach((line) => line.classList.add('done'));
-        }
-
-        let giftWired = false;
-        function revealGiftOnScroll() {
-            if (giftWired) {
-                return;
-            }
-
-            giftWired = true;
-            const gift = document.getElementById('gift');
-            const show = () => gift.classList.add('is-visible');
-            window.addEventListener('scroll', () => {
-                if (window.scrollY > 140) {
-                    show();
-                }
-            }, { passive: true });
-            window.addEventListener('mousemove', (event) => {
-                if (event.clientY > window.innerHeight - 90) {
-                    show();
-                }
-            }, { passive: true });
-            window.setTimeout(show, 20000);
-        }
-    })();
-</script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
 }

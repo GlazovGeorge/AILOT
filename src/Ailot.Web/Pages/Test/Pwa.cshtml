@@ -9,7 +9,7 @@
         <span class="sys-tag sys-tag-ex">установка, офлайн, push</span>
     </div>
     <h1 style="font-size:clamp(22px,2.6vw,28px);margin:0 0 6px;font-weight:800">Приложение из браузера</h1>
-    <div class="sys-small sys-muted" style="margin-bottom:16px">Манифест и service worker делают площадку устанавливаемой: ключевые экраны кешируются и открываются офлайн, push-подписка сохраняется на площадке.</div>
+    <div class="sys-small sys-muted" style="margin-bottom:16px">Манифест и service worker делают площадку устанавливаемой: статические ресурсы кешируются, без сети открывается офлайн-страница, push-подписка сохраняется на площадке.</div>
     @if (Model.Error is not null)
     {
         <div class="sys-note sys-note-warn" style="margin-bottom:16px"><div>@Model.Error</div></div>
@@ -21,11 +21,11 @@
     <div class="sys-card" style="margin-bottom:16px">
         <div class="sys-sub" style="margin-bottom:8px">Готовность PWA</div>
         <div class="sys-kv"><span class="k">Манифест</span><span class="v"><a href="/manifest.webmanifest">/manifest.webmanifest</a></span></div>
-        <div class="sys-kv"><span class="k">Service worker</span><span class="v"><a href="/sw.js">/sw.js</a> · кеш: /Test/Mobile, /Test/CustomerDashboard</span></div>
-        <div class="sys-kv"><span class="k">Тема</span><span class="v">#0f766e · standalone · start_url /Test/Mobile</span></div>
+        <div class="sys-kv"><span class="k">Service worker</span><span class="v"><a href="/sw.js">/sw.js</a> · кеш: статические ресурсы, /offline.html</span></div>
+        <div class="sys-kv"><span class="k">Тема</span><span class="v">#192b54 · standalone · start_url /</span></div>
         <div class="sys-kv"><span class="k">Статус установки</span><span class="v" id="pwaInstallStatus">проверяем…</span></div>
         <div class="sys-small sys-muted" style="margin-top:6px" id="pwaSwStatus">Service worker: проверяем регистрацию…</div>
-        <div class="sys-small sys-faint" style="margin-top:6px">Сценарий: открыть площадку на телефоне, «Установить приложение» из меню браузера, затем открыть приложение без сети — закешированные экраны откроются.</div>
+        <div class="sys-small sys-faint" style="margin-top:6px">Сценарий: открыть площадку на телефоне, «Установить приложение» из меню браузера, затем открыть приложение без сети — появится офлайн-страница.</div>
     </div>
     <div class="sys-card" style="margin-bottom:16px">
         <div class="sys-sub" style="margin-bottom:8px">Push-подписка</div>
@@ -66,7 +66,7 @@
             </div>
         }
     </div>
-    <div class="sys-small sys-faint" style="margin-top:12px">PWA демонстрационная: service worker кеширует указанные экраны, push-подписка и сообщения хранятся в демо-базе; реальный push через FCM/APNs не отправляется, установка зависит от браузера устройства.</div>
+    <div class="sys-small sys-faint" style="margin-top:12px">PWA демонстрационная: service worker кеширует статические ресурсы; личные страницы не кешируются. Push-подписка и сообщения хранятся в демо-базе; реальный push через FCM/APNs не отправляется, установка зависит от браузера устройства.</div>
 </section>
 <script>
     (function () {

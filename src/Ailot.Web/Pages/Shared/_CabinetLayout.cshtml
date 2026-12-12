@@ -64,6 +64,8 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <link rel="icon" href="~/img/ailot-mark.svg" type="image/svg+xml" asp-append-version="true" />
     <title>@ViewData["Title"] — @cabinetTitle.ToLowerInvariant() — @site.BrandName</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -71,17 +73,23 @@
     <link rel="stylesheet" href="~/css/cabinet.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
+    <partial name="_DesignTokens" />
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
 </head>
 <body class="cabinet">
     <div class="cabinet-shell">
         <nav class="cabinet-menu" aria-label="Меню кабинета">
             <a class="cabinet-brand" href="@cabinetRoot">
+                <partial name="_BrandMark" />
                 <span class="cabinet-brand-name">@site.BrandShortName</span>
                 <span class="cabinet-brand-caption">@(customerCabinet ? "Заказчик" : "Разработчик")</span>
             </a>
             <p class="cabinet-brand-role" title="Роль в кабинете">@cabinetTitle</p>
             <partial name="_ThemeSwitcher" />
-            <div class="cabinet-nav">
+            <details class="cabinet-menu-panel" open>
+                <summary>Разделы кабинета</summary>
+                <div class="cabinet-nav">
                 @foreach (var link in primaryLinks)
                 {
                     var isActive = IsActive(link.Url);
@@ -101,7 +109,8 @@
                         </div>
                     </details>
                 }
-            </div>
+                </div>
+            </details>
             <a class="cabinet-menu-exit" href="/">← На витрину</a>
         </nav>
         <div class="cabinet-content">

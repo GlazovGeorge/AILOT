@@ -3,15 +3,15 @@
   "short_name": "AILOT",
   "description": "Маркетплейс ИИ-решений: от задачи до подтверждённого результата.",
   "lang": "ru",
-  "start_url": "/Test/Mobile",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#0f766e",
+  "background_color": "#f8f9fc",
+  "theme_color": "#192b54",
   "icons": [
     {
-      "src": "/img/icons.svg",
+      "src": "/img/ailot-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"

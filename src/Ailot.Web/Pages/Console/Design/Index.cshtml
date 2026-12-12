@@ -153,7 +153,7 @@ else
             <div class="palette-controls">
                 <label>
                     Базовый цвет фона
-                    <input type="color" id="paletteBase" value="@Model.Values.GetValueOrDefault("Design:Colors:PageBackground", "#fbfdfb")" />
+                    <input type="color" id="paletteBase" value="@Model.Values.GetValueOrDefault("Design:Colors:PageBackground", "#f8f9fc")" />
                 </label>
                 <label>
                     Цветов в схеме
@@ -610,7 +610,7 @@ else
             }
 
             function contrastText(hex) {
-                return luminance(hex) > 0.45 ? '#10211a' : '#ffffff';
+                return luminance(hex) > 0.45 ? '#17233b' : '#ffffff';
             }
 
             function towardHue(hue, target, step) {
@@ -746,7 +746,7 @@ else
                     try {
                         const parsed = paletteCount ? parseInt(paletteCount.value, 10) : 3;
                         const count = paletteSchemes[parsed] ? parsed : 3;
-                        const base = paletteBase && /^#[0-9a-f]{6}$/i.test(paletteBase.value) ? paletteBase.value : '#fbfdfb';
+                        const base = paletteBase && /^#[0-9a-f]{6}$/i.test(paletteBase.value) ? paletteBase.value : '#f8f9fc';
                         applyPalette(buildPalette(base, count));
                     } catch (error) {
                         if (paletteNote) {

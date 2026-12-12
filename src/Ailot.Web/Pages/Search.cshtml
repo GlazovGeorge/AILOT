@@ -5,17 +5,17 @@
     ViewData["Title"] ??= "Поиск";
 }
 
-<h1>@Model.H1</h1>
+<header class="market-page-head"><div><span class="market-eyebrow">AILOT / ПОИСК</span><h1>@Model.H1</h1><p>Найдите решение по названию, задаче или ключевому слову.</p></div></header>
 
 @if (Model.FromAdvice)
 {
     <p>Подобрать не удалось — показываем результаты обычного поиска.</p>
 }
 
-<form method="get" action="/search" role="search">
-    <label for="q">Что ищете?</label>
-    <input type="text" id="q" name="q" value="@Model.Query" maxlength="200" />
-    <button type="submit">Найти</button>
+<form method="get" action="/search" role="search" class="market-search-form">
+    <label class="vh" for="q">Что ищете?</label>
+    <input type="search" id="q" name="q" value="@Model.Query" maxlength="200" placeholder="Что вы хотите найти?" />
+    <button class="btn btn-primary" type="submit">Найти</button>
 </form>
 
 @if (Model.Products is null)

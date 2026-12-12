@@ -171,6 +171,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Fraud signals of the platform.</summary>
     public DbSet<FraudSignal> FraudSignals => Set<FraudSignal>();
 
+    /// <summary>Queue of the content moderation.</summary>
+    public DbSet<ModerationItem> ModerationItems => Set<ModerationItem>();
+
     /// <summary>Подписки исполнителей на новые задачи.</summary>
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
 

@@ -19,8 +19,8 @@
             <div class="hn-hero-copy">
                 <span class="hn-eyebrow"><span class="hn-status-dot"></span> Ваш персональный ИИ-аналитик</span>
                 <h2 id="analyst-title" tabindex="-1">ИИ, который работает <span>на ваш бизнес.</span></h2>
-                <p>Расскажите о компании или задаче. Мы поможем найти возможности для автоматизации и подберём готовые решения из каталога AILOT.</p>
-                <div class="analyst-benefits"><span><b>01</b> Гипотезы для вашего бизнеса</span><span><b>02</b> Подбор подходящих ИИ-продуктов</span><span><b>03</b> Понятный следующий шаг</span></div>
+                <p>Попробуйте ИИ на задаче своей компании: увидите его возможности, уточните потребность и подберёте адресное решение.</p>
+                <div class="analyst-benefits"><span><b>01</b> Навык работы с ИИ без подготовки</span><span><b>02</b> Бесплатная диагностика и подбор решений</span><span><b>03</b> Аналитика и сохранённая история в кабинете</span></div>
                 <div class="hn-hero-actions">
                     <button type="button" class="hn-button" data-analyst-start>Начать бесплатную диагностику <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h13m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
                     <button type="button" class="hn-button hn-button-secondary" data-analyst-close>Перейти к витрине <span aria-hidden="true">↗</span></button>
@@ -48,7 +48,7 @@
             <div class="analyst-actions"><a class="hn-button" href="/account/signup">Создать бесплатный кабинет →</a><button class="hn-button hn-button-secondary" type="button" data-analyst-return-start>Начать диагностику</button><button class="analyst-back" type="button" data-analyst-close>Перейти к витрине</button></div>
         </section>
         <section class="hn-diagnostic analyst-diagnostic" data-analyst-diagnostic data-analyst-slide="task" hidden aria-labelledby="diagnostic-title">
-            <div class="hn-diagnostic-copy"><span class="hn-eyebrow hn-blue">02 / ВАША ЗАДАЧА</span><h2 id="diagnostic-title" tabindex="-1">Начнём с вашего бизнеса.</h2><p>Не нужно готовить техническое задание. Достаточно названия компании, сайта или простого описания задачи.</p><p class="hn-diagnostic-note">Первичный анализ основан на введённых данных и не заменяет экспертную оценку.</p>
+            <div class="hn-diagnostic-copy"><span class="hn-eyebrow hn-blue">02 / ВАША ЗАДАЧА</span><h2 id="diagnostic-title" tabindex="-1">Начнём с вашего бизнеса.</h2><p>Не нужно готовить техническое задание. Достаточно названия компании, сайта или простого описания задачи.</p><p class="hn-diagnostic-note"><strong>Навык:</strong> расскажите ИИ, как устроен процесс и какой эффект нужен. Первичный анализ основан на введённых данных, не заменяет экспертную оценку.</p>
                 <a class="hn-text-link" href="/Test" data-analyst-owner hidden>Расширенный анализ по источникам ↗</a>
             </div>
             <div class="hn-form-card">
@@ -72,29 +72,30 @@
             <p class="analyst-muted">Вы можете вернуться к описанию задачи в любой момент.</p>
         </section>
         <section class="analyst-screen analyst-review" data-analyst-slide="review" hidden aria-labelledby="analyst-review-title">
-            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">03 / ПРЕДВАРИТЕЛЬНЫЙ АНАЛИЗ</span><h2 id="analyst-review-title" tabindex="-1">Вот что мы поняли</h2><p>Проверьте гипотезы, прежде чем перейти к подбору решений.</p></div>
+            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">03 / ПРЕДВАРИТЕЛЬНЫЙ АНАЛИЗ</span><h2 id="analyst-review-title" tabindex="-1">Вот что мы поняли</h2><p>Проверьте явные и возможные скрытые потребности: учитесь оценивать ответ ИИ, прежде чем принимать решение.</p></div>
             <div id="hn-understanding" class="analyst-understanding"></div>
             <div id="hn-problems" class="analyst-problems"></div>
             <p class="analyst-muted" id="hn-review-note"></p>
             <div class="analyst-actions"><button class="hn-button" type="button" data-analyst-recommend>Всё верно, показать решения →</button><button class="hn-button hn-button-secondary" type="button" data-analyst-refine>Уточнить задачу</button></div>
         </section>
         <section class="analyst-screen analyst-clarify" data-analyst-slide="clarify" hidden aria-labelledby="analyst-clarify-title">
-            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">03 / УТОЧНЕНИЕ</span><h2 id="analyst-clarify-title" tabindex="-1">Уточним детали</h2><p>Добавьте контекст, чтобы рекомендации были точнее.</p></div>
+            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">03 / УТОЧНЕНИЕ</span><h2 id="analyst-clarify-title" tabindex="-1">Уточним детали</h2><p>Добавьте контекст, чтобы рекомендации были точнее. Уточнение — практический навык работы с ИИ.</p></div>
             <form id="hn-clarify-form" class="hn-form-card" novalidate><label for="hn-clarification" id="hn-clarify-question">Что важно учесть?</label><textarea id="hn-clarification" rows="4" maxlength="4000" placeholder="Расскажите подробнее"></textarea><p class="hn-form-status" id="hn-clarify-status" role="status"></p><button class="hn-button" type="submit">Обновить анализ →</button></form>
         </section>
         <section class="analyst-screen analyst-recommendations" data-analyst-slide="recommendations" hidden aria-labelledby="analyst-recommendations-title">
             <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">04 / ВАША КАРТА РЕШЕНИЙ</span><h2 id="analyst-recommendations-title" tabindex="-1">От проблем к решениям</h2><p>Для каждой выявленной задачи — конкретный подход и подходящие предложения из каталога.</p></div>
             <div class="analyst-outcome-layout">
                 <div class="analyst-outcome-main">
+                    <section class="analyst-top-picks" id="hn-top-picks" hidden aria-label="Короткий список предложений"></section>
                     <div id="hn-results" class="analyst-pairs" aria-live="polite"></div>
                     <p id="hn-results-note" class="analyst-muted"></p>
-                    <div class="analyst-actions"><a class="hn-button hn-button-secondary" href="/catalog">Открыть весь каталог</a><a class="hn-text-link" href="/demo/task-draft">Пример черновика ТЗ ↗</a><button type="button" class="analyst-back" data-analyst-refine>Уточнить задачу</button></div>
+                    <div class="analyst-actions"><button class="hn-button hn-button-secondary" type="button" data-analyst-prebrief>Сформировать запрос исполнителю →</button><a class="hn-text-link" href="/catalog">Открыть весь каталог ↗</a><button type="button" class="analyst-back" data-analyst-refine>Уточнить задачу</button></div>
                 </div>
                 <aside class="analyst-conversion" aria-labelledby="analyst-conversion-title">
                     <span class="analyst-conversion-label"><span aria-hidden="true">✦</span> ВАШ ИИ-АНАЛИТИК</span>
                     <h3 id="analyst-conversion-title">Сохраните анализ и продолжайте исследование</h3>
                     <p id="hn-save-description">Создайте личный кабинет заказчика: результаты будут доступны в любое время, а ИИ-аналитик поможет глубже исследовать вашу компанию.</p>
-                    <ul class="analyst-conversion-benefits"><li>Сохранённые результаты и рекомендации</li><li>Новые исследования из личного кабинета</li><li>Доступ к каталогу и заявкам</li></ul>
+                    <ul class="analyst-conversion-benefits"><li>Аналитика и сохранённая история поиска решений</li><li>Новые исследования из личного кабинета</li><li>Доступ к каталогу и заявкам</li></ul>
                     <div class="analyst-bonus" id="hn-registration-bonus" hidden>
                         <div class="analyst-bonus-head"><span class="analyst-bonus-icon" aria-hidden="true">✦</span><span class="analyst-bonus-date">До 14 декабря включительно</span></div>
                         <strong>Бесплатный ИИ-помощник</strong>
@@ -105,6 +106,12 @@
                     <p class="hn-form-status" id="hn-save-status" role="status" aria-live="polite"></p>
                 </aside>
             </div>
+        </section>
+        <section class="analyst-screen analyst-prebrief" data-analyst-slide="prebrief" hidden aria-labelledby="analyst-prebrief-title">
+            <div class="analyst-screen-heading"><span class="hn-eyebrow hn-blue">04 / ПОДГОТОВКА ЗАПРОСА</span><h2 id="analyst-prebrief-title" tabindex="-1">Ваш предбриф для исполнителя</h2><p>Черновик на основе согласованных гипотез: предоставьте его исполнителю до первого брифа, чтобы сразу обсудить задачу и измеримый результат.</p></div>
+            <div class="analyst-actions"><button class="hn-button" type="button" data-analyst-download-prebrief>Скачать запрос ↓</button><a class="hn-button hn-button-secondary" href="/demo/messages">Пример согласования (демо) ↗</a><button class="analyst-back" type="button" data-analyst-return-results>Вернуться к решениям</button></div>
+            <article class="analyst-prebrief-card" id="hn-prebrief-content" aria-live="polite"></article>
+            <p class="analyst-muted">Это черновик на основе вашего анализа. Потенциал, бюджет, отраслевые ограничения и KPI уточняются с исполнителем. Данные не отправляются автоматически и не передаются в демо.</p>
         </section>
         </div>
         <footer class="analyst-footer">

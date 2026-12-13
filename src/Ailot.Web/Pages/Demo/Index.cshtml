@@ -10,7 +10,7 @@
 }
 @section Styles { <link rel="stylesheet" href="~/css/demo-workspace.css" asp-append-version="true" /> }
 
-<div class="demo-workspace">
+<div class="demo-workspace" data-demo-screen="@(screen?.Slug ?? "overview")">
     <aside class="demo-sidebar" aria-label="Разделы демонстрации">
         <a class="demo-sidebar-brand" href="/demo"><span class="demo-brand-icon" aria-hidden="true">✦</span><span><strong>AILOT</strong><small>Карта возможностей</small></span></a>
         <details class="demo-menu" open>
@@ -47,6 +47,16 @@
             <div class="demo-overview-stats">
                 <div><strong>@DemoCatalog.Screens.Count</strong><span>интерактивный экран</span></div><div><strong>@DemoCatalog.Groups.Count</strong><span>разделов платформы</span></div><div><strong>1</strong><span>сквозной кейс внедрения</span></div>
             </div>
+            @if (selected is null)
+            {
+                <section class="demo-panel demo-pitch-panel" aria-label="Маршрут презентации">
+                    <div class="demo-pitch-heading"><div><span class="demo-kicker">AILOT / СКВОЗНОЙ СЦЕНАРИЙ</span><h2>Маршрут от первого касания до повторной сделки</h2><p class="demo-panel-note">Ключевые экраны презентации: рабочий вход и изолированный пример проекта A-104.</p></div><div class="demo-pitch-actions"><a class="demo-btn demo-primary" href="/?analyst=open">Начать с ИИ-аналитика →</a><button class="demo-btn" type="button" data-pitch-reset-all>Сбросить демо</button></div></div>
+                    <p class="demo-form-result" role="status" data-pitch-reset-result hidden></p>
+                    <div class="demo-pitch-route">
+                        <a href="/demo/task-draft"><b>01</b><span>Предбриф</span></a><a href="/demo/matching"><b>02</b><span>Матчинг</span></a><a href="/demo/solution-presentation"><b>03</b><span>Презентация</span></a><a href="/demo/messages"><b>04</b><span>Согласование</span></a><a href="/demo/pilot"><b>05</b><span>Пилот</span></a><a href="/demo/escrow"><b>06</b><span>Приёмка и оплата</span></a><a href="/demo/case-confirmation"><b>07</b><span>Кейс и репутация</span></a><a href="/demo/buyer-wallet"><b>08</b><span>Лояльность</span></a><a href="/demo/funnel"><b>09</b><span>Воронка</span></a><a href="/demo/escrow-register"><b>10</b><span>Экономика</span></a>
+                    </div>
+                </section>
+            }
             <div class="demo-catalog-tools"><label for="demo-screen-search">Найти функцию</label><div><input id="demo-screen-search" type="search" placeholder="Например, эскроу, чат, ROI…" data-demo-screen-search /><span data-demo-count aria-live="polite"></span></div></div>
             <section class="demo-groups" aria-label="Функциональные разделы">
                 @foreach (var group in visibleGroups)
@@ -75,10 +85,11 @@
             @if (screen.Metrics.Length > 0)
             {
                 <section class="demo-metrics" aria-label="Ключевые показатели">
-                    @foreach (var metric in screen.Metrics)
-                    { <article class="demo-metric"><span>@metric.Label</span><strong>@metric.Value</strong><small>@metric.Note</small></article> }
+                    @foreach (var (metric, index) in screen.Metrics.Select((value, index) => (value, index)))
+                    { <article class="demo-metric" data-demo-metric-index="@index"><span>@metric.Label</span><strong>@metric.Value</strong><small>@metric.Note</small></article> }
                 </section>
             }
+            <partial name="_PitchPanels" model="screen" />
             @if (screen.Kind == "chat")
             {
                 <section class="demo-chat-grid" aria-label="Демонстрационный чат">
@@ -111,7 +122,7 @@
                     <section class="demo-card-section" aria-label="@((screen.CardsTitle ?? "Детали"))"><h2>@(screen.CardsTitle ?? (screen.Kind == "directory" ? "Предложения и записи" : "Детали сценария"))</h2><div class="demo-card-grid">
                         @foreach (var (card, index) in screen.Cards.Select((card, index) => (card, index)))
                         {
-                            <article class="demo-panel demo-feature-card"><span class="demo-feature-index">@((index + 1).ToString("D2"))</span>@if (card.Tag is not null) { <span class="demo-badge demo-card-tag">@card.Tag</span> }<h3>@card.Title</h3><p>@card.Description</p>
+                            <article class="demo-panel demo-feature-card" data-demo-feature-index="@index"><span class="demo-feature-index">@((index + 1).ToString("D2"))</span>@if (card.Tag is not null) { <span class="demo-badge demo-card-tag">@card.Tag</span> }<h3>@card.Title</h3><p data-demo-feature-description>@card.Description</p>
                                 @if (card.Details is { Length: > 0 }) { <ul>@foreach(var detail in card.Details) { <li>@detail</li> }</ul> }
                                 @if (card.Action is not null) { <partial name="_DemoAction" model="card.Action" /> }
                             </article>
@@ -127,4 +138,4 @@
     </div>
 </div>
 <div class="demo-toast" role="status" aria-live="polite" hidden data-demo-toast><span aria-hidden="true">✓</span><div><strong>Демонстрация</strong><p data-demo-toast-text></p></div><button type="button" aria-label="Закрыть сообщение" data-demo-toast-close>×</button></div>
-@section Scripts { <script src="~/js/demo-workspace.js" asp-append-version="true" defer></script> }
+@section Scripts { <script src="~/js/demo-workspace.js" asp-append-version="true" defer></script><script src="~/js/pitch-demo.js" asp-append-version="true" defer></script> }

@@ -18,7 +18,7 @@
     const clarifyStatus = document.getElementById('hn-clarify-status');
     const visitKey = 'ailot-analyst-intro-v1';
     const returnVisitKey = 'ailot-analyst-return-v1';
-    const stepNumbers = { intro: 1, return: 1, task: 2, loading: 3, review: 3, clarify: 3, recommendations: 4 };
+    const stepNumbers = { intro: 1, return: 1, task: 2, loading: 3, review: 3, clarify: 3, recommendations: 4, prebrief: 4 };
     const stack = [];
     let current = { step: 'intro' };
     let opener = null;
@@ -93,6 +93,16 @@
         const results = document.getElementById('hn-results');
         results.replaceChildren();
         const products = (Array.isArray(data.solutions) ? data.solutions : []).filter(item => typeof item.url === 'string' && /^\/product\/[^/\\?#]+$/.test(item.url));
+        const top = document.getElementById('hn-top-picks');
+        top.replaceChildren();
+        const topProducts = shortList(products);
+        top.hidden = !topProducts.length;
+        if (topProducts.length) {
+            top.append(node('strong', 'Короткий список · до 3 предложений'));
+            const picks = node('div', '', 'analyst-top-pick-links');
+            topProducts.forEach(product => { const link = node('a', product.name + ' ↗'); link.href = product.url; picks.append(link); });
+            top.append(picks, node('small', 'Ниже — все варианты отдельно по каждой выявленной проблеме.'));
+        }
         (Array.isArray(data.problems) ? data.problems : []).forEach((item, index) => {
             const pair = node('article', '', 'analyst-pair');
             const issue = node('div', '', 'analyst-pair-problem');
@@ -119,6 +129,53 @@
         message(document.getElementById('hn-save-compact-status'), '');
         updateConversion();
         requestToken().catch(() => { /* state is refreshed on save */ });
+    }
+
+    function shortList(products) {
+        const seen = new Set();
+        return products.filter(product => {
+            if (typeof product.url !== 'string' || !/^\/product\/[^/\\?#]+$/.test(product.url) || seen.has(product.url)) return false;
+            seen.add(product.url); return true;
+        }).slice(0, 3);
+    }
+
+    // Build a transparent, editable-by-the-user handoff from the current analysis.
+    // The content stays in memory; the separate /demo scenario always uses its own synthetic data.
+    function prebriefFields(frame) {
+        const payload = frame.payload || {};
+        const data = frame.data || {};
+        const problems = Array.isArray(data.problems) ? data.problems : [];
+        const solutions = Array.isArray(data.solutions) ? data.solutions : [];
+        return [
+            ['Компания', payload.site || 'Не указана'],
+            ['Исходная задача', payload.text || 'Исследование возможностей ИИ'],
+            ['Контекст и уточнения', payload.clarification || 'Дополнительных уточнений нет'],
+            ['Что понял аналитик', data.understanding || 'Потребность уточняется'],
+            ['Гипотезы и подходы к решению', problems.map((issue, index) => `${index + 1}. ${issue.title || 'Задача'}: ${issue.description || ''}\nПодход: ${issue.approach || 'Уточнить с исполнителем'}`).join('\n\n') || 'Уточнить с исполнителем'],
+            ['Короткий список предложений', shortList(solutions).map(solution => `${solution.name || ''} — ${solution.seller || ''}${solution.priceLabel ? ' · ' + solution.priceLabel : ''}`).join('\n') || 'Точного совпадения пока нет'],
+            ['Предложения по каждой проблеме', solutions.map(solution => `${solution.problemTitle || 'Задача'}: ${solution.name || ''} — ${solution.seller || ''}${solution.priceLabel ? ' · ' + solution.priceLabel : ''}`).join('\n') || 'Точного совпадения пока нет'],
+            ['Измеримый результат / KPI', 'Согласовать базовую линию, ожидаемый эффект, ограничения и критерии приёмки с исполнителем.'],
+            ['Пилот, бюджет и сроки', 'Согласовать после оценки потенциала и объёма внедрения.']
+        ];
+    }
+
+    function renderPrebrief(frame) {
+        const container = document.getElementById('hn-prebrief-content');
+        container.replaceChildren();
+        const list = node('dl', '', 'analyst-prebrief-facts');
+        prebriefFields(frame).forEach(([label, value]) => {
+            const row = node('div'); row.append(node('dt', label), node('dd', value)); list.append(row);
+        });
+        container.append(list);
+    }
+
+    function downloadPrebrief() {
+        if (current.step !== 'prebrief') return;
+        const content = 'AILOT — предбриф исполнителю\nЧерновик по данным пользователя; KPI и условия требуют согласования.\n\n' +
+            prebriefFields(current).map(([label, value]) => label + '\n' + value).join('\n\n');
+        const url = URL.createObjectURL(new Blob(['\ufeff', content], { type: 'text/plain;charset=utf-8' }));
+        const link = document.createElement('a'); link.href = url; link.download = 'AILOT-предбриф.txt'; document.body.append(link); link.click(); link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
     function updateConversion() {
@@ -166,6 +223,7 @@
         const active = slides.find(slide => slide.dataset.analystSlide === frame.step);
         if (frame.step === 'review') renderReview(frame.data);
         if (frame.step === 'recommendations') renderRecommendations(frame.data);
+        if (frame.step === 'prebrief') renderPrebrief(frame);
         dialog.querySelector('[data-analyst-compact]').hidden = frame.step !== 'recommendations';
         dialog.dataset.analystCurrent = frame.step;
         if (frame.step === 'clarify') {
@@ -234,6 +292,10 @@
     backButton.addEventListener('click', goBack);
     dialog.querySelector('[data-analyst-recommend]').addEventListener('click', () =>
         advance({ step: 'recommendations', data: current.data, payload: current.payload }));
+    dialog.querySelector('[data-analyst-prebrief]').addEventListener('click', () =>
+        advance({ step: 'prebrief', data: current.data, payload: current.payload }));
+    dialog.querySelector('[data-analyst-return-results]').addEventListener('click', goBack);
+    dialog.querySelector('[data-analyst-download-prebrief]').addEventListener('click', downloadPrebrief);
     dialog.querySelectorAll('[data-analyst-refine]').forEach(button => button.addEventListener('click', () =>
         advance({ step: 'clarify', data: current.data, payload: current.payload, draft: '' })));
     dialog.querySelectorAll('[data-analyst-save]').forEach(button => button.addEventListener('click', () => saveAndContinue(button.dataset.analystSave)));

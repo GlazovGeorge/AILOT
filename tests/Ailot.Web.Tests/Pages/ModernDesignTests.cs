@@ -97,6 +97,7 @@ public sealed class ModernDesignTests
     [InlineData("review")]
     [InlineData("clarify")]
     [InlineData("recommendations")]
+    [InlineData("prebrief")]
     public void AnalystFunnel_HasSeparateSlidesAndBackNavigation(string slide)
     {
         var markup = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
@@ -135,6 +136,20 @@ public sealed class ModernDesignTests
         Assert.Contains("!analystAccount.authenticated && !dialog.open", script);
         Assert.Contains("24 * 60 * 60 * 1000", script);
         Assert.Contains("markReturnSeen()", script);
+    }
+
+    [Fact]
+    public void AnalystPrebriefBuildsFromCurrentAnalysisAndDownloadsLocally()
+    {
+        var markup = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
+        var script = ReadSource("wwwroot", "js", "home-next.js");
+        Assert.Contains("data-analyst-prebrief", markup);
+        Assert.Contains("data-analyst-download-prebrief", markup);
+        Assert.Contains("prebriefFields(current)", script);
+        Assert.Contains("URL.createObjectURL", script);
+        Assert.Contains("не передаются в демо", markup);
+        Assert.Contains("hn-top-picks", markup);
+        Assert.Contains("shortList(products)", script);
     }
 
     [Fact]

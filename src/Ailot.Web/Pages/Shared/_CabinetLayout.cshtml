@@ -32,6 +32,7 @@
             ("Обзор", "/cabinet/customer"),
             ("Мои заявки", "/cabinet/customer/orders"),
             ("ИИ-аналитик", "/cabinet/customer/analyst"),
+            ("ИИ-помощник отчётов", "/cabinet/customer/report-assistant"),
             ("Профиль", "/cabinet/customer/profile"),
         }
         : new (string Text, string Url)[]
@@ -47,7 +48,7 @@
         {
             ("Пилоты и документы", new[] { ("Пилоты и оплаты", "/cabinet/customer/pilots"), ("Документы", "/cabinet/customer/documents") }),
             ("Отзывы и вопросы", new[] { ("Мои отзывы", "/cabinet/customer/reviews"), ("Мои вопросы", "/cabinet/customer/questions") }),
-            ("Демо-возможности", new[] { ("Структура бизнеса", "/demo/business"), ("Реестр проблем", "/demo/problems"), ("Внедрённые решения", "/demo/implemented"), ("Кошелёк", "/demo/buyer-wallet"), ("Обучение", "/demo/learning"), ("Подписки", "/demo/subscriptions"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=buyer") }),
+            ("Демо-возможности", new[] { ("Структура бизнеса", "/demo/business"), ("Реестр проблем", "/demo/problems"), ("Внедрённые решения", "/demo/implemented"), ("Кошелёк и лояльность", "/demo/buyer-wallet"), ("Подтверждение кейса", "/demo/case-confirmation"), ("Обучение", "/demo/learning"), ("Подписки", "/demo/subscriptions"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=buyer") }),
         }
         : new (string Label, (string Text, string Url)[] Items)[]
         {
@@ -55,7 +56,7 @@
             ("Развитие", new[] { ("Диагностики", "/cabinet/diagnostics"), ("Микрозадачи", "/cabinet/microtasks"), ("Наставничество", "/cabinet/mentor") }),
             ("Репутация", new[] { ("Отзывы", "/cabinet/reviews"), ("Вопросы", "/cabinet/questions") }),
             ("Продвижение", new[] { ("Акции", "/cabinet/promotions"), ("Промокоды", "/cabinet/promo-codes") }),
-            ("Демо-возможности", new[] { ("ИИ-упаковка продукта", "/demo/solution-editor"), ("Верификация", "/demo/verification"), ("Портфолио", "/demo/portfolio"), ("Кошелёк", "/demo/executor-wallet"), ("Биржа микрозадач", "/demo/microtasks"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=seller") }),
+            ("Демо-возможности", new[] { ("ИИ-упаковка продукта", "/demo/solution-editor"), ("Аттестация и ачивки", "/demo/executor-profile"), ("Верификация", "/demo/verification"), ("Портфолио", "/demo/portfolio"), ("Создать кейс", "/demo/case-confirmation"), ("Кошелёк", "/demo/executor-wallet"), ("Биржа микрозадач", "/demo/microtasks"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=seller") }),
         };
 
     var profileUrl = customerCabinet ? "/cabinet/customer/profile" : "/cabinet/profile";

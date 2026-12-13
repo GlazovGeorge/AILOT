@@ -55,4 +55,12 @@ public class ProblemRegistrationTests
 
         Assert.IsType<ProductProblemsService>(provider.GetRequiredService<IProductProblemsService>());
     }
+
+    [Fact]
+    public void AddInfrastructure_RegistersSolutionMatchingService()
+    {
+        using var provider = BuildProvider();
+
+        Assert.IsType<SolutionMatchingService>(provider.GetRequiredService<ISolutionMatchingService>());
+    }
 }

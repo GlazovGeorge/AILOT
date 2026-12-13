@@ -440,3 +440,8 @@ body.cabinet .cabinet-filter button[type="submit"]:hover, body.cabinet .list-sea
 .market-context-demos strong { color:var(--ink); flex:1 0 100%; font-size:13px; }
 .market-context-demos a { color:var(--accent-ink); border:1px solid var(--line); border-radius:7px; padding:7px 9px; text-decoration:none; }
 .market-context-demos a:hover { border-color:var(--accent); }
+
+/* Владелец: переключатель темы — меньше и в правом верхнем углу под строкой шапки. */
+.site-header { position: relative; }
+.site-header .theme-switch { position: absolute; top: 100%; right: 18px; margin-top: 4px; padding: 2px; gap: 1px; border-radius: 7px; z-index: 20; }
+.site-header .theme-switch .theme-option { min-width: 22px; min-height: 22px; font-size: 12px; border-radius: 5px; }

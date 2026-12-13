@@ -3924,6 +3924,37 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("SolutionProblems", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.SolutionRequirement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.ToTable("SolutionRequirements", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5209,6 +5240,17 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Problem");
+
+                    b.Navigation("Product");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.SolutionRequirement", b =>
+                {
+                    b.HasOne("Ailot.Domain.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Product");
                 });

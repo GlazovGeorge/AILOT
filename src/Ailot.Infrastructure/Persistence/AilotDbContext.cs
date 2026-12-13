@@ -29,6 +29,9 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Связи «товар → проблема → показатели».</summary>
     public DbSet<SolutionProblem> SolutionProblems => Set<SolutionProblem>();
 
+    /// <summary>Требования и рекомендации решений.</summary>
+    public DbSet<SolutionRequirement> SolutionRequirements => Set<SolutionRequirement>();
+
     /// <summary>Варианты товаров.</summary>
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 

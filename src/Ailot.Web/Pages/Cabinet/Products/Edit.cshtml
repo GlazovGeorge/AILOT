@@ -7,6 +7,7 @@
     {
         new("general", "Общее"),
         new("problems", "Проблемы"),
+        new("requirements", "Требования"),
         new("images", "Фотографии"),
         new("variants", "Варианты"),
         new("parameters", "Параметры"),
@@ -16,6 +17,7 @@
     string BuildTabUrl(string key) => key switch
     {
         "problems" => $"/cabinet/products/{Model.Id}/problems",
+        "requirements" => $"/cabinet/products/{Model.Id}/requirements",
         "images" => $"/cabinet/products/{Model.Id}/images",
         "variants" => $"/cabinet/products/{Model.Id}/variants",
         "parameters" => $"/cabinet/products/{Model.Id}/parameters",

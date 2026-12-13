@@ -20,6 +20,7 @@ public class ProblemRegistrationTests
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(settings).Build();
         var services = new ServiceCollection();
         services.AddLogging();
+        services.AddSingleton<ICatalogCacheInvalidator, StubInvalidator>();
         services.AddInfrastructure(configuration);
         return services.BuildServiceProvider();
     }
@@ -62,5 +63,46 @@ public class ProblemRegistrationTests
         using var provider = BuildProvider();
 
         Assert.IsType<SolutionMatchingService>(provider.GetRequiredService<ISolutionMatchingService>());
+    }
+
+    [Fact]
+    public void AddInfrastructure_RegistersProductRequirementQueries()
+    {
+        using var provider = BuildProvider();
+
+        Assert.IsType<ProductRequirementQueries>(provider.GetRequiredService<IProductRequirementQueries>());
+    }
+
+    [Fact]
+    public void AddInfrastructure_RegistersProductRequirementsService()
+    {
+        using var provider = BuildProvider();
+
+        Assert.IsType<ProductRequirementsService>(provider.GetRequiredService<IProductRequirementsService>());
+    }
+
+    private sealed class StubInvalidator : ICatalogCacheInvalidator
+    {
+        public Task InvalidateProductAsync(
+            string productSlug, IReadOnlyCollection<string> categorySlugs, string sellerSlug,
+            CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task InvalidateCategoryAsync(string categorySlug, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task InvalidateSellerProfileAsync(string sellerSlug, CancellationToken cancellationToken) =>
+            Task.CompletedTask;
+
+        public Task InvalidateSellerStateAsync(
+            string sellerSlug, IReadOnlyCollection<string> productSlugs, IReadOnlyCollection<string> categorySlugs,
+            CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task InvalidateAllAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task InvalidateSiteAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task InvalidatePageAsync(string slug, CancellationToken cancellationToken) => Task.CompletedTask;
+
+        public Task InvalidateHomeAsync(CancellationToken cancellationToken) => Task.CompletedTask;
     }
 }

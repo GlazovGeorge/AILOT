@@ -562,6 +562,7 @@ using (var scope = app.Services.CreateScope())
     await PilotSeeder.SeedAsync(scope.ServiceProvider);
     await CatalogDemoSeeder.SeedAsync(scope.ServiceProvider);
     await GlazovSolutionProblemsSeeder.SeedAsync(scope.ServiceProvider);
+    await GlazovSolutionRequirementsSeeder.SeedAsync(scope.ServiceProvider);
     await DemoDiagnosticsSeeder.SeedAsync(scope.ServiceProvider);
     await MicroTaskSeeder.SeedAsync(scope.ServiceProvider);
     await EscrowSeeder.SeedAsync(scope.ServiceProvider);

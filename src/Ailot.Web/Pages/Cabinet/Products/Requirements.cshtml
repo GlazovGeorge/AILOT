@@ -1,0 +1,75 @@
+@page "/cabinet/products/{id:int}/requirements"
+@model Ailot.Web.Pages.Cabinet.Products.RequirementsModel
+@using Ailot.Domain
+@{
+    ViewData["Title"] = "Требования — " + Model.ProductName;
+}
+<p><a href="/cabinet/products">← Решения</a></p>
+
+<h1>@Model.ProductName — требования</h1>
+<p class="funnel-hint">Требования — что заказчик должен иметь, чтобы решение заработало; рекомендации — кому решение подходит лучше всего. Обе строки видны на карточке решения.</p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error-state" role="alert">
+        <ul>
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <li>@error.ErrorMessage</li>
+        }
+        </ul>
+    </div>
+}
+
+<h2>Список</h2>
+@if (Model.Rows.Count == 0)
+{
+    <p class="funnel-hint">Пока пусто — добавьте первую строку ниже.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Вид</th><th>Текст</th><th></th></tr>
+        </thead>
+        <tbody>
+        @for (var index = 0; index < Model.Rows.Count; index++)
+        {
+            var row = Model.Rows[index];
+            <tr>
+                <td>
+                    @if (row.Kind == SolutionRequirementKind.Requirement)
+                    {
+                        <span class="sys-tag sys-tag-ex">Требование</span>
+                    }
+                    else
+                    {
+                        <span class="sys-chip">Рекомендация</span>
+                    }
+                </td>
+                <td>@row.Text</td>
+                <td>
+                    <form method="post" asp-page-handler="Remove">
+                        <input type="hidden" name="RemoveIndex" value="@index" />
+                        <button type="submit" class="landing-btn landing-btn-secondary" style="padding:4px 10px">Убрать</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<h2>Добавить строку</h2>
+<form method="post" asp-page-handler="Add">
+    <label>Вид
+        <select name="Kind">
+            <option value="Requirement" selected="@(Model.Kind == nameof(SolutionRequirementKind.Requirement))">Требование</option>
+            <option value="Recommendation" selected="@(Model.Kind == nameof(SolutionRequirementKind.Recommendation))">Рекомендация</option>
+        </select>
+    </label>
+    <label class="required-label">Текст
+        <textarea name="Text" rows="2" placeholder="Например: Нужна CRM Битрикс24">@Model.Text</textarea>
+    </label>
+    <p><button type="submit" class="landing-btn landing-btn-primary">Добавить</button></p>
+</form>

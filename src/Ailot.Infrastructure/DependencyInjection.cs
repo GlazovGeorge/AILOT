@@ -218,6 +218,8 @@ public static class DependencyInjection
         services.AddScoped<IProblemClassifier, ProblemClassifier>();
         services.AddScoped<IProductProblemQueries, ProductProblemQueries>();
         services.AddScoped<IProductProblemsService, ProductProblemsService>();
+        services.AddScoped<IProductRequirementQueries, ProductRequirementQueries>();
+        services.AddScoped<IProductRequirementsService, ProductRequirementsService>();
         services.AddScoped<ISolutionMatchingService, SolutionMatchingService>();
 
         services.AddOptions<AnalysisOptions>()

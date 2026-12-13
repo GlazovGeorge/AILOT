@@ -269,6 +269,43 @@
     </section>
 }
 
+@{
+    var requirements = Model.Requirements.Where(r => r.Kind == SolutionRequirementKind.Requirement).ToList();
+    var recommendations = Model.Requirements.Where(r => r.Kind == SolutionRequirementKind.Recommendation).ToList();
+}
+
+@if (requirements.Count + recommendations.Count > 0)
+{
+    <section class="section" id="requirements">
+        <div class="section-head">
+            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
+            <h2 class="section-title">Требования и рекомендации</h2>
+        </div>
+        <div class="section-body">
+            @if (requirements.Count > 0)
+            {
+                <div class="sys-sub" style="margin-bottom:8px">Требования к заказчику</div>
+                <ul>
+                    @foreach (var row in requirements)
+                    {
+                        <li>@row.Text</li>
+                    }
+                </ul>
+            }
+            @if (recommendations.Count > 0)
+            {
+                <div class="sys-sub" style="margin-bottom:8px">Рекомендации</div>
+                <ul>
+                    @foreach (var row in recommendations)
+                    {
+                        <li>@row.Text</li>
+                    }
+                </ul>
+            }
+        </div>
+    </section>
+}
+
 @if (documents.Count > 0)
 {
     <section class="section" id="docs">

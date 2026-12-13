@@ -33,3 +33,6 @@ tools/pgsql/
 tools/pgdata/
 tools/pg.zip
 tools/*.log
+
+# Local .NET CLI cache
+.cli/

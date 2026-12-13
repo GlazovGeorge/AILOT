@@ -10,6 +10,7 @@ public sealed class Product
     private readonly List<ProductImage> _images = [];
     private readonly List<ProductParameter> _parameters = [];
     private readonly List<ProductDocument> _documents = [];
+    private readonly List<SolutionProblem> _solvedProblems = [];
 
     private Product()
     {
@@ -154,6 +155,9 @@ public sealed class Product
 
     /// <summary>Документы товара (инструкция, паспорт, сертификат).</summary>
     public IReadOnlyCollection<ProductDocument> Documents => _documents;
+
+    /// <summary>Какие проблемы словаря решает товар и с какими показателями; набор ведёт служба связей.</summary>
+    public IReadOnlyCollection<SolutionProblem> SolvedProblems => _solvedProblems;
 
     /// <summary>Добавляет вариант товара.</summary>
     public ProductVariant AddVariant(string code, string name, long priceKopecks, int stockQuantity)

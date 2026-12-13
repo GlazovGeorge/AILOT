@@ -3891,6 +3891,39 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("SolutionAudits", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.SolutionProblem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<string>("Metrics")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("ProblemTypeId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProductId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProblemTypeId");
+
+                    b.HasIndex("ProductId", "ProblemTypeId")
+                        .IsUnique();
+
+                    b.ToTable("SolutionProblems", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Subscription", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5161,6 +5194,25 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Ailot.Domain.SolutionProblem", b =>
+                {
+                    b.HasOne("Ailot.Domain.ProblemType", "Problem")
+                        .WithMany()
+                        .HasForeignKey("ProblemTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Ailot.Domain.Product", "Product")
+                        .WithMany("SolvedProblems")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Problem");
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Ailot.Domain.TeamMember", b =>
                 {
                     b.HasOne("Ailot.Domain.TeamAssembly", null)
@@ -5283,6 +5335,8 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Images");
 
                     b.Navigation("Parameters");
+
+                    b.Navigation("SolvedProblems");
 
                     b.Navigation("Variants");
                 });

@@ -39,4 +39,20 @@ public class ProblemRegistrationTests
 
         Assert.IsType<ProblemClassifier>(provider.GetRequiredService<IProblemClassifier>());
     }
+
+    [Fact]
+    public void AddInfrastructure_RegistersProductProblemQueries()
+    {
+        using var provider = BuildProvider();
+
+        Assert.IsType<ProductProblemQueries>(provider.GetRequiredService<IProductProblemQueries>());
+    }
+
+    [Fact]
+    public void AddInfrastructure_RegistersProductProblemsService()
+    {
+        using var provider = BuildProvider();
+
+        Assert.IsType<ProductProblemsService>(provider.GetRequiredService<IProductProblemsService>());
+    }
 }

@@ -216,6 +216,8 @@ public static class DependencyInjection
 
         services.AddScoped<IProblemCatalogQueries, ProblemCatalogQueries>();
         services.AddScoped<IProblemClassifier, ProblemClassifier>();
+        services.AddScoped<IProductProblemQueries, ProductProblemQueries>();
+        services.AddScoped<IProductProblemsService, ProductProblemsService>();
 
         services.AddOptions<AnalysisOptions>()
             .Bind(configuration.GetSection("Analysis"))

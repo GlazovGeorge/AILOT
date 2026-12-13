@@ -26,19 +26,6 @@
                 </select>
             </div>
         }
-        @if (Model.Facets.Manufacturers.Count > 0)
-        {
-            <div class="field">
-                <label for="flt-manufacturer">Производитель</label>
-                <select id="flt-manufacturer" name="manufacturer">
-                    <option value="">Все производители</option>
-                    @foreach (var manufacturer in Model.Facets.Manufacturers)
-                    {
-                        <option value="@manufacturer.Name" selected="@(manufacturer.Name == Model.Input.Manufacturer)">@manufacturer.Name (@manufacturer.Count)</option>
-                    }
-                </select>
-            </div>
-        }
         @foreach (var characteristic in Model.Facets.Characteristics)
         {
             <fieldset class="field catalog-filters-characteristic">

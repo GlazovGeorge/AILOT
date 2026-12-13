@@ -13,7 +13,6 @@ internal sealed class SolutionMatchingService(
     IProblemCatalogQueries catalog,
     IProductProblemQueries productProblems) : ISolutionMatchingService
 {
-    private const int MaxConcurrentClassifications = 3;
 
     /// <inheritdoc />
     public async Task<SolutionMatchResult> MatchForAnalysisAsync(
@@ -47,20 +46,15 @@ internal sealed class SolutionMatchingService(
             problem => new MatchedProblem(problem.Key, problem.Name, problem.AreaName),
             StringComparer.OrdinalIgnoreCase);
 
-        using var gate = new SemaphoreSlim(MaxConcurrentClassifications);
-        var classificationTasks = problemTexts.Select(async text =>
+        // Classifications run sequentially: the classifier reads the catalog through the same scoped
+        // DbContext, and parallel calls on one context fail ("a second operation was started"). The
+        // report carries three to five problems, so the cost is a few model calls on a page that is
+        // already the end of the funnel.
+        var classified = new List<(string Text, ProblemClassification Classification)>();
+        foreach (var text in problemTexts)
         {
-            await gate.WaitAsync(cancellationToken);
-            try
-            {
-                return (Text: text, Classification: await classifier.ClassifyAsync(text, cancellationToken));
-            }
-            finally
-            {
-                gate.Release();
-            }
-        });
-        var classified = await Task.WhenAll(classificationTasks);
+            classified.Add((text, await classifier.ClassifyAsync(text, cancellationToken)));
+        }
 
         var keys = new List<string>();
         var unmatched = new List<UnmatchedProblem>();

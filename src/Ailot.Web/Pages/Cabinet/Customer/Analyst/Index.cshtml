@@ -1,0 +1,40 @@
+@page "/cabinet/customer/analyst"
+@model Ailot.Web.Pages.Cabinet.Customer.Analyst.IndexModel
+@{
+    ViewData["Title"] = "ИИ-аналитик";
+}
+<div class="market-page-head"><div><span class="market-eyebrow">AILOT / ИИ-АНАЛИТИК</span><h1>Исследование компании</h1><p>Аналитика, сохранённая история поиска решений и новые исследования бизнеса.</p></div><a class="btn btn-primary" href="/?analyst=open" data-analyst-open data-analyst-new>Новая диагностика →</a></div>
+<div class="dashboard-stats" aria-label="Сводка сохранённых исследований">
+    <div class="stat-card"><span class="stat-card-value">@Model.Reports.Count</span><span class="stat-card-label">Сохранённые исследования</span></div>
+    <div class="stat-card"><span class="stat-card-value">@Model.Reports.Sum(report => report.Analysis.Problems.Count())</span><span class="stat-card-label">Гипотезы в исследованиях</span></div>
+    <div class="stat-card"><span class="stat-card-value">@Model.Reports.SelectMany(report => report.Analysis.Solutions).Select(solution => solution.Url).Distinct().Count()</span><span class="stat-card-label">Уникальные предложенные решения</span></div>
+</div>
+<p class="field-hint">Сводка по сохранённой истории, максимум 50 последних исследований.</p>
+@if (Model.HasBonus)
+{
+    <div class="notice"><strong>Ваш бонус активирован</strong><p>ИИ-помощник для отчётности подразделений доступен бесплатно.</p><a class="btn btn-secondary" href="/cabinet/customer/report-assistant">Открыть ИИ-помощника →</a></div>
+}
+@if (Model.Reports.Count == 0)
+{
+    <div class="cabinet-empty"><strong>Пока нет сохранённых анализов</strong><p>Начните диагностику и сохраните результаты на последнем шаге.</p></div>
+}
+@foreach (var report in Model.Reports)
+{
+    <article class="card-shell cabinet-section"><div class="card-body">
+        <div class="cabinet-card-head"><h2>@(string.IsNullOrWhiteSpace(report.Site) ? "Диагностика бизнес-задачи" : report.Site)</h2><span class="field-hint">@report.CreatedAtUtc.ToString("dd.MM.yyyy")</span></div>
+        @if (!string.IsNullOrWhiteSpace(report.Task)) { <p><strong>Задача:</strong> @report.Task</p> }
+        <p>@report.Analysis.Understanding</p>
+        <div class="analyst-pairs">
+            @foreach (var item in report.Analysis.Problems)
+            {
+                <div class="analyst-pair"><div class="analyst-pair-problem"><span class="analyst-card-number">ПРОБЛЕМА</span><h3>@item.Title</h3><p>@item.Description</p></div><div class="analyst-pair-solution"><span class="analyst-card-number">РЕШЕНИЕ</span><p>@item.Approach</p>
+                    @foreach (var solution in report.Analysis.Solutions.Where(solution => solution.ProblemTitle == item.Title))
+                    { <p><a href="@solution.Url">@solution.Name ↗</a> · @solution.PriceLabel</p> }
+                </div></div>
+            }
+        </div>
+        <p class="field-hint">@report.Analysis.DemoNote · цены и наличие актуальны на момент анализа, проверяйте карточки.</p>
+        <details class="analyst-prebrief-card cabinet-section"><summary><strong>Предбриф для следующего общения с исполнителем</strong></summary><dl class="analyst-prebrief-facts"><div><dt>Задача</dt><dd>@(string.IsNullOrWhiteSpace(report.Task) ? "Уточнить потребность" : report.Task)</dd></div><div><dt>Уточнения</dt><dd>@(string.IsNullOrWhiteSpace(report.Clarification) ? "Не добавлены" : report.Clarification)</dd></div><div><dt>Понимание аналитика</dt><dd>@report.Analysis.Understanding</dd></div><div><dt>Следующий шаг</dt><dd>Согласовать бюджет, базовую линию, KPI и сроки с исполнителем. Черновик не отправляется автоматически.</dd></div></dl></details>
+        <a class="btn btn-primary" href="/?analyst=open" data-analyst-open data-analyst-resume data-analyst-site="@report.Site" data-analyst-task="@report.Task" data-analyst-clarification="@report.Clarification">Продолжить исследование →</a>
+    </div></article>
+}

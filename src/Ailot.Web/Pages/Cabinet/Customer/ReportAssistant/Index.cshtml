@@ -1,0 +1,35 @@
+@page "/cabinet/customer/report-assistant"
+@model Ailot.Web.Pages.Cabinet.Customer.ReportAssistant.IndexModel
+@{
+    ViewData["Title"] = "ИИ-помощник для отчётов";
+}
+<div class="market-page-head"><div><span class="market-eyebrow">AILOT / БОНУС ЗАКАЗЧИКА</span><h1>ИИ-помощник для отчётов</h1><p>Собирайте отчёты подразделений в одном месте и готовьте общую сводку.</p></div><a class="btn btn-secondary" href="/cabinet/customer/analyst">Мои диагностики</a></div>
+@if (!Model.HasBonus)
+{
+    <div class="notice">Помощник доступен заказчикам, получившим бонус за регистрацию до 14 декабря 2026 года включительно.</div>
+}
+else
+{
+    <div class="cabinet-grid-2">
+        <div class="card-shell"><div class="card-body"><h2>Добавить отчёт</h2>
+            <div asp-validation-summary="ModelOnly" class="field-error"></div>
+            <form method="post" asp-page-handler="Add">
+                <label>Подразделение <input name="department" value="@Model.Department" maxlength="150" required placeholder="Например, продажи" /></label>
+                <label>Период <input name="period" value="@Model.Period" maxlength="100" required placeholder="Например, декабрь 2026" /></label>
+                <label>Отчёт <textarea name="reportText" maxlength="8000" rows="6" required placeholder="Результаты, показатели, сложности, планы">@Model.ReportText</textarea></label>
+                <button class="btn btn-primary" type="submit">Сохранить отчёт</button>
+            </form>
+        </div></div>
+        <div class="card-shell"><div class="card-body"><h2>Сводный анализ</h2><p>ИИ выделит ключевые результаты, риски и вопросы по последним отчётам.</p>
+            <p class="field-hint">При запуске анализа фрагменты отчётов передаются настроенному ИИ-шлюзу. Не включайте персональные данные и секреты.</p>
+            <form method="post" asp-page-handler="Summarize"><button class="btn btn-primary" type="submit" disabled="@(Model.Reports.Count == 0)">Получить сводку</button></form>
+            @if (Model.Summary is not null) { <p class="field-hint">@Model.SummaryNote</p><div class="analyst-department-summary">@Model.Summary</div> }
+        </div></div>
+    </div>
+    <h2 class="cabinet-section">Собранные отчёты</h2>
+    @if (Model.Reports.Count == 0) { <div class="cabinet-empty">Отчётов пока нет. Добавьте первый отчёт подразделения.</div> }
+    @foreach (var report in Model.Reports)
+    {
+        <details class="card-shell cabinet-section"><summary class="card-body"><strong>@report.Department</strong> · @report.Period · @report.CreatedAtUtc.ToString("dd.MM.yyyy")</summary><div class="card-body analyst-department-summary">@report.Text</div></details>
+    }
+}

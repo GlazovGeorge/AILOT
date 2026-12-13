@@ -31,6 +31,8 @@
         {
             ("Обзор", "/cabinet/customer"),
             ("Мои заявки", "/cabinet/customer/orders"),
+            ("ИИ-аналитик", "/cabinet/customer/analyst"),
+            ("ИИ-помощник отчётов", "/cabinet/customer/report-assistant"),
             ("Профиль", "/cabinet/customer/profile"),
         }
         : new (string Text, string Url)[]
@@ -46,6 +48,7 @@
         {
             ("Пилоты и документы", new[] { ("Пилоты и оплаты", "/cabinet/customer/pilots"), ("Документы", "/cabinet/customer/documents") }),
             ("Отзывы и вопросы", new[] { ("Мои отзывы", "/cabinet/customer/reviews"), ("Мои вопросы", "/cabinet/customer/questions") }),
+            ("Демо-возможности", new[] { ("Структура бизнеса", "/demo/business"), ("Реестр проблем", "/demo/problems"), ("Внедрённые решения", "/demo/implemented"), ("Кошелёк и лояльность", "/demo/buyer-wallet"), ("Подтверждение кейса", "/demo/case-confirmation"), ("Обучение", "/demo/learning"), ("Подписки", "/demo/subscriptions"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=buyer") }),
         }
         : new (string Label, (string Text, string Url)[] Items)[]
         {
@@ -53,6 +56,7 @@
             ("Развитие", new[] { ("Диагностики", "/cabinet/diagnostics"), ("Микрозадачи", "/cabinet/microtasks"), ("Наставничество", "/cabinet/mentor") }),
             ("Репутация", new[] { ("Отзывы", "/cabinet/reviews"), ("Вопросы", "/cabinet/questions") }),
             ("Продвижение", new[] { ("Акции", "/cabinet/promotions"), ("Промокоды", "/cabinet/promo-codes") }),
+            ("Демо-возможности", new[] { ("ИИ-упаковка продукта", "/demo/solution-editor"), ("Аттестация и ачивки", "/demo/executor-profile"), ("Верификация", "/demo/verification"), ("Портфолио", "/demo/portfolio"), ("Создать кейс", "/demo/case-confirmation"), ("Кошелёк", "/demo/executor-wallet"), ("Биржа микрозадач", "/demo/microtasks"), ("Сообщения", "/demo/messages"), ("Все возможности", "/demo?role=seller") }),
         };
 
     var profileUrl = customerCabinet ? "/cabinet/customer/profile" : "/cabinet/profile";
@@ -64,6 +68,8 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <link rel="icon" href="~/img/ailot-mark.svg" type="image/svg+xml" asp-append-version="true" />
     <title>@ViewData["Title"] — @cabinetTitle.ToLowerInvariant() — @site.BrandName</title>
     <meta name="robots" content="noindex, nofollow" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -71,17 +77,25 @@
     <link rel="stylesheet" href="~/css/cabinet.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Ailot.Web.styles.css" asp-append-version="true" />
     @await RenderSectionAsync("Styles", required: false)
+    <link rel="stylesheet" href="~/css/ailot-system.css" asp-append-version="true" />
+    <partial name="_DesignTokens" />
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market-home.css" asp-append-version="true" />
 </head>
 <body class="cabinet">
     <div class="cabinet-shell">
         <nav class="cabinet-menu" aria-label="Меню кабинета">
             <a class="cabinet-brand" href="@cabinetRoot">
+                <partial name="_BrandMark" />
                 <span class="cabinet-brand-name">@site.BrandShortName</span>
                 <span class="cabinet-brand-caption">@(customerCabinet ? "Заказчик" : "Разработчик")</span>
             </a>
             <p class="cabinet-brand-role" title="Роль в кабинете">@cabinetTitle</p>
             <partial name="_ThemeSwitcher" />
-            <div class="cabinet-nav">
+            <details class="cabinet-menu-panel" open>
+                <summary>Разделы кабинета</summary>
+                <div class="cabinet-nav">
                 @foreach (var link in primaryLinks)
                 {
                     var isActive = IsActive(link.Url);
@@ -101,7 +115,8 @@
                         </div>
                     </details>
                 }
-            </div>
+                </div>
+            </details>
             <a class="cabinet-menu-exit" href="/">← На витрину</a>
         </nav>
         <div class="cabinet-content">
@@ -118,6 +133,12 @@
                         <a class="cabinet-topbar-link" href="/cabinet/customer">Кабинет заказчика</a>
                     }
                     <a class="cabinet-topbar-link" href="/catalog">Каталог решений</a>
+                    <div class="workspace-demo-communications" aria-label="Демонстрационные коммуникации">
+                        <a href="/demo/messages" title="Сообщения — демо" aria-label="Сообщения, демонстрация"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 10h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></a>
+                        <a href="/demo/notifications" title="Уведомления — демо" aria-label="Уведомления, демонстрация"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0v5l2 2H4l2-2V9Zm4 10h4" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"/></svg></a>
+                        <span>Демо</span>
+                    </div>
+                    <partial name="_AiAnalystLaunch" />
                     @* Выход — видимой кнопкой вне выпадающего профиля: в кабинете он должен
                        находиться сразу, а не только после раскрытия меню учётной записи. *@
                     <form method="post" asp-page="/Account/Logout" class="cabinet-topbar-logout">
@@ -143,8 +164,10 @@
         </div>
     </div>
 
+    <partial name="_AiAnalystDialog" />
     <script src="~/js/element-inspector.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

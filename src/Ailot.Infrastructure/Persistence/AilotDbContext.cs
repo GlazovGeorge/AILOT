@@ -32,6 +32,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Требования и рекомендации решений.</summary>
     public DbSet<SolutionRequirement> SolutionRequirements => Set<SolutionRequirement>();
 
+    /// <summary>Отчёты ИИ-аналитика для покупателей.</summary>
+    public DbSet<BuyerAnalystReport> BuyerAnalystReports => Set<BuyerAnalystReport>();
+
+    /// <summary>Отчёты ассистента отдела.</summary>
+    public DbSet<DepartmentReport> DepartmentReports => Set<DepartmentReport>();
+
     /// <summary>Варианты товаров.</summary>
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 

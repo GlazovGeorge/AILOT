@@ -1,0 +1,14 @@
+@using Ailot.Web.Demo
+@model DemoCatalog.ActionLink
+@if (Model.Target == "/?analyst=open")
+{
+    <a class="demo-btn demo-route" href="/?analyst=open" data-analyst-open>@Model.Label <span aria-hidden="true">→</span></a>
+}
+else if (Model.Target is not null)
+{
+    <a class="demo-btn demo-route" href="@DemoCatalog.Url(Model.Target)">@Model.Label <span aria-hidden="true">→</span></a>
+}
+else
+{
+    <button class="demo-btn demo-simulate" type="button" data-demo-action="@(Model.Success ?? "Действие выполнено в демонстрационном режиме.")">@Model.Label <span aria-hidden="true">→</span></button>
+}

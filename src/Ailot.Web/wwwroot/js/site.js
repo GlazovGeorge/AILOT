@@ -61,6 +61,24 @@ function renderCartCount(el) {
   el.textContent = count > 0 ? String(count) : '';
 }
 
+// A catalog image can be listed in the database while its physical file is missing. Keep cards
+// and product galleries readable in that case instead of showing the browser's broken image icon.
+(function () {
+  var selector = '.product-card-media, .gallery-main, .gallery-thumbs img, .cart-line-media, .cart-line-media img';
+  function fallback(image) {
+    if (image instanceof HTMLImageElement && image.matches(selector)
+      && image.getAttribute('src') !== '/img/no-photo.svg') {
+      image.src = '/img/no-photo.svg';
+    }
+  }
+  document.addEventListener('error', function (event) { fallback(event.target); }, true);
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll(selector).forEach(function (image) {
+      if (image.complete && image.naturalWidth === 0) fallback(image);
+    });
+  });
+})();
+
 document.addEventListener('DOMContentLoaded', function () {
   var cartCount = document.getElementById('cart-count-value');
   if (cartCount) {

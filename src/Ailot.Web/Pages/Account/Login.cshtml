@@ -2,11 +2,14 @@
 @model Ailot.Web.Pages.Account.LoginModel
 @{
     ViewData["Title"] = "Вход";
+    ViewData["BodyClass"] = "account-page";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
-        <h1>Вход</h1>
+        <span class="market-eyebrow">ЛИЧНЫЙ КАБИНЕТ AILOT</span>
+        <h1>С возвращением.</h1>
+        <p class="auth-intro">Войдите, чтобы продолжить работу с задачами, решениями и пилотами.</p>
 
         @if (Model.ErrorMessage is not null)
         {

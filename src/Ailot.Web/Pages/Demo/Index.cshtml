@@ -1,0 +1,141 @@
+@page "/demo/{screen?}"
+@using Ailot.Web.Demo
+@model Ailot.Web.Pages.Demo.IndexModel
+@{
+    var selected = Model.SelectedGroup;
+    var screen = Model.Screen;
+    ViewData["BodyClass"] = "demo-page";
+    var visibleGroups = selected is null ? DemoCatalog.Groups : DemoCatalog.Groups.Where(group => group.Id == selected.Id).ToArray();
+    string KindLabel(string kind) => kind switch { "dashboard" => "Дашборд", "form" => "Интерактивная форма", "directory" => "Реестр и карточки", "flow" => "Пошаговый сценарий", "comparison" => "Сравнение", "calculator" => "Калькулятор", "chat" => "Коммуникации", _ => "Рабочий экран" };
+}
+@section Styles { <link rel="stylesheet" href="~/css/demo-workspace.css" asp-append-version="true" /> }
+
+<div class="demo-workspace" data-demo-screen="@(screen?.Slug ?? "overview")">
+    <aside class="demo-sidebar" aria-label="Разделы демонстрации">
+        <a class="demo-sidebar-brand" href="/demo"><span class="demo-brand-icon" aria-hidden="true">✦</span><span><strong>AILOT</strong><small>Карта возможностей</small></span></a>
+        <details class="demo-menu" open>
+            <summary>Разделы платформы</summary>
+            <nav class="demo-nav">
+                <a class="demo-nav-root @(screen is null && selected is null ? "current" : "")" href="/demo">Все возможности <span>@DemoCatalog.Screens.Count</span></a>
+                @foreach (var group in DemoCatalog.Groups)
+                {
+                    <details class="demo-nav-group" open="@(selected?.Id == group.Id ? "open" : null)">
+                        <summary><span class="demo-nav-number">@group.Icon</span><strong>@group.Name</strong><span class="demo-nav-count">@DemoCatalog.Screens.Count(item => item.Group == group.Id)</span></summary>
+                        <div>
+                            <a class="demo-nav-overview @(screen is null && selected?.Id == group.Id ? "current" : "")" href="/demo?role=@group.Id">Обзор раздела</a>
+                            @foreach (var item in DemoCatalog.Screens.Where(item => item.Group == group.Id))
+                            {
+                                <a class="@(screen?.Slug == item.Slug ? "current" : "")" href="/demo/@item.Slug" aria-current="@(screen?.Slug == item.Slug ? "page" : null)">@item.Title</a>
+                            }
+                        </div>
+                    </details>
+                }
+            </nav>
+        </details>
+        <div class="demo-sidebar-footer"><span class="demo-status-dot" aria-hidden="true"></span> Режим демонстрации<br /><a href="/">← Рабочая витрина</a></div>
+    </aside>
+
+    <div class="demo-main">
+        <div class="demo-breadcrumbs"><a href="/demo">Возможности</a>@if (selected is not null) { <span>›</span><a href="/demo?role=@selected.Id">@selected.Name</a> } @if (screen is not null) { <span>›</span><span>@screen.Title</span> }<div class="demo-communication-nav"><a href="/demo/messages" aria-label="Демо-сообщения: 2 новых">Сообщения <b>2</b></a><a href="/demo/notifications" aria-label="Демо-уведомления: 4 новых">Уведомления <b>4</b></a></div></div>
+        <div class="demo-environment"><span class="demo-status-dot" aria-hidden="true"></span><strong>Демонстрационный контур</strong><span>Пример интерфейса и данных · действия не затрагивают рабочую площадку.</span></div>
+        @if (screen is null)
+        {
+            <header class="demo-page-heading demo-overview-heading">
+                <div><span class="demo-kicker">AILOT / ПРОДУКТОВАЯ КАРТА</span><h1>@(selected?.Name ?? "Возможности платформы")</h1><p>@(selected?.Description ?? "Пройдите весь путь — от диагностики и выбора решения до внедрения, обучения и подтверждённого результата.")</p></div>
+                <a class="demo-btn demo-primary" href="@(selected is null ? "/demo/company-confirm" : "/demo/" + DemoCatalog.Screens.First(item => item.Group == selected.Id).Slug)">Начать сценарий →</a>
+            </header>
+            <div class="demo-overview-stats">
+                <div><strong>@DemoCatalog.Screens.Count</strong><span>интерактивный экран</span></div><div><strong>@DemoCatalog.Groups.Count</strong><span>разделов платформы</span></div><div><strong>1</strong><span>сквозной кейс внедрения</span></div>
+            </div>
+            @if (selected is null)
+            {
+                <section class="demo-panel demo-pitch-panel" aria-label="Маршрут презентации">
+                    <div class="demo-pitch-heading"><div><span class="demo-kicker">AILOT / СКВОЗНОЙ СЦЕНАРИЙ</span><h2>Маршрут от первого касания до повторной сделки</h2><p class="demo-panel-note">Ключевые экраны презентации: рабочий вход и изолированный пример проекта A-104.</p></div><div class="demo-pitch-actions"><a class="demo-btn demo-primary" href="/?analyst=open">Начать с ИИ-аналитика →</a><button class="demo-btn" type="button" data-pitch-reset-all>Сбросить демо</button></div></div>
+                    <p class="demo-form-result" role="status" data-pitch-reset-result hidden></p>
+                    <div class="demo-pitch-route">
+                        <a href="/demo/task-draft"><b>01</b><span>Предбриф</span></a><a href="/demo/matching"><b>02</b><span>Матчинг</span></a><a href="/demo/solution-presentation"><b>03</b><span>Презентация</span></a><a href="/demo/messages"><b>04</b><span>Согласование</span></a><a href="/demo/pilot"><b>05</b><span>Пилот</span></a><a href="/demo/escrow"><b>06</b><span>Приёмка и оплата</span></a><a href="/demo/case-confirmation"><b>07</b><span>Кейс и репутация</span></a><a href="/demo/buyer-wallet"><b>08</b><span>Лояльность</span></a><a href="/demo/funnel"><b>09</b><span>Воронка</span></a><a href="/demo/escrow-register"><b>10</b><span>Экономика</span></a>
+                    </div>
+                </section>
+            }
+            <div class="demo-catalog-tools"><label for="demo-screen-search">Найти функцию</label><div><input id="demo-screen-search" type="search" placeholder="Например, эскроу, чат, ROI…" data-demo-screen-search /><span data-demo-count aria-live="polite"></span></div></div>
+            <section class="demo-groups" aria-label="Функциональные разделы">
+                @foreach (var group in visibleGroups)
+                {
+                    var items = DemoCatalog.Screens.Where(item => item.Group == group.Id).ToList();
+                    <section class="demo-group-panel" data-demo-group>
+                        <div class="demo-group-head"><span class="demo-group-icon">@group.Icon</span><div><h2>@group.Name</h2><p>@group.Description</p></div><span class="demo-count-pill">@items.Count экранов</span></div>
+                        <div class="demo-screen-list">
+                            @foreach (var item in items)
+                            {
+                                <a class="demo-screen-link" href="/demo/@item.Slug" data-demo-screen-item><div><strong>@item.Title</strong><span>@item.Lead</span></div><span class="demo-screen-arrow" aria-hidden="true">↗</span></a>
+                            }
+                        </div>
+                    </section>
+                }
+                <div class="demo-empty" hidden data-demo-screen-empty>Ничего не найдено. Попробуйте другой запрос.</div>
+            </section>
+            <section class="demo-working"><h2>Рабочие разделы AILOT</h2><p>Эти функции доступны отдельно от демонстрационных сценариев.</p><div class="demo-working-links"><a href="/catalog">Каталог продуктов ↗</a><a href="/?analyst=open">ИИ-аналитик ↗</a><a href="/cabinet/customer/analyst">Сохранённые анализы ↗</a><a href="/cabinet/customer/report-assistant">ИИ-помощник ↗</a><a href="/cabinet">Кабинеты ↗</a></div></section>
+        }
+        else
+        {
+            <header class="demo-page-heading"><div><span class="demo-kicker">@selected?.Name / @KindLabel(screen.Kind)</span><h1>@screen.Title</h1><p>@screen.Lead</p></div>
+                @if (screen.Actions.Length > 0) { <partial name="_DemoAction" model="screen.Actions[0]" /> }
+            </header>
+            @if (!string.IsNullOrEmpty(screen.Context)) { <div class="demo-context"><span class="demo-context-icon" aria-hidden="true">⌘</span>@screen.Context</div> }
+            @if (screen.Metrics.Length > 0)
+            {
+                <section class="demo-metrics" aria-label="Ключевые показатели">
+                    @foreach (var (metric, index) in screen.Metrics.Select((value, index) => (value, index)))
+                    { <article class="demo-metric" data-demo-metric-index="@index"><span>@metric.Label</span><strong>@metric.Value</strong><small>@metric.Note</small></article> }
+                </section>
+            }
+            <partial name="_PitchPanels" model="screen" />
+            @if (screen.Kind == "chat")
+            {
+                <section class="demo-chat-grid" aria-label="Демонстрационный чат">
+                    <aside class="demo-panel demo-chat-list"><h2>Диалоги</h2>@foreach (var (card, index) in screen.Cards.Select((card, index) => (card, index))) { <div class="demo-chat-contact @(index == 0 ? "active" : "")"><span class="demo-person-icon">@card.Title.Substring(0, 1)</span><div><strong>@card.Title</strong><small>@card.Description</small><span class="demo-badge">@card.Tag</span></div></div> }</aside>
+                    <div class="demo-panel demo-chat"><header><strong>Практика ИИ · Пилот A-104</strong><small>Демонстрационная переписка</small></header><div class="demo-chat-messages" data-demo-chat-messages>@foreach (var message in screen.Messages) { <div class="demo-message @(message.Own ? "own" : "")"><strong>@message.Sender</strong><p>@message.Text</p><small>@message.Time</small></div> }</div><form data-demo-chat-form><label class="vh" for="demo-chat-text">Сообщение</label><input id="demo-chat-text" maxlength="800" required placeholder="Напишите сообщение…" /><button class="demo-btn demo-primary" type="submit">Отправить ↑</button></form></div>
+                </section>
+            }
+            else
+            {
+                @if (screen.Chart.Length > 0)
+                {
+                    <section class="demo-panel demo-chart"><h2>@(screen.ChartTitle ?? "Показатели")</h2><p class="demo-panel-note">Демонстрационный срез</p>
+                        @foreach (var bar in screen.Chart) { <div class="demo-chart-row"><div><span>@bar.Label</span><strong>@bar.Value</strong></div><progress value="@Math.Clamp(bar.Percent, 0, 100)" max="100" aria-label="@bar.Label"></progress></div> }
+                    </section>
+                }
+                @if (screen.Form is not null || screen.Timeline.Length > 0)
+                {
+                    <div class="demo-workgrid @(screen.Form is not null && screen.Timeline.Length > 0 ? "two" : "")">
+                        @if (screen.Form is not null) { <partial name="_DemoForm" model="screen" /> }
+                        @if (screen.Timeline.Length > 0)
+                        {
+                            <section class="demo-panel demo-timeline" data-demo-timeline><div class="demo-panel-head"><h2>@(screen.TimelineTitle ?? "Этапы")</h2><span data-demo-step-count>@screen.Timeline.Count(item => item.Status == "Готово") / @screen.Timeline.Length</span></div>
+                                <div class="demo-timeline-track">@foreach (var (step, index) in screen.Timeline.Select((step, index) => (step, index))) { <article class="demo-step @(step.Status == "Готово" ? "done" : step.Status == "В работе" ? "active" : "")"><button class="demo-step-check" type="button" aria-label="Отметить этап: @step.Title" aria-pressed="@(step.Status == "Готово" ? "true" : "false")" data-demo-step>@(step.Status == "Готово" ? "✓" : (index + 1).ToString("D2"))</button><div><strong>@step.Title</strong><p>@step.Description</p></div><span class="demo-badge" data-demo-step-status>@step.Status</span></article> }</div>
+                            </section>
+                        }
+                    </div>
+                }
+                @if (screen.Cards.Length > 0)
+                {
+                    <section class="demo-card-section" aria-label="@((screen.CardsTitle ?? "Детали"))"><h2>@(screen.CardsTitle ?? (screen.Kind == "directory" ? "Предложения и записи" : "Детали сценария"))</h2><div class="demo-card-grid">
+                        @foreach (var (card, index) in screen.Cards.Select((card, index) => (card, index)))
+                        {
+                            <article class="demo-panel demo-feature-card" data-demo-feature-index="@index"><span class="demo-feature-index">@((index + 1).ToString("D2"))</span>@if (card.Tag is not null) { <span class="demo-badge demo-card-tag">@card.Tag</span> }<h3>@card.Title</h3><p data-demo-feature-description>@card.Description</p>
+                                @if (card.Details is { Length: > 0 }) { <ul>@foreach(var detail in card.Details) { <li>@detail</li> }</ul> }
+                                @if (card.Action is not null) { <partial name="_DemoAction" model="card.Action" /> }
+                            </article>
+                        }
+                    </div></section>
+                }
+            }
+            @if (screen.Table is not null) { <partial name="_DemoTable" model="screen.Table" /> }
+            @if (!string.IsNullOrWhiteSpace(screen.Note)) { <aside class="demo-info"><span aria-hidden="true">ⓘ</span><p>@screen.Note</p></aside> }
+            @if (screen.Actions.Length > 0) { <div class="demo-page-actions">@foreach (var link in screen.Actions) { <partial name="_DemoAction" model="link" /> }</div> }
+            <div class="demo-bottom-nav"><a href="/demo?role=@screen.Group">← Все экраны раздела</a><a href="/demo">Карта возможностей ↗</a></div>
+        }
+    </div>
+</div>
+<div class="demo-toast" role="status" aria-live="polite" hidden data-demo-toast><span aria-hidden="true">✓</span><div><strong>Демонстрация</strong><p data-demo-toast-text></p></div><button type="button" aria-label="Закрыть сообщение" data-demo-toast-close>×</button></div>
+@section Scripts { <script src="~/js/demo-workspace.js" asp-append-version="true" defer></script><script src="~/js/pitch-demo.js" asp-append-version="true" defer></script> }

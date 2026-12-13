@@ -114,11 +114,11 @@ public sealed class IndexModel(
                 preset.CreatedAtUtc,
                 new[]
                 {
-                    preset.Values.GetValueOrDefault("Design:Colors:PageBackground", "#fbfdfb"),
+                    preset.Values.GetValueOrDefault("Design:Colors:PageBackground", "#f8f9fc"),
                     preset.Values.GetValueOrDefault("Design:Colors:Surface", "#ffffff"),
-                    preset.Values.GetValueOrDefault("Design:Colors:Accent", "#0f766e"),
-                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonBackground", "#0f766e"),
-                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonHover", "#0d655e"),
+                    preset.Values.GetValueOrDefault("Design:Colors:Accent", "#415cd8"),
+                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonBackground", "#415cd8"),
+                    preset.Values.GetValueOrDefault("Design:Colors:PrimaryButtonHover", "#344bb9"),
                 }.ToList()))
             .ToList();
     }

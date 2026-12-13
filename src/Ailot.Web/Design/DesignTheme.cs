@@ -45,49 +45,49 @@ public static class DesignTheme
 {
     public static readonly IReadOnlyList<DesignColorField> ColorFields =
     [
-        new("PageBackground", "Фон страницы", "#fbfdfb"),
+        new("PageBackground", "Фон страницы", "#f8f9fc"),
         new("Surface", "Фон карточек", "#ffffff"),
-        new("Soft", "Мягкий фон (плашки, меню)", "#f2f8f4"),
+        new("Soft", "Мягкий фон (плашки, меню)", "#eff2f8"),
         new("HeaderBackground", "Фон шапки", "#ffffff"),
-        new("Text", "Основной текст", "#10211a"),
-        new("Muted", "Второстепенный текст", "#5c6f65"),
-        new("Border", "Границы и разделители", "#dfe8e2"),
-        new("Accent", "Акцент (ссылки, выделения)", "#0f766e"),
-        new("PrimaryButtonBackground", "Основная кнопка — фон", "#0f766e"),
+        new("Text", "Основной текст", "#17233b"),
+        new("Muted", "Второстепенный текст", "#5e6b81"),
+        new("Border", "Границы и разделители", "#e4e8ef"),
+        new("Accent", "Акцент (ссылки, выделения)", "#415cd8"),
+        new("PrimaryButtonBackground", "Основная кнопка — фон", "#415cd8"),
         new("PrimaryButtonText", "Основная кнопка — текст", "#ffffff"),
-        new("PrimaryButtonHover", "Основная кнопка — наведение", "#0d655e"),
+        new("PrimaryButtonHover", "Основная кнопка — наведение", "#344bb9"),
         new("SecondaryButtonBackground", "Вторая кнопка — фон", "#ffffff"),
-        new("SecondaryButtonText", "Вторая кнопка — текст", "#10211a"),
-        new("SecondaryButtonBorder", "Вторая кнопка — граница", "#dfe8e2"),
+        new("SecondaryButtonText", "Вторая кнопка — текст", "#17233b"),
+        new("SecondaryButtonBorder", "Вторая кнопка — граница", "#e4e8ef"),
     ];
 
     public static readonly IReadOnlyList<DesignTextStyleField> TextStyleFields =
     [
         new("PageTitle", "Заголовок страницы", new DesignTextStyleOptions
         {
-            FontFamily = "Space Grotesk",
-            FontSize = "44px", FontWeight = "700", LineHeight = "1.2", Color = "#10211a",
+            FontFamily = "Inter",
+            FontSize = "68px", FontWeight = "600", LineHeight = "1.1", Color = "#17233b",
         }),
         new("H1", "H1", new DesignTextStyleOptions
         {
-            FontFamily = "Space Grotesk",
-            FontSize = "32px", FontWeight = "700", LineHeight = "1.25", Color = "#10211a",
+            FontFamily = "Inter",
+            FontSize = "32px", FontWeight = "600", LineHeight = "1.25", Color = "#17233b",
         }),
         new("H2", "H2", new DesignTextStyleOptions
         {
-            FontSize = "26px", FontWeight = "700", LineHeight = "1.25", Color = "#10211a",
+            FontSize = "26px", FontWeight = "600", LineHeight = "1.25", Color = "#17233b",
         }),
         new("H3", "H3", new DesignTextStyleOptions
         {
-            FontSize = "20px", FontWeight = "600", LineHeight = "1.3", Color = "#10211a",
+            FontSize = "20px", FontWeight = "600", LineHeight = "1.3", Color = "#17233b",
         }),
         new("Body", "Основной текст", new DesignTextStyleOptions
         {
-            FontSize = "16px", FontWeight = "400", LineHeight = "1.6", Color = "#10211a",
+            FontSize = "15px", FontWeight = "400", LineHeight = "1.6", Color = "#17233b",
         }),
         new("Small", "Мелкий текст и подписи", new DesignTextStyleOptions
         {
-            FontSize = "13px", FontWeight = "400", LineHeight = "1.5", Color = "#5c6f65",
+            FontSize = "13px", FontWeight = "400", LineHeight = "1.5", Color = "#5e6b81",
         }),
         new("Button", "Текст кнопок", new DesignTextStyleOptions
         {
@@ -95,7 +95,7 @@ public static class DesignTheme
         }),
         new("Menu", "Меню и категории", new DesignTextStyleOptions
         {
-            FontSize = "14px", FontWeight = "600", LineHeight = "1.4", Color = "#10211a",
+            FontSize = "13px", FontWeight = "500", LineHeight = "1.4", Color = "#17233b",
         }),
     ];
 
@@ -253,9 +253,11 @@ public static class DesignTheme
 
         css.AppendLine("  --bg: var(--design-page-background);");
         css.AppendLine("  --surface: var(--design-surface);");
+        css.AppendLine("  --surface-2: var(--design-soft);");
         css.AppendLine("  --ink: var(--design-text);");
+        css.AppendLine("  --ink-2: var(--design-muted);");
         css.AppendLine("  --line: var(--design-border);");
-        css.AppendLine("  --line-strong: var(--design-muted);");
+        css.AppendLine("  --line-strong: color-mix(in srgb, var(--design-border) 72%, var(--design-muted));");
         css.AppendLine("  --accent: var(--design-accent);");
         css.AppendLine("  --accent-ink: var(--design-accent);");
         css.AppendLine("  --btn-bg: var(--design-primary-button-background);");
@@ -277,8 +279,8 @@ public static class DesignTheme
         css.AppendLine("  --sys-primary: var(--design-accent);");
         css.AppendLine("  --sys-primary2: var(--design-primary-button-hover);");
         css.AppendLine("  --sys-on-primary: var(--design-primary-button-text);");
-        css.AppendLine("  --font-text: var(--design-font-body);");
-        css.AppendLine("  --font-display: var(--design-font-h1);");
+        css.AppendLine("  --font-text: var(--design-body-family);");
+        css.AppendLine("  --font-display: var(--design-h1-family);");
         css.AppendLine("}");
 
         css.AppendLine(":root {");
@@ -297,8 +299,8 @@ public static class DesignTheme
         css.AppendLine("""
             body,
             body.landing {
-              background: var(--design-page-background);
-              color: var(--design-text);
+              background: var(--bg);
+              color: var(--ink);
               font-family: var(--design-body-family);
               font-size: var(--design-body-size);
               line-height: var(--design-body-line);
@@ -306,7 +308,7 @@ public static class DesignTheme
 
             .landing-header,
             .site-header {
-              background: var(--design-header-background);
+              background: var(--header-background, var(--design-header-background));
             }
 
             .landing-hero h1,
@@ -374,22 +376,22 @@ public static class DesignTheme
             .landing-btn-primary,
             .sys-btn-pri,
             .btn-primary {
-              background: var(--design-primary-button-background);
-              color: var(--design-primary-button-text);
+              background: var(--btn-bg);
+              color: var(--btn-fg);
             }
 
             .landing-btn-primary:hover,
             .sys-btn-pri:hover,
             .btn-primary:hover {
-              background: var(--design-primary-button-hover);
+              background: var(--btn-bg-hover);
             }
 
             .landing-btn-secondary,
             .sys-btn-ghost,
             .btn-secondary {
-              background: var(--design-secondary-button-background);
-              color: var(--design-secondary-button-text);
-              border-color: var(--design-secondary-button-border);
+              background: var(--secondary-button-background, var(--design-secondary-button-background));
+              color: var(--secondary-button-text, var(--design-secondary-button-text));
+              border-color: var(--secondary-button-border, var(--design-secondary-button-border));
             }
 
             .landing-btn-secondary:hover,

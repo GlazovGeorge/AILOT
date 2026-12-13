@@ -2,11 +2,22 @@
 @model Ailot.Web.Pages.Account.SignupModel
 @{
     ViewData["Title"] = "Регистрация заказчика";
+    ViewData["BodyClass"] = "account-page";
 }
 
 <div class="card-shell auth-shell">
     <div class="card-body">
+        <span class="market-eyebrow">НАЧАЛО РАБОТЫ</span>
         <h1>Регистрация заказчика</h1>
+        <p class="auth-intro">Создайте личный кабинет для работы с выбранными решениями и заявками.</p>
+        @if (Model.HasPendingAnalysis)
+        {
+            <div class="notice">Ваш анализ подготовлен к сохранению. После регистрации и подтверждения почты он будет в разделе «ИИ-аналитик».</div>
+        }
+        @if (Model.BonusAvailable && !Model.Submitted)
+        {
+            <div class="analyst-bonus"><div class="analyst-bonus-head"><span class="analyst-bonus-icon" aria-hidden="true">✦</span><span class="analyst-bonus-date">До 14 декабря включительно</span></div><strong>Бесплатный ИИ-помощник</strong><p>После регистрации помощник для сбора отчётов подразделений будет доступен в разделе «ИИ-аналитик» вашего кабинета.</p></div>
+        }
 
         @if (Model.Submitted)
         {
@@ -66,7 +77,7 @@
                 </label>
                 <div class="card-actions">
                     <button class="btn btn-primary" type="submit">Зарегистрироваться</button>
-                    <a asp-page="/Account/Login">У меня уже есть учётная запись</a>
+                    <a asp-page="/Account/Login" asp-route-returnUrl="@(Model.HasPendingAnalysis ? "/cabinet/customer/analyst" : null)">У меня уже есть учётная запись</a>
                 </div>
             </form>
         }

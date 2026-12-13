@@ -23,14 +23,23 @@ internal sealed class CompanyAnalysisExpiry(AilotDbContext db) : ICompanyAnalysi
             .Take(maxRows)
             .ToListAsync(cancellationToken);
 
-        if (expiredIds.Count == 0)
+        var deleted = 0;
+        if (expiredIds.Count > 0)
         {
-            return 0;
+            deleted = await db.CompanyAnalyses.Where(x => expiredIds.Contains(x.Id)).ExecuteDeleteAsync(cancellationToken);
         }
 
-        var deleted = await db.CompanyAnalyses
-            .Where(x => expiredIds.Contains(x.Id))
-            .ExecuteDeleteAsync(cancellationToken);
+        // Guest funnel reports are temporary until the buyer explicitly claims them. Never remove an
+        // already claimed report, even if it was claimed concurrently after this bounded selection.
+        var remaining = maxRows - deleted;
+        if (remaining > 0)
+        {
+            var pendingIds = await db.BuyerAnalystReports.Where(x => x.UserId == null && x.PendingExpiresAtUtc <= now)
+                .OrderBy(x => x.PendingExpiresAtUtc).Select(x => x.Id).Take(remaining).ToListAsync(cancellationToken);
+            if (pendingIds.Count > 0)
+                deleted += await db.BuyerAnalystReports.Where(x => pendingIds.Contains(x.Id) && x.UserId == null && x.PendingExpiresAtUtc <= now)
+                    .ExecuteDeleteAsync(cancellationToken);
+        }
 
         // A concurrent sweep may have deleted a row between the two steps; the pass reports what
         // actually left the table and the next idle pass removes the rest.

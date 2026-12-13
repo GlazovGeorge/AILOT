@@ -14,12 +14,7 @@ namespace Ailot.Web.Pages;
 
 [OutputCache(PolicyName = "Product")]
 [EnableRateLimiting("dynamic")]
-public class ProductModel(
-    ICatalogQueries catalogQueries,
-    IReviewService reviews,
-    IProductQuestionService questions,
-    IProductRequirementQueries requirementQueries,
-    AilotDbContext db) : PageModel
+public class ProductModel(ICatalogQueries catalogQueries, IReviewService reviews, IProductQuestionService questions, AilotDbContext db) : PageModel
 {
     public Product Product { get; private set; } = null!;
 
@@ -28,9 +23,6 @@ public class ProductModel(
     public IReadOnlyList<ReviewItem> Reviews { get; private set; } = [];
 
     public IReadOnlyList<ProductQuestionItem> Questions { get; private set; } = [];
-
-    /// <summary>Requirements and recommendations shown to the customer.</summary>
-    public IReadOnlyList<SolutionRequirementItem> Requirements { get; private set; } = [];
 
     /// <summary>Compliance requirements of the solution with the checked status.</summary>
     public IReadOnlyList<(string Code, string Title, ComplianceStatus Status)> Compliance { get; private set; } = [];
@@ -45,8 +37,6 @@ public class ProductModel(
         {
             return NotFound();
         }
-
-        Requirements = await requirementQueries.GetForProductAsync(product.Id, cancellationToken);
 
         var complianceRows = await db.ProductCompliances
             .Where(link => link.ProductId == product.Id)

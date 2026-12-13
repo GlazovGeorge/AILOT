@@ -48,3 +48,15 @@ document.addEventListener('DOMContentLoaded', function () {
 
   applyChoice(currentChoice());
 });
+
+// Show the compact workspace menu by default on a wide screen, collapse it on phones/tablets.
+// The details remains a normal keyboard-accessible disclosure, including without JavaScript.
+document.addEventListener('DOMContentLoaded', function () {
+  var panel = document.querySelector('.cabinet-menu-panel');
+  if (!panel) return;
+  var wide = window.matchMedia('(min-width: 1025px)');
+  var syncPanel = function () { panel.open = wide.matches; };
+  syncPanel();
+  if (wide.addEventListener) wide.addEventListener('change', syncPanel);
+  else if (wide.addListener) wide.addListener(syncPanel);
+});

@@ -2,7 +2,7 @@
 @model SellersModel
 @using Ailot.Web.Media
 
-<h1>@Model.H1</h1>
+<header class="market-page-head"><div><span class="market-eyebrow">AILOT / КОМАНДЫ</span><h1>@Model.H1</h1><p>Познакомьтесь с компаниями, которые создают и внедряют ИИ-решения.</p></div><a class="btn btn-secondary" href="/account/register">Стать исполнителем ↗</a></header>
 
 @if (Model.Sellers.Count == 0)
 {

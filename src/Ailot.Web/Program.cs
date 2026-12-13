@@ -157,6 +157,7 @@ builder.Services.AddOutputCache(options =>
     options.AddPolicy("SearchSuggest", policy => policy.Expire(TimeSpan.FromMinutes(1)).SetVaryByQuery("q").Tag("catalog"));
 });
 builder.Services.AddScoped<ICatalogCacheInvalidator, OutputCacheCatalogInvalidator>();
+builder.Services.AddScoped<Ailot.Web.Analyst.AnalystReportStore>();
 
 var rateLimitOptions = builder.Configuration.GetSection("RateLimit").Get<RateLimitOptions>() ?? new RateLimitOptions();
 builder.Services.AddRateLimiter(options =>

@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Ailot.Application;
 using Ailot.Web.Routing;
+using Ailot.Web.Analyst;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -12,7 +13,7 @@ namespace Ailot.Web.Pages.Account;
 [EnableRateLimiting("registration")]
 public class SignupModel(
     IBuyerRegistrationService registrationService, IEmailSender emailSender, ISettingsStore settings,
-    IReferralTracker referrals, IConfiguration configuration)
+    IReferralTracker referrals, IConfiguration configuration, AnalystReportStore reportStore)
     : PageModel
 {
     private const string DefaultConsentText =
@@ -24,6 +25,8 @@ public class SignupModel(
     public bool Submitted { get; private set; }
 
     public string ConsentText { get; private set; } = DefaultConsentText;
+    public bool HasPendingAnalysis => reportStore.HasPendingReport(HttpContext);
+    public bool BonusAvailable => RegistrationBonus.IsAvailableAt(DateTimeOffset.UtcNow);
 
     /// <summary>
     /// Ссылка подтверждения, показанная прямо на странице, когда почта на стенде не настроена:
@@ -76,6 +79,7 @@ public class SignupModel(
 
         if (result.AccountCreated)
         {
+            if (result.UserId is not null) await reportStore.ClaimAsync(HttpContext, result.UserId, cancellationToken);
             var confirmationUrl = Url.Page(
                 "/Account/ConfirmEmail", pageHandler: null,
                 values: new { userId = result.UserId, token = result.EmailConfirmationToken },

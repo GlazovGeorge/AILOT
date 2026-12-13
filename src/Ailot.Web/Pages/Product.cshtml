@@ -151,6 +151,8 @@
             </div>
         </div>
 
+        <div class="market-context-demos" aria-label="Демонстрационные механики внедрения"><strong>Как проходит внедрение (демо)</strong><a href="/demo/solution-presentation">Пример презентации решения ↗</a><a href="/demo/task-draft">Предбриф и заявка ↗</a><a href="/demo/sandbox">Демо-песочница ↗</a><a href="/demo/pilot">Пилот с KPI ↗</a><a href="/demo/roi">Оценка ROI ↗</a></div>
+
         @if (!string.IsNullOrWhiteSpace(Model.Product.Industry) || !string.IsNullOrWhiteSpace(Model.Product.Stack) || !string.IsNullOrWhiteSpace(Model.Product.Maturity) || !string.IsNullOrWhiteSpace(Model.Product.Limitations))
         {
             <div class="spec-peek">
@@ -269,43 +271,6 @@
     </section>
 }
 
-@{
-    var requirements = Model.Requirements.Where(r => r.Kind == SolutionRequirementKind.Requirement).ToList();
-    var recommendations = Model.Requirements.Where(r => r.Kind == SolutionRequirementKind.Recommendation).ToList();
-}
-
-@if (requirements.Count + recommendations.Count > 0)
-{
-    <section class="section" id="requirements">
-        <div class="section-head">
-            <span class="section-num">@NextNumber()<span class="section-slash" aria-hidden="true"> /</span></span>
-            <h2 class="section-title">Требования и рекомендации</h2>
-        </div>
-        <div class="section-body">
-            @if (requirements.Count > 0)
-            {
-                <div class="sys-sub" style="margin-bottom:8px">Требования к заказчику</div>
-                <ul>
-                    @foreach (var row in requirements)
-                    {
-                        <li>@row.Text</li>
-                    }
-                </ul>
-            }
-            @if (recommendations.Count > 0)
-            {
-                <div class="sys-sub" style="margin-bottom:8px">Рекомендации</div>
-                <ul>
-                    @foreach (var row in recommendations)
-                    {
-                        <li>@row.Text</li>
-                    }
-                </ul>
-            }
-        </div>
-    </section>
-}
-
 @if (documents.Count > 0)
 {
     <section class="section" id="docs">
@@ -362,7 +327,7 @@
         }
 
         <div id="review-form-slot" data-product-id="@Model.Product.Id">
-            <p class="qa-login" id="review-login-link"><a class="section-more" href="/Account/Login?returnUrl=%2Fproduct%2F@Model.Product.Slug.Value%23reviews">Войдите, чтобы оставить отзыв →</a></p>
+            <p class="qa-login" id="review-login-link"><a class="section-more" asp-page="/Account/Login" asp-route-returnUrl="@($"/product/{Model.Product.Slug.Value}#reviews")">Войдите, чтобы оставить отзыв →</a></p>
             <p class="qa-login" id="review-already-message" hidden>Вы уже оставили отзыв на этот решение.</p>
             <form class="qa-form" id="review-form" method="post" hidden>
                 <label class="vh" for="review-website">Оставьте это поле пустым</label>

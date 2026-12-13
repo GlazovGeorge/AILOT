@@ -59,7 +59,8 @@
     <partial name="_ThemeBootScript" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0f766e" />
+    <meta name="theme-color" content="#f8f9fc" />
+    <link rel="icon" href="~/img/ailot-mark.svg" type="image/svg+xml" asp-append-version="true" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <title>@ViewData["Title"] — @site.BrandName</title>
     <meta name="description" content="@pageDescription" />
@@ -99,6 +100,9 @@
         .header-logout[hidden] { display: none; }
         .header-logout:hover { border-color: var(--accent); color: var(--accent-ink); }
     </style>
+    <link rel="stylesheet" href="~/css/modern.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/home-next.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/market-home.css" asp-append-version="true" />
 </head>
 <body class="@ViewData["BodyClass"]">
     <a class="skip-link" href="#main-content">К содержимому</a>
@@ -111,7 +115,8 @@
                 }
                 else
                 {
-                    @site.BrandName<span class="brand-dot" aria-hidden="true">.</span>
+                    <partial name="_BrandMark" />
+                    <span>@site.BrandName<span class="brand-dot" aria-hidden="true">.</span></span>
                 }
             </a>
             @* Одна разметка для всех ширин: на узком экране меню и тема прячутся за кнопкой
@@ -125,10 +130,12 @@
                 <span class="header-label">Меню</span>
             </button>
             <div class="header-account">
-                <a class="header-cart" href="/cabinet">
-                    <svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg>
+                <partial name="_AiAnalystLaunch" />
+                <a class="header-cart" href="/cabinet" aria-label="Личный кабинет">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="3.5" stroke="currentColor" stroke-width="1.7"/><path d="M5 20v-1.5a5.5 5.5 0 0 1 5.5-5.5h3a5.5 5.5 0 0 1 5.5 5.5V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
                     <span class="header-label">Кабинет</span>
                 </a>
+                <a class="header-request" href="/cart" aria-label="Заявка"><svg class="icon" aria-hidden="true" focusable="false"><use href="/img/icons.svg#cart"></use></svg><span class="header-label">Заявка</span><span class="header-cart-count" id="cart-count-value" aria-hidden="true"></span></a>
                 @* Выход в шапке: страницы витрины лежат в выходном кеше, поэтому разметка
                    одинаковая для всех, а состояние входа подтягивает скрипт внизу страницы
                    некэшируемым запросом /account/state. Ссылка, а не форма: antiforgery-маркер
@@ -139,8 +146,9 @@
                 <nav class="main-nav" aria-label="Разделы">
                     <a asp-page="/Index" aria-current="@NavCurrent("/")">Главная</a>
                     <a asp-page="/Catalog" aria-current="@NavCurrent("/catalog")">Каталог</a>
-                    <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Решения</a>
+                    <a asp-page="/Sellers" aria-current="@NavCurrent("/sellers")">Исполнители</a>
                     <a asp-page="/Manufacturers" aria-current="@NavCurrent("/manufacturers")">Разработчики</a>
+                    <a href="/demo" aria-current="@(currentPath.StartsWith("/demo", StringComparison.OrdinalIgnoreCase) ? "page" : null)">Возможности</a>
                 </nav>
                 <partial name="_ThemeSwitcher" />
             </div>
@@ -157,11 +165,12 @@
     <main id="main-content" class="container">
         @RenderBody()
     </main>
+    <partial name="_AiAnalystDialog" />
     <footer class="site-footer">
         <div class="container">
             <div class="footer-cols">
                 <div class="footer-brand">
-                    <p class="footer-brand-name">@(string.IsNullOrEmpty(site.BrandShortName) ? site.BrandName : site.BrandShortName)<span class="brand-dot" aria-hidden="true">.</span></p>
+                    <p class="footer-brand-name"><partial name="_BrandMark" /><span>@(string.IsNullOrEmpty(site.BrandShortName) ? site.BrandName : site.BrandShortName)<span class="brand-dot" aria-hidden="true">.</span></span></p>
                     @if (!string.IsNullOrEmpty(site.TagLine))
                     {
                         <p class="footer-brand-tag">@site.TagLine</p>
@@ -170,7 +179,8 @@
                 <div>
                     <p class="footer-col-title">@(string.IsNullOrEmpty(site.BrandShortName) ? site.BrandName : site.BrandShortName)</p>
                     <p><a asp-page="/Catalog">Каталог</a></p>
-                    <p><a asp-page="/Sellers">Решения</a></p>
+                    <p><a asp-page="/Sellers">Исполнители</a></p>
+                    <p><a href="/demo">Все возможности (демо)</a></p>
                     @if (PageLink(StarterPages.ForSellers) is string forSellers)
                     {
                         <p><a href="/page/@StarterPages.ForSellers">@forSellers</a></p>
@@ -238,6 +248,7 @@
     <script src="~/js/element-inspector.js" asp-append-version="true"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script src="~/js/theme.js" asp-append-version="true"></script>
+    <script src="~/js/home-next.js" asp-append-version="true" defer></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 <script>
@@ -253,7 +264,7 @@
     if ('caches' in window) {
         window.addEventListener('load', function () {
             caches.keys().then(function (keys) {
-                keys.filter(function (key) { return key !== 'ailot-v2'; })
+                keys.filter(function (key) { return key.startsWith('ailot-') && key !== 'ailot-v3'; })
                     .forEach(function (key) { caches.delete(key); });
             }).catch(function () { });
         });

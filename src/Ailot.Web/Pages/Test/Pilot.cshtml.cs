@@ -634,7 +634,7 @@ public sealed class PilotModel(AilotDbContext db, IConfiguration configuration) 
     }
 
     /// <summary>
-    /// The customer pays for the pilot: the platform is the merchant (decision D-007), the money is
+    /// The customer pays for the pilot: the platform is the merchant, the money is
     /// received by the platform and held in escrow until both sides confirm the KPI. The pilot starts
     /// after the payment. No real provider is connected in the prototype: the payment is simulated and
     /// the cash receipt carries demo fiscal data.

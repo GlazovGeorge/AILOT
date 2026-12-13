@@ -2,7 +2,10 @@
 @model CatalogModel
 @using Ailot.Web.ViewModels
 
-<h1>@Model.H1</h1>
+<header class="market-page-head">
+    <div><span class="market-eyebrow">AILOT / МАРКЕТПЛЕЙС</span><h1>@Model.H1</h1><p>Найдите готовое ИИ-решение для вашего бизнес-процесса и подходящую команду.</p></div>
+    <a class="btn btn-secondary" href="/?analyst=open" data-analyst-open>Нужна помощь с выбором? <span aria-hidden="true">↗</span></a>
+</header>
 
 <section id="categories">
     <h2>Категории</h2>
@@ -10,7 +13,7 @@
         @foreach (var category in Model.Categories)
         {
             <a class="category-tile" asp-page="/Category" asp-route-slug="@category.Slug.Value">
-                <span class="category-tile-name">@category.Name</span>
+                <span class="category-tile-name">@category.Name</span><span class="market-tile-arrow" aria-hidden="true">↗</span>
             </a>
         }
     </div>

@@ -1,0 +1,122 @@
+@using Ailot.Web.Demo
+@model DemoCatalog.Screen
+
+@if (Model.Slug == "messages")
+{
+    <div class="demo-pitch-grid" data-pitch-negotiation>
+        <section class="demo-panel demo-pitch-panel">
+            <div class="demo-pitch-heading"><h2>Предбриф покупателя A-104</h2><span class="demo-badge">До брифа</span></div>
+            <p class="demo-panel-note">Заявка подготовлена на основе анализа и доступна исполнителю в демонстрации.</p>
+            <dl class="demo-pitch-facts" data-pitch-brief-list>
+                <div><dt>Цель</dt><dd>Сократить время ответа клиенту и разгрузить менеджеров</dd></div>
+                <div><dt>Текущий процесс</dt><dd>Ручное распределение обращений из почты и сайта</dd></div>
+                <div><dt>Ограничения</dt><dd>Не менять CRM; тест на синтетических данных</dd></div>
+                <div><dt>KPI</dt><dd>Ответ ≤ 30 минут, ошибки ≤ 2%</dd></div>
+            </dl>
+            <a class="demo-btn" href="/demo/task-draft">Редактировать предбриф ↗</a>
+        </section>
+        <section class="demo-panel demo-pitch-panel">
+            <div class="demo-pitch-heading"><h2>Условия внедрения</h2><span class="demo-badge">Согласование</span></div>
+            <form class="demo-pitch-fields" data-pitch-agreement>
+                <label class="demo-field">Цена проекта, ₽<input name="price" type="number" min="1" max="100000000" required value="120000" /></label>
+                <label class="demo-field">Срок, дней<input name="days" type="number" min="1" max="365" required value="14" /></label>
+                <label class="demo-field wide">Условия пилота<textarea name="terms" rows="2" maxlength="1000">300 синтетических обращений; обязательные критерии: первый ответ ≤ 30 минут и ошибки ≤ 2%.</textarea></label>
+                <button class="demo-btn demo-primary" type="submit">Зафиксировать договорённости</button>
+                <p class="demo-form-result wide" data-pitch-agreement-result role="status" hidden></p>
+            </form>
+            <div class="demo-pitch-actions"><a class="demo-btn" href="/demo/pilot">Условия пилота →</a><a class="demo-btn" href="/demo/escrow">Защищённая оплата →</a></div>
+        </section>
+    </div>
+}
+else if (Model.Slug == "executor-profile")
+{
+    <section class="demo-panel demo-pitch-panel" data-pitch-seller>
+        <div class="demo-pitch-heading"><div><h2>Уровни аттестации исполнителя</h2><p class="demo-panel-note">Заказы и подтверждённые кейсы должны одновременно достигать порога; средняя оценка — не ниже 4,5.</p></div><span class="demo-badge">Пример пересчёта</span></div>
+        <div class="demo-pitch-levels" aria-label="Уровни исполнителя">
+            @foreach (var (number, title) in new[] { (3, "Проверенный"), (10, "Аттестован платформой"), (50, "Надёжный"), (100, "Лидер") })
+            {
+                <div class="demo-pitch-level" data-pitch-seller-tier="@number"><strong>@number</strong><span>@title</span><small>заказов и кейсов</small></div>
+            }
+        </div>
+        <form class="demo-pitch-fields demo-pitch-three" data-pitch-seller-form>
+            <label class="demo-field">Выполненные заказы<input name="orders" type="number" min="0" max="100000" step="1" required value="4" /></label>
+            <label class="demo-field">Подтверждённые кейсы<input name="cases" type="number" min="0" max="100000" step="1" required value="4" /></label>
+            <label class="demo-field">Средняя оценка<input name="rating" type="number" min="0" max="5" step="0.1" required value="4.9" /></label>
+            <button class="demo-btn demo-primary" type="submit">Пересчитать аттестацию</button>
+        </form>
+        <div class="demo-pitch-result" aria-live="polite"><span>Текущий уровень</span><strong data-pitch-seller-status>Проверенный</strong><p data-pitch-seller-hint>Выполнены условия уровня 3.</p></div>
+        <p class="demo-panel-note">При падении показателей уровень пересчитывается; при оценке ниже 4,5 статус не выдаётся, при ≤ 3 все ачивки снимаются. После восстановления критериев уровень возвращается. Это не реальная аттестация.</p>
+    </section>
+}
+else if (Model.Slug == "buyer-wallet")
+{
+    <section class="demo-panel demo-pitch-panel" data-pitch-buyer>
+        <div class="demo-pitch-heading"><div><h2>Программа лояльности заказчика</h2><p class="demo-panel-note">Подтверждённый кейс показывает надёжность заказчика и возвращает ему часть комиссии площадки.</p></div><span class="demo-badge">Кешбэк за кейс</span></div>
+        <div class="demo-pitch-levels three">
+            @foreach (var (number, title, rate) in new[] { (1, "Партнёр", 10), (3, "Доверенный заказчик", 15), (10, "Амбассадор", 20) })
+            {
+                <div class="demo-pitch-level" data-pitch-buyer-tier="@number"><strong>@rate%</strong><span>@title</span><small>от комиссии · кейсов ≥ @number</small></div>
+            }
+        </div>
+        <form class="demo-pitch-fields" data-pitch-buyer-form>
+            <label class="demo-field">Подтверждённые кейсы (пример)<input name="cases" type="number" value="1" min="0" max="100000" step="1" required /></label>
+            <label class="demo-field">Цена внедрения, ₽<input name="price" type="number" value="120000" min="1" max="100000000" required /></label>
+            <button class="demo-btn demo-primary" type="submit">Пересчитать бонус</button>
+        </form>
+        <div class="demo-pitch-result" aria-live="polite"><span>Потенциальный кешбэк · <span data-pitch-buyer-status>Партнёр</span></span><strong data-pitch-buyer-cashback>1 440 ₽</strong><p data-pitch-buyer-hint>10% комиссии 14 400 ₽. Не от полной стоимости сделки.</p></div>
+        <p class="demo-panel-note" data-pitch-buyer-award>Кешбэк за проект A-104 доступен после подтверждения кейса заказчиком и проверки площадкой.</p>
+        <div class="demo-pitch-actions"><a class="demo-btn" href="/demo/case-confirmation">Подтвердить кейс →</a><a class="demo-btn" href="/demo/escrow-register">Экономика сделки ↗</a></div>
+    </section>
+}
+else if (Model.Slug == "case-confirmation")
+{
+    <section class="demo-panel demo-pitch-panel" data-pitch-case>
+        <div class="demo-pitch-heading"><div><h2>Три стороны подтверждают результат</h2><p class="demo-panel-note">Пройдите роли по очереди. Это локальная симуляция, а не реальная публикация или отзыв.</p></div><span class="demo-badge" data-pitch-case-status>Черновик</span></div>
+        <div class="demo-pitch-case-grid">
+            <article class="demo-pitch-role" data-pitch-case-step="seller"><span class="demo-badge">01 · Исполнитель</span><h3>Заполнить кейс</h3><form class="demo-pitch-fields single" data-pitch-case-seller>
+                <label class="demo-field">Название кейса<input name="title" maxlength="180" value="ИИ-ассистент поддержки клиентов" required /></label>
+                <label class="demo-field">Результат<textarea name="result" maxlength="1000" rows="3" required>Первый ответ: 240 → 24 минуты; ошибки: 1,4%.</textarea></label>
+                <label class="demo-field">Основание проверки<input name="evidence" maxlength="300" value="Отчёт пилота A-104, выборка 300 обращений" required /></label>
+                <button class="demo-btn demo-primary" type="submit">Передать заказчику</button>
+            </form></article>
+            <article class="demo-pitch-role" data-pitch-case-step="buyer"><span class="demo-badge">02 · Заказчик</span><h3>Подтвердить и оценить</h3><form class="demo-pitch-fields single" data-pitch-case-buyer>
+                <label class="demo-field">Оценка работы исполнителя<select name="rating"><option value="5">5 — отлично</option><option value="4">4 — хорошо</option><option value="3">3 — удовлетворительно</option><option value="2">2 — плохо</option><option value="1">1 — очень плохо</option></select></label>
+                <label class="demo-field">Отзыв<textarea name="review" maxlength="1000" rows="4" required>Результат соответствует согласованным KPI.</textarea></label>
+                <button class="demo-btn demo-primary" type="submit" disabled>Подтвердить результат</button>
+            </form></article>
+            <article class="demo-pitch-role" data-pitch-case-step="operator"><span class="demo-badge">03 · Площадка</span><h3>Проверить и учесть</h3><p>Проверяются основание, результат и факт подтверждения заказчиком. Отзыв остаётся отдельной оценкой.</p><div class="demo-pitch-actions"><button class="demo-btn demo-primary" type="button" data-pitch-case-verify disabled>Проверить демо-кейс</button><a class="demo-btn" href="/demo/reputation-moderation">Очередь модератора ↗</a></div></article>
+        </div>
+        <div class="demo-pitch-result" aria-live="polite"><span>Результат процесса</span><strong data-pitch-case-result>Ожидает заполнения</strong><p data-pitch-case-description>Кейс ещё не подтверждён и не учитывается в аттестации.</p></div>
+        <div class="demo-pitch-actions"><a class="demo-btn" href="/demo/portfolio">Портфолио →</a><a class="demo-btn" href="/demo/buyer-wallet">Лояльность заказчика →</a><button type="button" class="demo-btn" data-pitch-case-reset>Начать пример заново</button></div>
+    </section>
+}
+else if (Model.Slug == "escrow")
+{
+    <section class="demo-panel demo-pitch-panel" data-pitch-escrow>
+        <div class="demo-pitch-heading"><div><h2>Защита бюджета · проект A-104</h2><p class="demo-panel-note">Ни одна операция не обращается к платёжному API. Все суммы и переходы демонстрационные.</p></div><span class="demo-badge" data-pitch-escrow-status>На удержании</span></div>
+        <div class="demo-pitch-figures" aria-live="polite"><div><span>Согласованная цена</span><strong data-pitch-escrow-price>120 000 ₽</strong></div><div><span>На удержании</span><strong data-pitch-escrow-held>120 000 ₽</strong></div><div><span>Выплачено исполнителю</span><strong data-pitch-escrow-paid>0 ₽</strong></div><div><span>Кешбэк заказчику</span><strong data-pitch-escrow-cashback>0 ₽</strong></div></div>
+        <div class="demo-pitch-flow"><div data-pitch-escrow-step="reserved"><span>01</span><strong>Резерв до запуска</strong></div><div data-pitch-escrow-step="accepted"><span>02</span><strong>Приёмка KPI</strong></div><div data-pitch-escrow-step="paid"><span>03</span><strong>Демо-выплата</strong></div></div>
+        <p class="demo-panel-note" data-pitch-escrow-hint role="status">Бюджет зарезервирован. После приёмки KPI можно симулировать выплату исполнителю.</p>
+        <div class="demo-pitch-actions"><button class="demo-btn demo-primary" type="button" data-pitch-escrow-action="accept">Подтвердить приёмку KPI</button><button class="demo-btn" type="button" data-pitch-escrow-action="pay" disabled>Симулировать выплату</button><a class="demo-btn" href="/demo/arbitration">Спор / доработка</a><button class="demo-btn" type="button" data-pitch-escrow-action="reset">Сбросить пример</button></div>
+        <p class="demo-panel-note">За подтверждённый и проверенный кейс кешбэк начисляется из комиссии; без подтверждения — 0 ₽.</p>
+        <a class="demo-btn" href="/demo/case-confirmation">Создать и подтвердить кейс →</a>
+    </section>
+}
+else if (Model.Slug == "escrow-register")
+{
+    <section class="demo-panel demo-pitch-panel" data-pitch-economics>
+        <div class="demo-pitch-heading"><div><h2>Юнит-экономика одной сделки</h2><p class="demo-panel-note">Расчёт из презентации. Измените исходные гипотезы — итог пересчитается; это не действующие тарифы.</p></div><span class="demo-badge">Расчётная модель</span></div>
+        <form class="demo-pitch-fields demo-pitch-three" data-pitch-economics-form>
+            <label class="demo-field">Чек сделки, ₽<input name="price" type="number" min="1" max="100000000" value="120000" required /></label>
+            <label class="demo-field">Комиссия площадки, %<input name="commission" type="number" min="0" max="100" step="0.1" value="12" required /></label>
+            <label class="demo-field">Кешбэк, % от комиссии<select name="cashback"><option value="0">0% · нет кейса</option><option value="10" selected>10% · Партнёр</option><option value="15">15% · Доверенный заказчик</option><option value="20">20% · Амбассадор</option></select></label>
+            <label class="demo-field">Обработка платежа, % чека<input name="payment" type="number" min="0" max="100" step="0.1" value="2" required /></label>
+            <label class="demo-field">ИИ и инфраструктура, ₽<input name="ai" type="number" min="0" max="100000000" value="600" required /></label>
+            <label class="demo-field">CAC регистрации, ₽<input name="cac" type="number" min="0" max="100000000" value="300" required /></label>
+            <label class="demo-field">Регистрация → сделка, %<input name="conversion" type="number" min="0.1" max="100" step="0.1" value="10" required /></label>
+            <button type="submit" class="demo-btn demo-primary">Пересчитать модель</button>
+        </form>
+        <div class="demo-pitch-figures" aria-live="polite"><div><span>Комиссия площадки</span><strong data-pitch-economy="commission">14 400 ₽</strong></div><div><span>Кешбэк покупателю</span><strong data-pitch-economy="cashback">1 440 ₽</strong></div><div><span>Остаток комиссии</span><strong data-pitch-economy="net">12 960 ₽</strong></div><div><span>Выплата исполнителю</span><strong data-pitch-economy="seller">105 600 ₽</strong></div><div><span>Обработка платежа</span><strong data-pitch-economy="payment">2 400 ₽</strong></div><div><span>ИИ и инфраструктура</span><strong data-pitch-economy="ai">600 ₽</strong></div><div><span>CAC сделки</span><strong data-pitch-economy="dealCac">3 000 ₽</strong></div><div class="demo-pitch-profit"><span>Вклад после переменных затрат</span><strong data-pitch-economy="profit">6 960 ₽</strong></div></div>
+        <p class="demo-panel-note">Вклад не учитывает постоянные расходы, налоги и другие издержки. Кешбэк — только доля комиссии после проверенного кейса.</p>
+    </section>
+}

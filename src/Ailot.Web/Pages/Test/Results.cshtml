@@ -62,37 +62,6 @@
             </div>
         }
     </div>
-    @if (Model.Matches is not null)
-    {
-        <div style="margin-top:24px">
-            <div class="sys-sub" style="margin-bottom:8px">Подобранные решения</div>
-            @if (Model.Matches.Matches.Count == 0)
-            {
-                <p class="sys-small sys-muted">Решений под найденные проблемы пока нет — каталог пополняется исполнителями.</p>
-            }
-            @foreach (var match in Model.Matches.Matches)
-            {
-                <div class="sys-card" style="margin-bottom:12px">
-                    <div class="sys-spread">
-                        <b>@match.ProductName</b>
-                        <span class="sys-small sys-faint">показателей: @match.MetricsCount</span>
-                    </div>
-                    <div class="sys-small sys-muted">@match.SellerName</div>
-                    <div class="sys-chips" style="margin-top:8px">
-                        @foreach (var problem in match.Problems)
-                        {
-                            <span class="sys-chip">@problem.Name · @problem.AreaName</span>
-                        }
-                    </div>
-                    <div style="margin-top:10px"><a class="sys-btn sys-btn-sec" href="/product/@match.Slug">Смотреть решение</a></div>
-                </div>
-            }
-            @if (Model.Matches.Unmatched.Count > 0)
-            {
-                <p class="sys-small sys-muted">Без совпадения в справочнике: @string.Join("; ", Model.Matches.Unmatched.Select(item => item.Text))</p>
-            }
-        </div>
-    }
     <div class="sys-actions" style="margin-top:24px">
         <a class="sys-btn sys-btn-pri sys-btn-lg" asp-page="/Test/Solution">Собрать задачу →</a>
         <a class="sys-btn sys-btn-sec sys-btn-lg" asp-page="/Catalog">Смотреть решения</a>

@@ -6,7 +6,7 @@
     bool HasError(string key) => ViewData.ModelState.GetFieldValidationState(key) == ModelValidationState.Invalid;
 }
 
-<h1>Оформление заявки</h1>
+<header class="market-page-head"><div><span class="market-eyebrow">ШАГ 02 / ЗАЯВКА</span><h1>Оформление заявки</h1><p>Укажите контактные данные и передайте выбранные решения исполнителям.</p></div><a class="btn btn-secondary" asp-page="/Cart">← Вернуться к заявке</a></header>
 
 @if (Model.IsBlockedBuyer)
 {

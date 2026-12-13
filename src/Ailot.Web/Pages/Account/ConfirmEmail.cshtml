@@ -14,7 +14,7 @@
             {
                 <div class="success-state" role="status">Почта подтверждена. Кабинет заказчика доступен после входа.</div>
                 <div class="card-actions">
-                    <a class="btn btn-primary" asp-page="/Account/Login" asp-route-returnUrl="/cabinet">Войти в кабинет заказчика</a>
+                    <a class="btn btn-primary" asp-page="/Account/Login" asp-route-returnUrl="@(Model.HasSavedAnalysis ? "/cabinet/customer/analyst" : "/cabinet")">Войти в кабинет заказчика</a>
                 </div>
             }
             else

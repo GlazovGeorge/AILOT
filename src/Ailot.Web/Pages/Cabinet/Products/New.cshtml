@@ -7,6 +7,7 @@
 <p><a href="/cabinet/products">← Решения</a></p>
 
 <h1>Новое решение</h1>
+<p><a class="btn btn-secondary" href="/demo/solution-editor">ИИ-упаковка и презентация решения (демо) ↗</a></p>
 
 @if (!ViewData.ModelState.IsValid)
 {
@@ -63,8 +64,9 @@
                     <option value="MadeToOrder">Под заявка — остаток не важен</option>
                 </select>
             </label>
-            <label>Срок внедрения, дней
+            <label>Срок, дней
                 <input asp-for="Input.LeadTimeDays" type="number" min="1" max="365" />
+                <span class="field-hint">Со склада — отгрузка через N дней; под заявка — изготовление N дней. Пусто — срок не показывается.</span>
             </label>
         </div>
         <p class="field-hint">Фотографии и варианты — после сохранения карточки, на её собственной странице.</p>

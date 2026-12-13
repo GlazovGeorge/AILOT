@@ -20,6 +20,12 @@ public sealed class AilotDbContext(DbContextOptions<AilotDbContext> options)
     /// <summary>Товары.</summary>
     public DbSet<Product> Products => Set<Product>();
 
+    /// <summary>Области бизнес-проблем справочника.</summary>
+    public DbSet<ProblemArea> ProblemAreas => Set<ProblemArea>();
+
+    /// <summary>Канонические проблемы справочника.</summary>
+    public DbSet<ProblemType> ProblemTypes => Set<ProblemType>();
+
     /// <summary>Варианты товаров.</summary>
     public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
 

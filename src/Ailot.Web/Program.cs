@@ -9,6 +9,7 @@ using Ailot.Infrastructure.ConsoleAdmin;
 using Ailot.Infrastructure.DemoData;
 using Ailot.Infrastructure.Identity;
 using Ailot.Infrastructure.Persistence;
+using Ailot.Infrastructure.Problems;
 using Ailot.Infrastructure.Telegram;
 using Ailot.Web.Cart;
 using Ailot.Web.Caching;
@@ -556,6 +557,7 @@ using (var scope = app.Services.CreateScope())
     await IdentitySeeder.SeedAsync(scope.ServiceProvider);
     await ConsoleRoleSeeder.SeedAsync(scope.ServiceProvider);
     await DictionarySeeder.SeedAsync(scope.ServiceProvider);
+    await ProblemCatalogSeeder.SeedAsync(scope.ServiceProvider);
     await InfoPageSeeder.SeedAsync(scope.ServiceProvider);
     await PilotSeeder.SeedAsync(scope.ServiceProvider);
     await CatalogDemoSeeder.SeedAsync(scope.ServiceProvider);

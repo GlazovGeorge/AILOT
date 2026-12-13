@@ -2,6 +2,7 @@ using Ailot.Application;
 using Ailot.Infrastructure.Ai;
 using Ailot.Infrastructure.Advice;
 using Ailot.Infrastructure.Analysis;
+using Ailot.Infrastructure.Problems;
 using Ailot.Infrastructure.Catalog;
 using Ailot.Infrastructure.ConsoleAdmin;
 using Ailot.Infrastructure.Customers;
@@ -212,6 +213,9 @@ public static class DependencyInjection
             .ValidateOnStart();
         services.AddScoped<ICompanyIdentifier, CompanyIdentifier>();
         services.AddScoped<ICompanyResearcher, CompanyResearcherService>();
+
+        services.AddScoped<IProblemCatalogQueries, ProblemCatalogQueries>();
+        services.AddScoped<IProblemClassifier, ProblemClassifier>();
 
         services.AddOptions<AnalysisOptions>()
             .Bind(configuration.GetSection("Analysis"))

@@ -2675,6 +2675,73 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.ToTable("ProSubscriptions", (string)null);
                 });
 
+            modelBuilder.Entity("Ailot.Domain.ProblemArea", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("ProblemAreas", (string)null);
+                });
+
+            modelBuilder.Entity("Ailot.Domain.ProblemType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("DefaultIndicators")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("ProblemAreaId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.HasIndex("ProblemAreaId");
+
+                    b.ToTable("ProblemTypes", (string)null);
+                });
+
             modelBuilder.Entity("Ailot.Domain.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -4829,6 +4896,17 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Customer");
                 });
 
+            modelBuilder.Entity("Ailot.Domain.ProblemType", b =>
+                {
+                    b.HasOne("Ailot.Domain.ProblemArea", "Area")
+                        .WithMany("Problems")
+                        .HasForeignKey("ProblemAreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Area");
+                });
+
             modelBuilder.Entity("Ailot.Domain.Product", b =>
                 {
                     b.HasOne("Ailot.Domain.Category", "Category")
@@ -5191,6 +5269,11 @@ namespace Ailot.Infrastructure.Persistence.Migrations
                     b.Navigation("Lines");
 
                     b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("Ailot.Domain.ProblemArea", b =>
+                {
+                    b.Navigation("Problems");
                 });
 
             modelBuilder.Entity("Ailot.Domain.Product", b =>

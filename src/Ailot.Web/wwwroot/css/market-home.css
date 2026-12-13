@@ -295,6 +295,9 @@ html.analyst-open { overflow: hidden; }
 .analyst-login-button { width: 100%; text-align: center; margin-top: 9px; }
 .analyst-conversion #hn-save-status { margin: 7px 0 0; }
 .analyst-department-summary { white-space: pre-wrap; overflow-wrap: anywhere; }
+.analyst-return { max-width: 980px; }
+.analyst-return-benefits { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr)); gap:14px; }
+.analyst-return-bonus { border-color:#9ad5bf; background:color-mix(in srgb,var(--surface) 86%,#80d5b5 14%); }
 .analyst-compact-conversion { display: none; }
 @media(max-width: 1000px) {
     .analyst-outcome-layout { grid-template-columns: 1fr; } .analyst-conversion { position: static; }

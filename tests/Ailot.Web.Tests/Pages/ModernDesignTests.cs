@@ -91,6 +91,7 @@ public sealed class ModernDesignTests
 
     [Theory]
     [InlineData("intro")]
+    [InlineData("return")]
     [InlineData("task")]
     [InlineData("loading")]
     [InlineData("review")]
@@ -120,6 +121,20 @@ public sealed class ModernDesignTests
         Assert.Contains("/?handler=SaveAnalyst", script);
         Assert.Contains("analystAccount.bonusAvailable && !analystAccount.authenticated", script);
         Assert.Contains("data-analyst-compact", markup);
+    }
+
+    [Fact]
+    public void AnalystReturnOffer_UsesRetargetingAndAnonymousAccountWithCooldown()
+    {
+        var markup = ReadSource("Pages", "Shared", "_AiAnalystDialog.cshtml");
+        var script = ReadSource("wwwroot", "js", "home-next.js");
+        Assert.Contains("data-analyst-return-start", markup);
+        Assert.Contains("hn-return-bonus", markup);
+        Assert.Contains("parameters.get('retargeting')", script);
+        Assert.Contains("parameters.get('utm_medium')", script);
+        Assert.Contains("!analystAccount.authenticated && !dialog.open", script);
+        Assert.Contains("24 * 60 * 60 * 1000", script);
+        Assert.Contains("markReturnSeen()", script);
     }
 
     [Fact]

@@ -17,7 +17,8 @@
     const clarificationInput = document.getElementById('hn-clarification');
     const clarifyStatus = document.getElementById('hn-clarify-status');
     const visitKey = 'ailot-analyst-intro-v1';
-    const stepNumbers = { intro: 1, task: 2, loading: 3, review: 3, clarify: 3, recommendations: 4 };
+    const returnVisitKey = 'ailot-analyst-return-v1';
+    const stepNumbers = { intro: 1, return: 1, task: 2, loading: 3, review: 3, clarify: 3, recommendations: 4 };
     const stack = [];
     let current = { step: 'intro' };
     let opener = null;
@@ -35,6 +36,16 @@
         try { localStorage.setItem(visitKey, '1'); return; } catch { /* fall back without collecting personal data */ }
         try { sessionStorage.setItem(visitKey, '1'); } catch { /* storage may be disabled */ }
         document.cookie = visitKey + '=1; Path=/; Max-Age=31536000; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : '');
+    }
+
+    function canShowReturn() {
+        try { return Date.now() - Number(localStorage.getItem(returnVisitKey) || 0) >= 24 * 60 * 60 * 1000; }
+        catch { try { return !sessionStorage.getItem(returnVisitKey); } catch { return false; } }
+    }
+
+    function markReturnSeen() {
+        try { localStorage.setItem(returnVisitKey, String(Date.now())); }
+        catch { try { sessionStorage.setItem(returnVisitKey, '1'); } catch { /* no storage */ } }
     }
 
     async function requestToken() {
@@ -114,6 +125,7 @@
         const buyer = analystAccount.buyer;
         const bonus = analystAccount.bonusAvailable && !analystAccount.authenticated;
         document.getElementById('hn-registration-bonus').hidden = !bonus;
+        document.getElementById('hn-return-bonus').hidden = !bonus;
         document.getElementById('hn-compact-bonus').hidden = !bonus;
         document.getElementById('hn-compact-default').hidden = !!bonus;
         document.getElementById('hn-save-compact').textContent = buyer ? 'Сохранить →' : 'Регистрация →';
@@ -218,6 +230,7 @@
     });
 
     dialog.querySelector('[data-analyst-start]').addEventListener('click', () => advance({ step: 'task' }));
+    dialog.querySelector('[data-analyst-return-start]').addEventListener('click', () => advance({ step: 'task' }));
     backButton.addEventListener('click', goBack);
     dialog.querySelector('[data-analyst-recommend]').addEventListener('click', () =>
         advance({ step: 'recommendations', data: current.data, payload: current.payload }));
@@ -240,8 +253,21 @@
         parameters.delete('analyst');
         const query = parameters.toString();
         history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + (location.hash === '#diagnostic' ? '' : location.hash));
-    } else if (document.querySelector('[data-analyst-first-visit]') && !hasSeenIntro()) {
-        window.setTimeout(() => { if (!hasSeenIntro() && !dialog.open) openAnalyst(null); }, 850);
+    } else if (document.querySelector('[data-analyst-first-visit]')) {
+        if (!hasSeenIntro()) {
+            window.setTimeout(() => { if (!hasSeenIntro() && !dialog.open) openAnalyst(null); }, 850);
+        } else if ((parameters.get('retargeting') === '1' || /^(retargeting|remarketing|retarget)$/i.test(parameters.get('utm_medium') || '')) && canShowReturn()) {
+            window.setTimeout(async () => {
+                try {
+                    await requestToken();
+                    if (!analystAccount.authenticated && !dialog.open && current.step === 'intro' && canShowReturn()) {
+                        current = { step: 'return' };
+                        markReturnSeen();
+                        openAnalyst(null);
+                    }
+                } catch { /* do not interrupt visitors when account state is unavailable */ }
+            }, 850);
+        }
     }
 
     async function analyze(payload) {

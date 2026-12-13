@@ -163,4 +163,18 @@ public class ProductProblemTests : InfrastructureTestBase
         await Assert.ThrowsAsync<ArgumentException>(() =>
             CreateService(db).SetProblemsAsync(product.Id, [draft], CancellationToken.None));
     }
+
+    [Fact]
+    public async Task SetProblemsAsync_ActiveProductWithoutMetrics_IsRejected()
+    {
+        var (db, product, manual, _) = await SeedAsync();
+        var draft = new SolutionProblemDraft(manual.Key, "Описание", []);
+
+        var exception = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            CreateService(db).SetProblemsAsync(product.Id, [draft], CancellationToken.None));
+
+        Assert.Contains("показатель", exception.Message);
+        var links = await new ProductProblemQueries(db).GetForProductAsync(product.Id, CancellationToken.None);
+        Assert.Empty(links);
+    }
 }

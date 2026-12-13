@@ -1,0 +1,136 @@
+@page "/cabinet/products/{id:int}/problems"
+@model Ailot.Web.Pages.Cabinet.Products.ProblemsModel
+@{
+    ViewData["Title"] = "Проблемы — " + Model.ProductName;
+}
+<p><a href="/cabinet/products">← Решения</a></p>
+
+<h1>@Model.ProductName — проблемы</h1>
+<p class="funnel-hint">Каталог хранит решение как набор «проблема → результат». Опишите проблему свободно — система предложит формулировку из справочника; подтвердите её и заполните показатели.</p>
+
+@if (!ViewData.ModelState.IsValid)
+{
+    <div class="error-state" role="alert">
+        <ul>
+        @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+        {
+            <li>@error.ErrorMessage</li>
+        }
+        </ul>
+    </div>
+}
+
+<h2>Сохранённые проблемы</h2>
+@if (Model.Drafts.Count == 0)
+{
+    <p class="funnel-hint">Пока пусто — добавьте первую проблему ниже.</p>
+}
+else
+{
+    <table>
+        <thead>
+            <tr><th>Проблема</th><th>Область</th><th>Что делает решение</th><th>Показатели</th><th></th></tr>
+        </thead>
+        <tbody>
+        @for (var index = 0; index < Model.Drafts.Count; index++)
+        {
+            var draft = Model.Drafts[index];
+            var problem = Model.Catalog.FirstOrDefault(item => item.Key == draft.ProblemKey);
+            <tr>
+                <td>@(problem?.Name ?? draft.ProblemKey)</td>
+                <td>@(problem?.AreaName ?? "—")</td>
+                <td>@draft.Description</td>
+                <td>
+                    @if (draft.Metrics.Count == 0)
+                    {
+                        <span class="funnel-hint">показатели не заполнены</span>
+                    }
+                    else
+                    {
+                        <ul>
+                        @foreach (var metric in draft.Metrics)
+                        {
+                            <li>@metric.Indicator: @(metric.Baseline ?? "—") → @metric.Target (@metric.Measurement)</li>
+                        }
+                        </ul>
+                    }
+                </td>
+                <td>
+                    <form method="post" asp-page-handler="Remove">
+                        <input type="hidden" name="RemoveIndex" value="@index" />
+                        <button type="submit" class="landing-btn landing-btn-secondary" style="padding:4px 10px">Убрать</button>
+                    </form>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+<h2>Добавить проблему</h2>
+<form method="post" asp-page-handler="Classify">
+    <label class="required-label">Опишите проблему своими словами
+        <textarea name="FreeText" rows="3" placeholder="Например: заявки с сайта и из почты переносим в CRM вручную, отвечаем часами">@Model.FreeText</textarea>
+    </label>
+    <p><button type="submit" class="landing-btn landing-btn-primary">Подобрать формулировку</button></p>
+</form>
+
+@if (Model.ProposalShown)
+{
+    <form method="post" asp-page-handler="Add">
+        <h3>Предложение системы</h3>
+        @if (Model.ProposedIsMatch && Model.ProposedAreaName.Length > 0)
+        {
+            <p class="funnel-hint">Область: <b>@Model.ProposedAreaName</b></p>
+        }
+        <label class="required-label">Проблема справочника
+            <select name="AddProblemKey">
+                <option value="">— выберите —</option>
+                @foreach (var area in Model.Catalog.Select(item => item.AreaName).Distinct())
+                {
+                    <optgroup label="@area">
+                    @foreach (var item in Model.Catalog.Where(item => item.AreaName == area))
+                    {
+                        <option value="@item.Key" selected="@(item.Key == Model.ProposedProblemKey)">@item.Name</option>
+                    }
+                    </optgroup>
+                }
+            </select>
+        </label>
+        <label class="required-label">Формулировка для каталога
+            <textarea name="AddDescription" rows="2">@Model.ProposedDescription</textarea>
+        </label>
+
+        <h3>Показатели: что и как улучшится</h3>
+        @for (var row = 0; row < 3; row++)
+        {
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:8px">
+                <label>Показатель
+                    <input name="Indicators[@row]" value="@(Model.Indicators[row] ?? string.Empty)" placeholder="время ответа" />
+                </label>
+                <label>Сейчас (база)
+                    <input name="Baselines[@row]" value="@(Model.Baselines[row] ?? string.Empty)" placeholder="4 часа" />
+                </label>
+                <label>Цель
+                    <input name="Targets[@row]" value="@(Model.Targets[row] ?? string.Empty)" placeholder="5 минут" />
+                </label>
+                <label>Как измерить
+                    <input name="Measurements[@row]" value="@(Model.Measurements[row] ?? string.Empty)" placeholder="лог обращений" />
+                </label>
+            </div>
+        }
+        <p class="funnel-hint">Показатель и цель обязательны; незаполненные строки пропускаются.</p>
+        <p><button type="submit" class="landing-btn landing-btn-primary">Добавить проблему</button></p>
+    </form>
+}
+
+@if (Model.Drafts.Count > 0)
+{
+    <form method="post" asp-page-handler="Save">
+        <p><button type="submit" class="landing-btn landing-btn-primary">Сохранить набор</button></p>
+        @if (Model.IsActive)
+        {
+            <p class="funnel-hint">Решение опубликовано: сохранить можно только набор, где у каждой проблемы заполнены показатель и цель.</p>
+        }
+    </form>
+}

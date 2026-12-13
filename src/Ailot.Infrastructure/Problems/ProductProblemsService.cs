@@ -19,6 +19,14 @@ internal sealed class ProductProblemsService(AilotDbContext db) : IProductProble
             .FirstOrDefaultAsync(item => item.Id == productId, cancellationToken)
             ?? throw new InvalidOperationException("Решение не найдено.");
 
+        // A published card promises a result: every link must carry at least one measurable metric.
+        // The check is here, at the write point, so no screen can publish a card without metrics.
+        if (product.IsActive && drafts.Any(draft => draft.Metrics.Count == 0))
+        {
+            throw new InvalidOperationException(
+                "Решение активно: у каждой проблемы заполните хотя бы один показатель с целью.");
+        }
+
         var keys = drafts
             .Select(draft => draft.ProblemKey)
             .ToHashSet(StringComparer.OrdinalIgnoreCase);
